@@ -9,11 +9,12 @@
  *   workspace/members/<id>.yaml  calendarIds, email, slack
  *     → .generated/hub-config.json   imported by the family's worker.js (never served)
  *
- *   cc-family-hub/app/public/    the hub page and the shared trip-app engine
+ *   cc-family-hub/app/public/    the hub page, the grocery app, and the shared trip-app engine
  *   <trip dir>/ for each tripApp the family's trip pages
  *   public/ (optional)           extra static files, or overrides of the above
  *     → .generated/site/             the Worker's static assets, with the home-screen
- *                                    manifest.webmanifest named for the family
+ *                                    manifest.webmanifest named for the family, and the
+ *                                    grocery app's service worker stamped with this build
  *
  * With --check (family-hub check), it validates and summarizes without writing.
  *
@@ -229,7 +230,7 @@ const tripApps = (Array.isArray(hub.tripApps) ? hub.tripApps : []).map((t, i) =>
   const at = `hub.tripApps[${i}]`;
   if (typeof t?.trip !== "string") fail("family.yaml", `${at}.trip`, "required (the trip's id: on /household/ › Trips, or in trips.yaml)");
   if (!/^\/[a-z0-9-]+\/$/.test(t?.path ?? "")) fail("family.yaml", `${at}.path`, `expected "/<dir>/", got ${JSON.stringify(t?.path)}`);
-  if (["/trip-app/", "/api/", "/household/"].includes(t?.path)) fail("family.yaml", `${at}.path`, `${t.path} is reserved by the hub`);
+  if (["/trip-app/", "/api/", "/household/", "/grocery/", "/icons/"].includes(t?.path)) fail("family.yaml", `${at}.path`, `${t.path} is reserved by the hub`);
   if (!ID_RE.test(t?.appId ?? "")) fail("family.yaml", `${at}.appId`, "expected a lowercase id");
   else if (t.appId.length > 40) fail("family.yaml", `${at}.appId`, "longer than 40 characters");
   const extra = strings(t?.guests);
@@ -379,6 +380,7 @@ cpSync(toolkitPublic, SITE, { recursive: true });
 for (const t of tripApps) cpSync(join(root, t.path), join(SITE, t.path), { recursive: true });
 if (existsSync(join(root, "public"))) cpSync(join(root, "public"), SITE, { recursive: true });
 writeHomeScreen();
+writeGroceryApp();
 console.log(`Hub site: hub page + ${tripApps.length} trip apps → .generated/site/`);
 
 /**
@@ -415,4 +417,33 @@ function writeHomeScreen() {
       .replace(/(<meta name="apple-mobile-web-app-title" content=")Family Hub(")/, `$1${attr(shortName)}$2`);
     writeFileSync(p, html);
   }
+}
+
+/**
+ * The grocery app (/grocery/, docs/grocery-app.md) is the same for every family, so it
+ * has no folder in a hub repo. Its manifest goes on its own home-screen icon, and its
+ * service worker's cache is named for this build: phones pick up a new version of the
+ * app after each deploy, with no version for a family to bump.
+ */
+function writeGroceryApp() {
+  const dir = join(SITE, "grocery");
+  if (!existsSync(join(dir, "index.html"))) return;
+  if (!existsSync(join(root, "public", "grocery", "manifest.webmanifest"))) {
+    writeFileSync(join(dir, "manifest.webmanifest"), JSON.stringify({
+      name: "Grocery list",
+      short_name: "Groceries",
+      start_url: "/grocery/",
+      scope: "/grocery/",
+      display: "standalone",
+      background_color: "#0b0d12",
+      theme_color: "#0b0d12",
+      icons: [
+        { src: "/grocery/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "/grocery/icon-512.png", sizes: "512x512", type: "image/png" },
+        { src: "/grocery/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      ],
+    }, null, 2) + "\n");
+  }
+  const sw = join(dir, "sw.js");
+  if (existsSync(sw)) writeFileSync(sw, readFileSync(sw, "utf8").replace('"hub-grocery-v0"', `"hub-grocery-v${Date.now()}"`));
 }

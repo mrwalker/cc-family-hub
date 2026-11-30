@@ -3,7 +3,8 @@
 The hub page is designed for a wall-mounted Android tablet running a kiosk browser
 such as [FreeKiosk](https://freekiosk.app). Left alone, the page rotates through
 [the stream](stream.md), one card at a time. Tap it and rotation stops, so you can scroll
-the calendar or add to the grocery list. It resumes after two idle minutes.
+the calendar or add to the grocery list. It resumes after two idle minutes. (To shop from the
+list on a phone, use the [grocery app](grocery-app.md), which doesn't rotate.)
 
 ## Normal operation
 

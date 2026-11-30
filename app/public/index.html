@@ -263,6 +263,7 @@
     .grocery-item .mdot { margin: 0 8px; }
     .grocery-meta { font-size: 12px; color: var(--muted); margin-left: 6px; }
     .grocery-status { color: var(--warn); font-size: 13px; min-height: 18px; margin: 4px 0; }
+    .grocery-app-link { display: inline-block; margin: -4px 0 14px; font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; }
     .grocery-clear {
       margin-top: 10px; background: none; border: 1.5px solid var(--border); border-radius: 16px;
       padding: 6px 14px; color: var(--muted); font-size: 13px; cursor: pointer;
@@ -3074,7 +3075,8 @@ function renderGrocery() {
 
 function buildGroceryList(container) {
   const wrap = document.createElement('div');
-  wrap.innerHTML = `<div class="section-title">🛒 Grocery List</div>`;
+  // Shopping happens in the grocery app (/grocery/): it doesn't rotate away, and works offline.
+  wrap.innerHTML = `<div class="section-title">🛒 Grocery List</div><a class="grocery-app-link" href="/grocery/">Shopping? Open the grocery app →</a>`;
 
   const form = document.createElement('form');
   form.className = 'grocery-form';

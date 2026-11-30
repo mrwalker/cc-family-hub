@@ -160,7 +160,7 @@ Each of these adds a component to the stream. Details are in [inputs.md](inputs.
 | A trip app | Copy a trip folder and register it. See [trip-apps.md](trip-apps.md). |
 | Escape rooms | Add them on `/household/` › Escape rooms |
 | Movies | Picked monthly by your assistant. See [inputs.md](inputs.md). |
-| Grocery list | Nothing. It's on the hub page. |
+| Grocery list | Nothing. It's on the hub page, and the [grocery app](grocery-app.md) is at `/grocery/`. |
 
 Changing `family.yaml` needs a deploy, and changing content files needs a pipeline run. With
 deploy-on-push and a daily schedule, committing is all you do.

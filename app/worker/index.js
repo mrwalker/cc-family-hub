@@ -17,7 +17,7 @@
  *   GET /api/events?days=N  — live Google Calendar events for every member (default 14 days)
  *   GET /api/config.js      — the page's share of the hub config (names, colors, trip apps)
  *   /api/data…              — published plan/family/strava data (see data-api.js)
- *   /api/grocery            — the shared grocery list (grocery.js)
+ *   /api/grocery            — the shared grocery list (grocery.js), kept by the grocery app at /grocery/
  *   /api/household…         — household records: pets and their care (household.js)
  *   /api/agent…             — the family's assistant: scoped, logged changes (agent.js)
  *   /api/trip/:id/…         — trip app check-ins and packing lists
@@ -178,7 +178,8 @@ async function route(request, env, hub, ectx = null) {
     return handleTripPhotos(request, env, hub, photosMatch[1], photosMatch[2] ?? null, waitUntil);
   }
 
-  // /<trip> → /<trip>/ so relative asset paths and the service worker scope resolve
+  // /<trip> (and /grocery) → with a slash, so relative asset paths and the service worker scope resolve
+  if (url.pathname === "/grocery") return Response.redirect(`${url.origin}/grocery/`, 301);
   const app = hub.tripApps.find(t => t.path === `${url.pathname}/`);
   if (app) {
     return Response.redirect(`${url.origin}${app.path}`, 301);

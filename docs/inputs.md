@@ -119,8 +119,9 @@ and today's schedule while the trip is on. After the trip, the final standings s
 
 ## grocery
 
-One shared list that every screen sees. Add and check off items on the hub page. The
-planner adds what it finds in the week ahead (a birthday needs candles) and anything you've
+One shared list that every screen sees. Shop with the [grocery app](grocery-app.md)
+(`/grocery/`), which works offline and groups the list by store section. Add and check off
+items on the hub page too. The planner adds what it finds in the week ahead (a birthday needs candles) and anything you've
 put in `workspace/context/shopping/`. The list is stored by the Worker, so the wall tablet
 and your phone agree.
 

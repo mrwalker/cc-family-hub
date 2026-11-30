@@ -5,7 +5,7 @@ The part of cc-family-hub that runs on Cloudflare and on your family's screens.
 | Path | What |
 |------|------|
 | `worker/` | The hub Worker. `createHub(config)` stores published data, reads live inputs, composes [the stream](../docs/stream.md), and serves the pages. |
-| `public/` | The hub page, and the trip-app engine every trip shares |
+| `public/` | The hub page, the [grocery app](../docs/grocery-app.md), and the trip-app engine every trip shares |
 | `build.mjs` | Validates a family's workspace and assembles its site. Runs as the `wrangler` build command (`family-hub build`). |
 | `template/` | What `family-hub init` copies into a new hub repo |
 | `widgets/` | [iPhone widgets](widgets/README.md) (Scriptable) |
@@ -53,7 +53,7 @@ leaves the live hub as it was.
 | `GET /api/data.js` | The hub page | Everything published, for the page's full views (the whole movie list, every escape room) |
 | `PUT /api/data/:kind` | The pipeline | Publish `plan`, `family`, or `strava`. Validated, then stored. |
 | `GET /api/data/:kind` | You, when debugging | What's published, and when |
-| `/api/grocery` | The hub page | The shared grocery list |
+| `/api/grocery` | The grocery app, the hub page | The shared grocery list, and who's signed in |
 | `/api/household…` | The household page | Household records: read them, add and change pets, places and tasks (one or several at once), mark a task or a group done, undo it, add pets' photos, set up chores and tick them off, add escape rooms (and their pictures, fetched once and cached), add and change trips, mark movies, and take the month's movie picks from the pipeline. Writes check the Access sign-in. `GET /api/household/export` is the pipeline's, with the publish token. See [docs/architecture.md](../docs/architecture.md#household-records). |
 | `/api/trip/:appId/checkins`, `/packing` | Trip apps | Quest check-ins and packing lists |
 | Everything else | Browsers | Static assets: the hub page and trip apps |

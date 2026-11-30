@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Groceries</title>
+  <meta name="description" content="The family's shared grocery list, for shopping with: works offline and keeps the screen on.">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Groceries">
+  <!-- Fetched with the Access sign-in cookie, like the hub page's (app/build.mjs writes it). -->
+  <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="bar">
+      <a class="pill" href="/" aria-label="Back to the hub">← Hub</a>
+      <button class="pill wake" id="wake" type="button" hidden></button>
+      <button class="pill sync" id="sync" type="button" role="status"></button>
+    </div>
+    <div class="head">
+      <div class="label accent">Grocery list</div>
+      <h1 id="title">&nbsp;</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <form class="add" id="add" autocomplete="off">
+      <input id="addInput" type="text" maxlength="80" placeholder="Add an item, like 2 avocados"
+             enterkeyhint="done" autocapitalize="sentences" aria-label="Add an item">
+      <button type="submit" class="add-btn">Add</button>
+    </form>
+    <div class="chips suggest" id="suggest"></div>
+  </header>
+  <nav class="chips stores" id="stores" aria-label="Store"></nav>
+  <main id="list" class="list"></main>
+  <div class="done-bar" id="doneBar"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div id="sheet"></div>
+  <script src="app.js"></script>
+</body>
+</html>

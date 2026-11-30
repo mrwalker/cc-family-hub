@@ -53,3 +53,18 @@ test("a list kept one key per item (v0.11 and earlier) moves into the single val
   assert.equal(lists, 0, "reading and writing the list needs no KV list()");
   assert.deepEqual((await listGrocery(env)).map(i => i.name).sort(), ["Eggs", "Milk"]);
 });
+
+test("an item keeps the section the grocery app files it under", () => {
+  const members = new Set(["sam"]);
+  assert.equal(cleanItem({ id: "item-0001", name: "Milk", updatedAt: 1, section: "  Dairy &   eggs " }, members).section, "Dairy & eggs");
+  assert.equal(cleanItem({ id: "item-0001", name: "Milk", updatedAt: 1, section: "" }, members).section, undefined, "an empty section clears it");
+  assert.equal(cleanItem({ id: "item-0001", name: "Milk", updatedAt: 1, section: "x".repeat(50) }, members).section.length, 30);
+});
+
+test("the list says which family member is signed in", async () => {
+  const env = { HUB_DATA: memoryKV() };
+  const as = email => new Request("https://hub.example.com/api/grocery", { headers: { "Cf-Access-Authenticated-User-Email": email } });
+  assert.equal((await (await handleGrocery(as("Sam@example.com"), env, HUB)).json()).viewer, "sam");
+  assert.equal((await (await handleGrocery(as("someone@else.com"), env, HUB)).json()).viewer, null);
+  assert.equal((await (await handleGrocery(new Request("https://hub.example.com/api/grocery"), env, HUB)).json()).viewer, null);
+});

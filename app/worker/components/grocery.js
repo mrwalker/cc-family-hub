@@ -1,7 +1,7 @@
 /**
  * grocery: the shared shopping list. No card when there's nothing to buy.
  *
- *   data: { items: [{ id, name, quantity, store?, addedBy?, done }] }   (to buy first)
+ *   data: { items: [{ id, name, quantity, store?, section?, addedBy?, done }] }   (to buy first)
  */
 
 import { sortItems } from "../grocery.js";
@@ -23,7 +23,7 @@ export async function cards(ctx) {
       detail: clip(toBuy.map(i => i.name).join(", "), 60),
       emoji: "🛒",
     },
-    data: { items: items.map(({ id, name, quantity, store, addedBy, done }) =>
-      ({ id, name, quantity, ...(store ? { store } : {}), ...(addedBy ? { addedBy } : {}), done })) },
+    data: { items: items.map(({ id, name, quantity, store, section, addedBy, done }) =>
+      ({ id, name, quantity, ...(store ? { store } : {}), ...(section ? { section } : {}), ...(addedBy ? { addedBy } : {}), done })) },
   }];
 }
