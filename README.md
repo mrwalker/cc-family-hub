@@ -101,6 +101,7 @@ calendars, deploy the hub, schedule the pipeline, and add screens.
 | [The assistant](docs/assistant.md) | An agent in your chat that keeps trips and the grocery list up to date |
 | [Workspace](docs/workspace.md) | `family.yaml` and the rest of your workspace, field by field |
 | [Trip apps](docs/trip-apps.md) | Offline trip companions with quests and a leaderboard |
+| [Grocery app](docs/grocery-app.md) | The shared grocery list on a phone, for shopping offline |
 | [Wall tablet](docs/wall-tablet.md) | Kiosk setup and the Google sign-in fix |
 | [Contributing](docs/contributing.md) | Add an input, a component, or an output |
 | [Repository structure](docs/structure.md) | Where things live in this repo |

@@ -1,12 +1,14 @@
 /**
  * The family's shared grocery list, stored in HUB_DATA. Every screen sees the
- * same list: the hub page edits it, the stream's `grocery` component shows it,
- * and the planner's shopping items are merged in when a plan is published.
+ * same list: the grocery app (/grocery/) and the hub page edit it, the stream's
+ * `grocery` component shows it, and the planner's shopping items are merged in
+ * when a plan is published.
  *
- *   GET  /api/grocery → { items: [item…], serverTime }
- *   POST /api/grocery   { upserts: [item…], deletes: [id…] } → { items, serverTime }
+ *   GET  /api/grocery → { items: [item…], viewer, serverTime }
+ *   POST /api/grocery   { upserts: [item…], deletes: [id…] } → { items, viewer, serverTime }
  *
- *   item: { id, name, quantity, store?, addedBy?, done, fromPlan?, updatedAt }
+ *   item: { id, name, quantity, store?, section?, addedBy?, done, fromPlan?, addedAt, updatedAt }
+ *   viewer: the signed-in family member's id (from the Access sign-in), or null
  *
  * The whole list is one KV value, so reading it is a single get(): every screen
  * reads it on every stream request, and KV's free tier allows 100,000 reads a
@@ -46,10 +48,17 @@ export async function handleGrocery(request, env, hub) {
       if (typeof id === "string" && ID_RE.test(id) && current.delete(id)) changed = true;
     }
     if (changed) await saveGrocery(env, [...current.values()]);
-    return json({ items: sortItems([...current.values()]), serverTime: Date.now() });
+    return json({ items: sortItems([...current.values()]), viewer: viewer(request, hub), serverTime: Date.now() });
   }
   if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
-  return json({ items: sortItems(await listGrocery(env)), serverTime: Date.now() });
+  return json({ items: sortItems(await listGrocery(env)), viewer: viewer(request, hub), serverTime: Date.now() });
+}
+
+/** The family member signed in through Access, so the app can say who added an item. */
+function viewer(request, hub) {
+  const email = (request.headers.get("Cf-Access-Authenticated-User-Email") || "").toLowerCase();
+  const id = email ? hub.emailToMember?.[email] : null;
+  return id && hub.members.some(m => m.id === id) ? id : null;
 }
 
 /** Every item on the list (unsorted). */
@@ -131,6 +140,8 @@ export function cleanItem(c, members) {
   const quantity = Math.min(99, Math.max(1, parseInt(c.quantity, 10) || 1));
   const item = { id: c.id, name, quantity, done: c.done === true, addedAt, updatedAt };
   if (typeof c.store === "string" && c.store.trim()) item.store = c.store.trim().slice(0, 40);
+  // The store section the grocery app files it under ("Produce", "Dairy & eggs").
+  if (typeof c.section === "string" && c.section.trim()) item.section = c.section.replace(/\s+/g, " ").trim().slice(0, 30);
   if (typeof c.addedBy === "string" && members.has(c.addedBy)) item.addedBy = c.addedBy;
   return item;
 }

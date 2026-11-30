@@ -12,6 +12,7 @@ of the plan to another service.
 | [`roku`](#roku) | Screen | A TV: channel and screensaver | [`app/roku/`](../app/roku/README.md) |
 | [`tizen-tv`](#tizen-tv) | Screen | A Samsung TV: an app | [`app/tizen/`](../app/tizen/README.md) |
 | [`trip-apps`](#trip-apps) | App | Phones, offline | [trip-apps.md](trip-apps.md) |
+| [`grocery-app`](#grocery-app) | App | Phones, offline | Comes with the hub: [grocery-app.md](grocery-app.md) |
 | [`google-calendar`](#google-calendar) | Push | Event descriptions in Google Calendar | Below |
 | [`grocery-email`](#grocery-email) | Push | An email of the shopping list | Below |
 
@@ -108,6 +109,12 @@ doesn't allow third-party screensavers, so it runs as an app.
 Phone pages for a trip, usable offline: the schedule, quests with a family leaderboard,
 packing lists, and tips. They're interactive, so they're an input as well: check-ins feed the
 leaderboard on every trip card.
+
+## grocery-app
+
+The shared grocery list as a phone app at `/grocery/`, for shopping with. It doesn't
+rotate, keeps the screen on, groups items by store section, and works without a signal.
+See [grocery-app.md](grocery-app.md).
 
 ## google-calendar
 

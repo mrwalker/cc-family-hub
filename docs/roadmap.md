@@ -95,6 +95,9 @@ Built so far:
 - **v2.15.3:** the hub page's pop-ups (a day's details, Ask) are solid in dark mode.
 - **v2.15.4:** the hub page's tabs keep their order while a trip is on.
 - **v2.16.0:** trip apps have a **Photos** tab once their trip has a shared album.
+- **v2.17.0:** the **grocery app** at `/grocery/`: the shared list on a phone, for
+  shopping. It doesn't rotate, keeps the screen on, groups items by store section, and
+  works offline.
 
 The rest ships in steps:
 

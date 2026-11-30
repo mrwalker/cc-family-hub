@@ -62,3 +62,21 @@ test("an empty hub.shortTitle fails the build", () => {
   assert.throws(() => build(s => s.replace(/^hub:\n/m, 'hub:\n  shortTitle: ""\n')),
     e => String(e.stderr).includes("family.yaml: hub.shortTitle: expected a short name"));
 });
+
+test("the grocery app gets its own home-screen manifest and a cache named for the build", () => {
+  const { site } = build();
+  const manifest = JSON.parse(readFileSync(join(site, "grocery", "manifest.webmanifest"), "utf8"));
+  assert.equal(manifest.start_url, "/grocery/");
+  assert.equal(manifest.scope, "/grocery/");
+  for (const icon of manifest.icons) assert.ok(existsSync(join(site, icon.src)), icon.src);
+  const sw = readFileSync(join(site, "grocery", "sw.js"), "utf8");
+  assert.match(sw, /"hub-grocery-v\d{13}"/, "the placeholder version is replaced");
+  for (const asset of sw.match(/assets: \[([^\]]*)\]/)[1].match(/"[^"]+"/g).map(JSON.parse)) {
+    if (asset !== "./") assert.ok(existsSync(join(site, "grocery", asset)), asset);
+  }
+});
+
+test("a trip app can't take the grocery app's path", () => {
+  const grocery = s => s.replace("  tripApps: []", '  tripApps:\n    - { trip: "beach", path: "/grocery/", appId: "beach" }');
+  assert.throws(() => build(grocery, root => mkdirSync(join(root, "grocery"))), e => /\/grocery\/ is reserved by the hub/.test(e.stderr));
+});
