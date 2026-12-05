@@ -352,6 +352,105 @@ each kid's chores today, and what was missed this week. The plan can then fit a 
 calendar or say who could take it. If the fetch fails, the pipeline prints why and makes
 the plan without it.
 
+## The calendar assistant
+
+*Planned for v3. Nothing here is built yet; [roadmap.md](roadmap.md#v3-the-calendar-is-the-plan)
+has the order.*
+
+The assistant's work is the family's calendars themselves: every event complete and right,
+and the right things on them. It replaces the weekly plan. The planner's output becomes
+changes to events and a short list of questions, not a report.
+
+### Signing in
+
+Today each member shares their calendars with the hub's Google service account. That's
+enough to read and edit events, but a service account can't invite people (outside a
+Workspace domain) or read anyone's contacts. So each member signs in to the hub with Google
+once and grants calendar events and contacts (read-only). The service account stays for
+families that only want the hub to read.
+
+- The Worker keeps each member's refresh token in D1, encrypted with a key held as a
+  Worker secret, never in either repo. Every calendar change goes through the Worker, so it's
+  logged and can be undone like any household change.
+- A member whose token stops working gets a question card ("Sign in again so the hub can
+  keep Riley's calendar"). Their calendar is read through the service account until then.
+- Kids' accounts may not be allowed to sign in to a third-party app. A parent may then grant
+  access for a kid's calendar from their own account, if the kid's calendar is shared with
+  them to edit.
+
+### What the assistant may change
+
+| Part of an event | The assistant |
+|------------------|---------------|
+| Its section of the description | Writes and rewrites freely |
+| Its tail on the title ("Soccer · Jordan drives") | Writes and rewrites freely |
+| Location | Changes it, logged with undo |
+| Invitees | Adds and removes them, logged with undo |
+| Time or date | Asks first, with a question card |
+| Deleting an event, or a whole recurring series | Never on its own; asks |
+
+**Its own parts.** The description section sits between two marker lines the hub writes.
+The title tail follows a ` · ` separator. Both are recorded in the event's private extended
+properties (`hubSection`, `hubTitleTail`), with what the hub last wrote. The hub changes a part
+only while it still matches what the hub wrote. If a person edited it or removed it, the hub
+leaves it alone and takes what they wrote as an answer.
+
+**Undo.** Each change to a location or invitee is a row in the change log with the value
+before, like `task_log`. It shows on `/household/` › Assistant with undo, as the assistant's
+changes from chat do now. A week's changes also appear, newest first, so a family can see what
+the assistant has been doing in their calendars.
+
+**Invited isn't going.** Families often invite people for reference. The hub reads required
+guests as going, and optional guests as for reference. In its first weeks on a calendar it asks
+rather than changes ("Is Alex going to Riley's recital, or just invited to know about it?"), and
+keeps what it learns as the family's conventions (in D1, shown on `/household/` and editable):
+"Adults are invited to kids' events for reference." With a convention in place it marks
+reference guests optional itself.
+
+### Checks
+
+The assistant runs checks on a rhythm, each reading the calendars and the household records:
+
+- **Weekly:** every event in the next two weeks is complete: location, who's going, who's
+  driving, contacts, what to bring. Clashes and rides without a driver become questions.
+- **Monthly, quarterly, yearly:** each horizon has a list in `family.yaml`, and the
+  assistant checks that the calendar holds each item or asks about it:
+
+  ```yaml
+  assistant:
+    horizons:
+      year:    ["School breaks", "Holidays", "A summer trip", "Birthdays"]
+      quarter: ["Dentist for everyone", "A weekend away"]
+      month:   ["A weekend at the lake house", "A date night out"]
+  ```
+
+### Categories and rhythms
+
+Every event gets a category, kept in its private extended properties (`hubCategory`), so
+nothing shows in the family's calendar apps. Categories come from `family.yaml`. A first run
+categorizes the past year. Each member's profile says what they need regularly:
+
+```yaml
+rhythms:
+  - category: play-date
+    every: 3 weeks
+  - category: date-night
+    every: 2 weeks
+    with: [jordan]
+```
+
+When a rhythm is overdue ("Sam's last play date was five weeks ago"), the assistant asks
+about it with times that fit everyone's calendars.
+
+### Questions
+
+What the assistant can't settle becomes a question in D1: what it's about (an event, a member,
+a horizon), the choices if there are any, who can answer, and until when. The `questions`
+component replaces `plan`: one card listing the open questions, urgent ones riding on `today`.
+A family's `components` may still say `plan`, and it means `questions`. A question is answered
+on the card, on `/household/`, in the family's chat, or by voice, and the answer goes straight
+into the event.
+
 ## Scheduling
 
 The pipeline has no scheduler of its own. Use whatever the machine has: cron, launchd, or a
