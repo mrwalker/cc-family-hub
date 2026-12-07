@@ -11,7 +11,7 @@ const BASE = "https://hub.example.com/api/agent";
 const NOW = Date.parse("2027-06-21T19:00:00Z");   // noon Pacific, ten days before the lake trip
 const TOKEN = "agent-secret";
 
-const LAKE = "C0LAKE0001", BEACH = "C0BEACH001", HOME = "C0HOME0001", OPS = "C0OPS00001", FOOD = "C0FOOD0001";
+const LAKE = "C0LAKE0001", BEACH = "C0BEACH001", HOME = "C0HOME0001", OPS = "C0OPS00001", FOOD = "C0FOOD0001", CHESS = "C0CHESS001";
 const ALEX = { slack: "U0ALEX0001" }, GRANDMA = { slack: "U0GRANDMA1" }, STRANGER = { slack: "U0NOBODY01", name: "Pat" };
 
 const APP = {
@@ -38,6 +38,7 @@ const hubWith = (extra = {}) => ({
     channels: {
       [LAKE]: { scope: "trip", trip: "lake-jul-2027" }, [BEACH]: { scope: "trip", trip: "beach-aug-2027" },
       [HOME]: { scope: "household" }, [OPS]: { scope: "ops" }, [FOOD]: { scope: "grocery" },
+      [CHESS]: { scope: "game", game: "chess-club", name: "Chess Club" },
     },
     people: {
       U0ALEX0001: { id: "alex", role: "adult", name: "Alex" },
@@ -233,7 +234,7 @@ test("health says what's deployed and how fresh the data is, to either token", D
   assert.equal(h.data.plan.publishedAt, "2027-06-21T13:00:00.000Z");
   assert.equal(h.data.family, null);
   assert.deepEqual(h.tripApps, [{ trip: "lake-jul-2027", path: "/lake/", known: true }]);
-  assert.equal(h.agent.channels, 5);
+  assert.equal(h.agent.channels, 6);
   assert.equal(h.agent.lastWriteAt, new Date(NOW).toISOString());
 });
 
@@ -395,7 +396,7 @@ test("questions from the hub reach the assistant, and its answers come back", D1
     return { status: res.status, body: await res.json() };
   };
   const seen = (await page("/inbox")).body;
-  assert.deepEqual(seen.scopes.map(s => [s.key, s.label]), [["trip:lake-jul-2027", "Lake week"], ["trip:beach-aug-2027", "Beach"], ["household", "Home"]]);
+  assert.deepEqual(seen.scopes.map(s => [s.key, s.label]), [["trip:lake-jul-2027", "Lake week"], ["trip:beach-aug-2027", "Beach"], ["household", "Home"], ["game:chess-club", "Chess Club"]]);
   assert.deepEqual((await page("/inbox", { member: "grandma" })).body.scopes.map(s => s.key), ["trip:lake-jul-2027"], "a guest asks only about their trips");
   assert.equal((await page("/inbox", { member: "grandma", body: { id: "ask-grandma-1", scope: "household", body: "Hi" } })).status, 403);
 
@@ -458,4 +459,25 @@ test("the calendar: a trip's channel sees only its trip's days", D1, async () =>
   assert.deepEqual([home.from, home.to, home.events.map(e => e.title)], ["2027-06-21", "2027-06-23", ["Dentist"]]);
   assert.equal((await get(`/calendar?channel=${FOOD}`)).status, 403);
   assert.equal((await get(`/calendar?channel=${HOME}&from=2027-01-01&to=2027-12-31`)).status, 400);
+});
+
+test("a game's app asks in its own scope, and its channel can't change anything", D1, async () => {
+  const { env, call, op } = await setup();
+  const page = async (path, { member = "alex", body } = {}) => {
+    const res = await handleHousehold(new Request(`https://hub.example.com/api/household${path}`, body
+      ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
+      { ...env, DEV_MEMBER: member }, hubWith(), path.split("?")[0], { now: NOW });
+    return { status: res.status, body: await res.json() };
+  };
+  await page("/inbox", { body: { id: "ask-alex-home1", scope: "household", body: "Milk?" } });
+  const asked = await page("/inbox", { member: "sam", body: { id: "ask-sam-chess1", scope: "game:chess-club", body: "Best opening?", via: "game-app" } });
+  assert.equal(asked.status, 200);
+  assert.deepEqual(asked.body.scopes.map(s => s.key), ["game:chess-club"], "the app sees its own scope only");
+  assert.deepEqual(asked.body.threads.map(t => t.id), ["ask-sam-chess1"]);
+  assert.deepEqual((await page("/inbox?scope=game:chess-club", { member: "sam" })).body.threads.map(t => t.id), ["ask-sam-chess1"]);
+  assert.equal((await page("/inbox", { member: "grandma", body: { id: "ask-gma-chess1", scope: "game:chess-club", body: "Hi", via: "game-app" } })).status, 403, "guests ask only about their trips");
+
+  const m = (await call(`/inbox?channel=${OPS}`)).body.messages.find(x => x.id === "ask-sam-chess1");
+  assert.deepEqual([m.channel, m.scopeLabel, m.via], [CHESS, "Chess Club", "game-app"]);
+  assert.equal((await op("grocery.add", { name: "Eggs" }, CHESS)).status, 403, "a game's channel can't touch the household");
 });

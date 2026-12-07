@@ -68,6 +68,7 @@ with your other secrets.
          C0EXAMPLE05: { scope: pets }               # the pets' tasks
          C0EXAMPLE06: { place: "place-3f9a…" }      # one house's tasks (its id: /household/ › House)
          C0EXAMPLE07: { scope: movies }             # movie marks
+         C0EXAMPLE08: { game: "chess-club", name: "Chess Club" }  # that game's questions
    ```
 
    | Scope | Can |
@@ -78,6 +79,7 @@ with your other secrets.
    | `pets` | the pets' tasks |
    | `place` | that house's tasks |
    | `movies` | movie marks |
+   | `game` | nothing in the hub: questions from that game's app (see [games.md](games.md)) |
    | `ops` | everything, any trip by `--trip`; approve and turn down waiting changes |
 
 4. Tell the hub who's who in the chat, so the log can name them. In each member's
@@ -186,7 +188,8 @@ The hub page has an **Ask** button (named for `hub.agent.name`), and each trip a
 **Ask** panel on its Today view. A question goes to the assistant, and its answer shows
 there in a minute or two. The family can ask about home or any trip; a trip's guests only
 about their trips. A trip app keeps a question written offline and sends it on the next
-sync.
+sync. A game's app can have an Ask panel too, answered in that game's channel by whatever
+assistant works there ([games.md](games.md)).
 
 Nothing reaches the assistant by itself: a script on the assistant's machine polls
 (`family-hub inbox poll` from an `ops` channel), claims each question

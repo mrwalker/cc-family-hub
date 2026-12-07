@@ -164,7 +164,7 @@ function channelScope(hub, channel) {
   }
   const c = hub.agent.channels[channel];
   if (!c) throw new OpError(`Channel ${channel} isn't one of this hub's: an adult adds it under hub.agent.channels in family.yaml`, 403);
-  return { ...scopeOf(c.scope === "trip" ? `trip:${c.trip}` : c.scope === "place" ? `place:${c.place}` : c.scope), channel };
+  return { ...scopeOf(c.scope === "trip" ? `trip:${c.trip}` : c.scope === "place" ? `place:${c.place}` : c.scope === "game" ? `game:${c.game}` : c.scope), channel };
 }
 
 /** A scope from its key: "trip:<id>", "place:<id>", or a kind. */
