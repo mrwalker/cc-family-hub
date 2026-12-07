@@ -38,6 +38,7 @@ Every output shows the same thing: a rotating stream of **cards**. Each card com
 | `grocery` | The shopping list | The hub's shared list, the planner |
 | `escape-rooms` | Your escape record and rooms you've played | `escape-rooms.yaml` |
 | `movies` | What you want to watch next | `movies.yaml` |
+| `games` | What your games are up to: events, goals, highlights | `family-hub games publish` |
 | `workouts` | Recent activities | Strava |
 
 You choose which components are in the stream, in what order, and how long each card stays

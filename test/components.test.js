@@ -19,6 +19,7 @@ test("every card has a complete envelope and glance", async () => {
         movies: [{ id: "odyssey", title: "The Odyssey", releaseDate: "2027-07-17", status: "want-to-watch" }],
       },
       strava: { members: { alex: [{ name: "Run", startDate: "2027-06-20T14:00:00Z", distance: 5000 }] } },
+      games: { games: [{ id: "chess", name: "Chess", cards: [{ id: "puzzle", headline: "Mate in 2" }] }] },
     },
     photos: [{ id: "p1", width: 1536, height: 1024, takenAt: "2027-06-01T18:00:00Z" }],
     grocery: [{ id: "g1abcd", name: "Milk", quantity: 1, done: false, addedAt: 1 }],
@@ -48,7 +49,7 @@ test("every card has a complete envelope and glance", async () => {
 
 test("components with nothing to show make no cards", async () => {
   const ctx = ctxWith();
-  for (const id of ["week", "plan", "pets", "house", "chores", "pet-portraits", "house-portraits", "photos", "trips", "past-trips", "grocery", "escape-rooms", "movies", "workouts"]) {
+  for (const id of ["week", "plan", "pets", "house", "chores", "pet-portraits", "house-portraits", "photos", "trips", "past-trips", "grocery", "escape-rooms", "movies", "games", "workouts"]) {
     assert.deepEqual(await byId[id].cards(ctx), [], id);
   }
   assert.equal((await byId.today.cards(ctx)).length, 1, "today always has a card");
@@ -172,4 +173,22 @@ test("an album that can't be read leaves the trip's card as it was", async () =>
   const [card] = await byId["past-trips"].cards(ctx);
   assert.equal(card.data.album, null);
   assert.equal(card.glance.image, undefined);
+});
+
+test("games: a card per published card, within its dates, with its picture under the stream", async () => {
+  const ctx = ctxWith({ data: { games: { games: [{ id: "chess", name: "Chess", emoji: "♟️", url: "/chess/", cards: [
+    { id: "puzzle", kicker: "Puzzle", headline: "Mate in 2", detail: "White to move", lines: ["Qh5"], imageUrl: "https://example.com/board.png", art: true },
+    { id: "old", headline: "Last week's match", until: "2027-06-20" },
+    { id: "soon", headline: "Club night", from: "2027-06-22" },
+    { id: "today", headline: "Tournament", from: "2027-06-21", until: "2027-06-21" },
+  ] }] } } });
+  const cards = await byId.games.cards(ctx);
+  assert.deepEqual(cards.map(c => c.id), ["games:chess:puzzle", "games:chess:today"]);
+  const [c, t] = cards;
+  assert.equal(c.title, "Chess · Puzzle");
+  assert.equal(c.url, "https://hub.example.com/chess/");
+  assert.match(c.glance.image, /\/image\/games%3Achess%3Apuzzle\?v=\w+$/);
+  assert.equal(c.glance.emoji, undefined, "a picture, not an emoji");
+  assert.deepEqual([c.data.game.name, c.data.lines, c.data.art], ["Chess", ["Qh5"], true]);
+  assert.equal(t.glance.emoji, "♟️", "no picture: the game's emoji");
 });

@@ -1,0 +1,104 @@
+# Games
+
+The `games` component shows what a family's games publish: an event that's on, a goal,
+a highlight. Anything that can write a JSON file can feed it: a script, the family's
+assistant, a game's own tools. The hub doesn't know any game. It shows the cards it's handed.
+
+A game can also have its own app: a page in the family's hub repo (`public/<game>/`), which
+reads everything the game published, including data meant only for that app.
+
+## Publishing
+
+```sh
+npx family-hub games publish games.json
+```
+
+It uses the hub-api secrets the pipeline publishes with, and ends with `GAMES OK` or
+`GAMES FAILED`. If the hub refuses the file, each problem is printed as `<path>: <problem>`.
+
+Publishing replaces every game's cards at once: there's one file for every game. Publish
+daily, or whenever something changes. The stream reads the cards on every request, so
+they show at once.
+
+## The file
+
+```json
+{
+  "games": [
+    {
+      "id": "chess-club",
+      "name": "Chess Club",
+      "emoji": "♟️",
+      "url": "/chess-club/",
+      "cards": [
+        {
+          "id": "puzzle",
+          "kicker": "Puzzle",
+          "headline": "Mate in 2",
+          "detail": "White to move",
+          "lines": ["Hint: the queen", "From Saturday's game"],
+          "imageUrl": "https://example.com/board.png",
+          "art": false
+        },
+        {
+          "id": "tournament",
+          "kicker": "This weekend",
+          "headline": "Spring tournament",
+          "detail": "Sat–Sun at the library",
+          "from": "2027-04-01",
+          "until": "2027-04-12"
+        }
+      ],
+      "app": { "anything": "the game's own app reads" }
+    }
+  ]
+}
+```
+
+| Field | What |
+|-------|------|
+| `games[].id` | A kebab-case id, unique |
+| `games[].name` | Shown with every card ("Chess Club · Puzzle") |
+| `games[].emoji` | For cards without a picture (default 🎮) |
+| `games[].url` | Where a tap goes: the game's app (`/chess-club/`) or an `https://` link. Without one, the hub page's Games tab |
+| `games[].app` | Optional. Any JSON object, for the game's own app. Not shown on the hub page or screens |
+| `cards[].id` | A kebab-case id, unique within the game |
+| `cards[].kicker` | Optional. What kind of card it is ("Event", "Featured") |
+| `cards[].headline` | The one thing to read (80 characters at most) |
+| `cards[].detail` | Optional. One supporting line |
+| `cards[].lines` | Optional. Up to 8 more lines, for screens with room |
+| `cards[].imageUrl` | Optional. An `https://` picture. The hub fetches it and serves it under the stream, so screens never reach the game's site |
+| `cards[].art` | Optional. `true` when the picture is artwork on a clear background (a sprite): it's drawn whole on a backdrop instead of filling the card |
+| `cards[].emoji` | Optional. Overrides the game's emoji |
+| `cards[].from`, `cards[].until` | Optional. `YYYY-MM-DD`: the card shows only on those days (an event, fresh news) |
+
+Limits: 20 games, 100 cards a game, and 1 MB for the whole file.
+
+## In the stream
+
+Each card is one stream card with the id `games:<game>:<card>`. The stream's `max` makes
+them take turns (3 a pass by default), so a game with many cards shows them all through the
+day. To give games a bigger share, raise it:
+
+```yaml
+stream:
+  components: [today, photos, trips, games, grocery]
+  max:
+    games: 4
+```
+
+The hub page has a **Games** tab while there are cards. It draws each card over its
+picture, with its lines and a link to the game's app.
+
+## A game's app
+
+Put the page in your hub repo's `public/` folder, for example `public/chess-club/index.html`.
+It's served at `/chess-club/` behind the family's sign-in, like the rest of the hub. Read the
+game's data with:
+
+```js
+const r = await fetch("/api/data/games", { credentials: "same-origin" });
+const { publishedAt, data } = await r.json();
+const game = data.games.find(g => g.id === "chess-club");
+// game.cards, game.app
+```

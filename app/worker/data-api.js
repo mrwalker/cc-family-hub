@@ -1,5 +1,5 @@
 /**
- * Published hub data (plan, family, strava), stored in the HUB_DATA KV namespace.
+ * Published hub data (plan, family, strava, games), stored in the HUB_DATA KV namespace.
  *
  * The pipeline publishes each kind with an authenticated PUT. The Worker validates
  * it before storing, so a malformed plan can never reach the page. The page loads
@@ -24,6 +24,9 @@ export const DATA_KINDS = {
   plan:   { global: "PLAN_DATA",   validate: validatePlan },
   family: { global: "FAMILY_DATA", validate: validateFamily },
   strava: { global: "STRAVA_DATA", validate: validateStrava },
+  // Games publish their own cards (components/games.js); not on the page's data.js, since a
+  // game's app data can be large. Pages read it from GET /api/data/games.
+  games:  { global: null,          validate: validateGames },
 };
 
 const key = kind => `data:${kind}`;
@@ -96,6 +99,7 @@ async function putData(request, env, kind) {
 async function dataScript(env) {
   const parts = ["// Published hub data (see data-api.js)"];
   for (const [kind, { global }] of Object.entries(DATA_KINDS)) {
+    if (!global) continue;
     const raw = env.HUB_DATA ? await env.HUB_DATA.get(key(kind), "json") : null;
     const stored = raw == null ? null : JSON.stringify(forPages(kind, raw));
     // JSON is valid JS; escape "</" so the payload can't close a <script> element.
@@ -217,6 +221,63 @@ function validateStrava(d, path, errors) {
   for (const [m, list] of Object.entries(d.members)) {
     need(errors, list, `${path}.members.${m}`, "array");
   }
+}
+
+const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
+const MAX_GAMES = 20, MAX_CARDS = 100, MAX_LINES = 8;
+
+function validateGames(d, path, errors) {
+  if (!isObj(d)) return errors.push(`${path}: expected object, got ${typeName(d)}`);
+  if (!need(errors, d.games, `${path}.games`, "array")) return;
+  if (d.games.length > MAX_GAMES) errors.push(`${path}.games: at most ${MAX_GAMES} games`);
+  const str = (v, p, max, required = false) => {
+    if (v == null) { if (required) errors.push(`${p}: required`); return; }
+    if (typeof v !== "string") return errors.push(`${p}: expected string, got ${typeName(v)}`);
+    if (required && !v.trim()) errors.push(`${p}: required`);
+    if (v.length > max) errors.push(`${p}: at most ${max} characters`);
+  };
+  const link = (v, p, relativeOk) => {
+    if (v == null) return;
+    if (typeof v !== "string" || !(/^https:\/\//.test(v) || (relativeOk && /^\/[^/]/.test(v))))
+      errors.push(`${p}: ${relativeOk ? "a path on the hub (/…) or an https:// link" : "an https:// link"}`);
+  };
+  const ids = new Set();
+  d.games.forEach((g, i) => {
+    const gp = `${path}.games[${i}]`;
+    if (!isObj(g)) return errors.push(`${gp}: expected object, got ${typeName(g)}`);
+    if (typeof g.id !== "string" || !ID_RE.test(g.id)) errors.push(`${gp}.id: a kebab-case id, like "chess-club"`);
+    else if (ids.has(g.id)) errors.push(`${gp}.id: "${g.id}" is used twice`);
+    else ids.add(g.id);
+    str(g.name, `${gp}.name`, 60, true);
+    str(g.emoji, `${gp}.emoji`, 16);
+    link(g.url, `${gp}.url`, true);
+    if (g.app != null && !isObj(g.app)) errors.push(`${gp}.app: expected object, got ${typeName(g.app)}`);
+    if (!need(errors, g.cards, `${gp}.cards`, "array")) return;
+    if (g.cards.length > MAX_CARDS) errors.push(`${gp}.cards: at most ${MAX_CARDS} cards`);
+    const cardIds = new Set();
+    g.cards.forEach((c, j) => {
+      const cp = `${gp}.cards[${j}]`;
+      if (!isObj(c)) return errors.push(`${cp}: expected object, got ${typeName(c)}`);
+      if (typeof c.id !== "string" || !ID_RE.test(c.id)) errors.push(`${cp}.id: a kebab-case id, like "event-week-4"`);
+      else if (cardIds.has(c.id)) errors.push(`${cp}.id: "${c.id}" is used twice in this game`);
+      else cardIds.add(c.id);
+      str(c.kicker, `${cp}.kicker`, 40);
+      str(c.headline, `${cp}.headline`, 80, true);
+      str(c.detail, `${cp}.detail`, 160);
+      str(c.emoji, `${cp}.emoji`, 16);
+      link(c.imageUrl, `${cp}.imageUrl`, false);
+      if (c.art != null && typeof c.art !== "boolean") errors.push(`${cp}.art: true or false`);
+      if (c.lines != null) {
+        if (!Array.isArray(c.lines)) errors.push(`${cp}.lines: expected array, got ${typeName(c.lines)}`);
+        else {
+          if (c.lines.length > MAX_LINES) errors.push(`${cp}.lines: at most ${MAX_LINES}`);
+          c.lines.forEach((l, k) => str(l, `${cp}.lines[${k}]`, 120, true));
+        }
+      }
+      for (const k of ["from", "until"])
+        if (c[k] != null && !(typeof c[k] === "string" && DATE_RE.test(c[k]))) errors.push(`${cp}.${k}: YYYY-MM-DD`);
+    });
+  });
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

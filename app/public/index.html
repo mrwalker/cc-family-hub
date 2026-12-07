@@ -379,6 +379,11 @@
     .portrait-photo { object-fit: contain; }
     .portrait.no-photo { background: linear-gradient(135deg, #44403c, #1c1917); }
     .portrait.no-photo img { display: none; }
+    /* Game artwork (a sprite on a clear background): whole, to the right, on a backdrop. */
+    .portrait.is-art { background: linear-gradient(135deg, #312e81, #0f172a); }
+    .portrait.is-art .portrait-blur { display: none; }
+    .portrait.is-art .portrait-photo { left: auto; right: 4%; top: 6%; width: 46%; height: 62%; }
+    .portrait-link { display: block; color: #fff; opacity: .9; text-decoration: underline; }
     .portrait-shade {
       position: absolute; left: 0; right: 0; bottom: 0; height: 60%;
       background: linear-gradient(to top, rgba(0,0,0,.82), rgba(0,0,0,0));
@@ -1545,6 +1550,8 @@ const MODULES = [
   { id: "grocery",      component: "grocery",      label: "Grocery",      build: buildGroceryList, onActivate: loadGrocery },
   { id: "escape-rooms", component: "escape-rooms", label: "Escape Rooms", build: buildEscapeRooms, onActivate: loadEscapeRooms },
   { id: "movies",       component: "movies",       label: "Movies",       build: buildMovies, onActivate: loadMoviesView },
+  // Cards a family's games publish (docs/games.md), drawn like a portrait: picture, headline, lines.
+  { id: "games",        component: "games",        label: "Games",        build: buildPortraits,   onCard: showGameCard, onActivate: () => showGameCard(null) },
   { id: "workouts",     component: "workouts",     label: "Workouts",     build: buildStrava },
   // Any component without a view above is drawn from its cards' glance, so a
   // new component shows here the day it's added (docs/stream.md).
@@ -1866,8 +1873,10 @@ function portraitShower(component) {
     if (!frame) return;
     const $p = cls => frame.querySelector(`.portrait-${cls}`);
     const d = card.data || {};
+    if (d.game) return showGame(frame, $p, card, d);
     const who = d.pet || d.place || {}, photo = d.photo;
     setTimeout(fitPortrait, 30);
+    frame.classList.remove("is-art");
     frame.classList.toggle("no-photo", !photo);
     if (photo) { $p("blur").src = photo.url; $p("photo").src = photo.url; }
     $p("name").textContent = who.name || card.glance.headline;
@@ -1880,6 +1889,19 @@ function portraitShower(component) {
 // Declared as functions so MODULES, above, can name them before this runs.
 function showPortrait(card) { portraitShower("pet-portraits")(card); }
 function showHousePortrait(card) { portraitShower("house-portraits")(card); }
+function showGameCard(card) { portraitShower("games")(card); }
+
+/** A game's card: its picture (artwork drawn whole on the game's backdrop), headline, and lines. */
+function showGame(frame, $p, card, d) {
+  setTimeout(fitPortrait, 30);
+  frame.classList.toggle("no-photo", !d.image);
+  frame.classList.toggle("is-art", !!(d.image && d.art));
+  if (d.image) { $p("blur").src = d.image; $p("photo").src = d.image; }
+  $p("name").textContent = d.headline || card.glance.headline;
+  $p("age").textContent = [card.title, d.detail].filter(Boolean).join(" · ");
+  $p("next").innerHTML = (d.lines || []).map(l => `<div class="portrait-item">${esc(l)}</div>`).join("")
+    + (d.game.url ? `<a class="portrait-item portrait-link" href="${esc(d.game.url)}">Open ${esc(d.game.name)} ›</a>` : "");
+}
 
 // ── Chores ─────────────────────────────────────────────────────────
 // A column per kid with today's chores as big tiles. Tap one to tick it done; tap a

@@ -146,6 +146,9 @@ Built so far:
 - **v2.17.0:** the **grocery app** at `/grocery/`: the shared list on a phone, for
   shopping. It doesn't rotate, keeps the screen on, groups items by store section, and
   works offline.
+- **v2.18.0:** **games**: a family's games publish cards to the hub
+  (`family-hub games publish`, [games.md](games.md)), which rotate like any component and
+  have a Games tab on the hub page. A game's own app can live in the hub repo's `public/`.
 
 Activities, the next step planned here (filling a practice's missing address, phone number
 or link, and asking when the hub can't), is now part of v3.0: the assistant writes what it

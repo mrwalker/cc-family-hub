@@ -28,6 +28,7 @@ GET /api/stream?view=family
 | `grocery` | 1 | The shopping list | The shared list, the planner |
 | `escape-rooms` | 1 | Your record, and one room you've played | `escape-rooms.yaml` |
 | `movies` | 1 per movie you want to watch | Title, release date, format, who's going | `movies.yaml` |
+| `games` | 1 per card a game published | An event, a goal, a highlight: whatever the game hands the hub ([games.md](games.md)) | `family-hub games publish` |
 | `workouts` | 1 | Recent activities for each person | Strava |
 
 A component whose inputs aren't set up, or that has nothing to show right now, adds no cards.
@@ -201,6 +202,7 @@ to draw it more richly over time.
 | `grocery` | `items[]`, each with `id`, `name`, `quantity`, `store`, `section`, `addedBy`, `done` |
 | `escape-rooms` | `record`: `escaped`, `total`. `room`: `id`, `venue`, `room`, `city`, `date`, `solved`, `escapeTime`, `who[]`, `url`, `image` (the room's picture, or `null`) |
 | `movies` | `movie`: `id`, `title`, `kind` (`movie` or `show`), `releaseDate`, `where` (`theaters` or a streaming service), `format`, `blurb`, `url`, `image` (its poster, or `null`), `want[]`, `seen[]`, `who[]` (the same as `want[]`) |
+| `games` | `game`: `id`, `name`, `url`. `kicker`, `headline`, `detail`, `lines[]`, `image` (served under the stream, or `null`), `art` (the picture is artwork to draw whole), `emoji` |
 | `workouts` | `members[]`, each with `id` and `activities[]` |
 
 A trip with its own shared album has `album: { count, photos: [image URL…] }` (up to 12,

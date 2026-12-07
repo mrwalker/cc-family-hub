@@ -27,6 +27,7 @@ cc-family-hub/
 | [`hub/context/builder.ts`](../hub/context/builder.ts) | Assembles the planner's context and renders it as Markdown |
 | [`hub/planner/engine.ts`](../hub/planner/engine.ts) | Calls Claude, with prompt caching on the context |
 | [`hub/planner/prompts/`](../hub/planner/prompts/) | The planning and summary prompts |
+| [`hub/games.ts`](../hub/games.ts) | `family-hub games publish`: hands the hub the games' cards ([games.md](games.md)) |
 | [`hub/published-data.ts`](../hub/published-data.ts) | Gathers workspace content (trips, escape rooms, movies) for publishing |
 | [`hub/integrations/registry.ts`](../hub/integrations/registry.ts) | Loads the family's active inputs and outputs |
 
