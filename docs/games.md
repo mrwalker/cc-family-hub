@@ -33,6 +33,7 @@ they show at once.
       "cards": [
         {
           "id": "puzzle",
+          "group": "puzzles",
           "kicker": "Puzzle",
           "headline": "Mate in 2",
           "detail": "White to move",
@@ -42,6 +43,7 @@ they show at once.
         },
         {
           "id": "tournament",
+          "group": "events",
           "kicker": "This weekend",
           "headline": "Spring tournament",
           "detail": "Sat–Sun at the library",
@@ -63,6 +65,7 @@ they show at once.
 | `games[].url` | Where a tap goes: the game's app (`/chess-club/`) or an `https://` link. Without one, the hub page's Games tab |
 | `games[].app` | Optional. Any JSON object, for the game's own app. Not shown on the hub page or screens |
 | `cards[].id` | A kebab-case id, unique within the game |
+| `cards[].group` | Optional. What kind of card it is, for taking turns ("events", "featured"). Defaults to the kicker |
 | `cards[].kicker` | Optional. What kind of card it is ("Event", "Featured") |
 | `cards[].headline` | The one thing to read (80 characters at most) |
 | `cards[].detail` | Optional. One supporting line |
@@ -76,15 +79,17 @@ Limits: 20 games, 100 cards a game, and 1 MB for the whole file.
 
 ## In the stream
 
-Each card is one stream card with the id `games:<game>:<card>`. The stream's `max` makes
-them take turns (3 a pass by default), so a game with many cards shows them all through the
-day. To give games a bigger share, raise it:
+Each card is one stream card with the id `games:<game>:<card>`. Each pass shows one game
+(with several games, they take turns) and one card of each of its groups, the next one each
+pass. So a game with twenty featured cards and two events shows an event and a featured card
+every time, not a run of featured ones. The stream's `max` caps the cards a pass shows (4 by
+default for games); a game with more groups than that has its groups take turns too:
 
 ```yaml
 stream:
   components: [today, photos, trips, games, grocery]
   max:
-    games: 4
+    games: 3
 ```
 
 The hub page has a **Games** tab while there are cards. It draws each card over its

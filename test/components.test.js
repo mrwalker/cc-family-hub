@@ -177,7 +177,7 @@ test("an album that can't be read leaves the trip's card as it was", async () =>
 
 test("games: a card per published card, within its dates, with its picture under the stream", async () => {
   const ctx = ctxWith({ data: { games: { games: [{ id: "chess", name: "Chess", emoji: "♟️", url: "/chess/", cards: [
-    { id: "puzzle", kicker: "Puzzle", headline: "Mate in 2", detail: "White to move", lines: ["Qh5"], imageUrl: "https://example.com/board.png", art: true },
+    { id: "puzzle", group: "puzzles", kicker: "Puzzle", headline: "Mate in 2", detail: "White to move", lines: ["Qh5"], imageUrl: "https://example.com/board.png", art: true },
     { id: "old", headline: "Last week's match", until: "2027-06-20" },
     { id: "soon", headline: "Club night", from: "2027-06-22" },
     { id: "today", headline: "Tournament", from: "2027-06-21", until: "2027-06-21" },
@@ -189,6 +189,28 @@ test("games: a card per published card, within its dates, with its picture under
   assert.equal(c.url, "https://hub.example.com/chess/");
   assert.match(c.glance.image, /\/image\/games%3Achess%3Apuzzle\?v=\w+$/);
   assert.equal(c.glance.emoji, undefined, "a picture, not an emoji");
-  assert.deepEqual([c.data.game.name, c.data.lines, c.data.art], ["Chess", ["Qh5"], true]);
+  assert.deepEqual([c.data.game.name, c.data.lines, c.data.art, c.data.group, t.data.group], ["Chess", ["Qh5"], true, "puzzles", ""]);
   assert.equal(t.glance.emoji, "♟️", "no picture: the game's emoji");
+});
+
+test("games: each pass is one game, in turn, with the next card of each group", () => {
+  const card = (game, group, n) => ({ id: `games:${game}:${group}-${n}`, data: { game: { id: game }, group } });
+  const sleep = [card("sleep", "event", 1), card("sleep", "featured", 1), card("sleep", "featured", 2), card("sleep", "featured", 3),
+    card("sleep", "event", 2), card("sleep", "gap", 1), card("sleep", "news", 1)];
+  const chess = [card("chess", "puzzle", 1), card("chess", "puzzle", 2)];
+  const ids = (max, turn, list = sleep) => byId.games.pick(list, max, turn).map(c => c.id.split(":").slice(1).join(":"));
+  assert.equal(byId.games.max, 4);
+  assert.deepEqual(ids(4, 0), ["sleep:event-1", "sleep:featured-1", "sleep:gap-1", "sleep:news-1"], "one of each group, not a run of featured");
+  assert.deepEqual(ids(4, 1), ["sleep:event-2", "sleep:featured-2", "sleep:gap-1", "sleep:news-1"], "each group's cards take turns");
+  assert.deepEqual(ids(4, 2), ["sleep:event-1", "sleep:featured-3", "sleep:gap-1", "sleep:news-1"]);
+  assert.deepEqual(ids(2, 0), ["sleep:event-1", "sleep:featured-1"], "more groups than max: the groups take turns too");
+  assert.deepEqual(ids(2, 1), ["sleep:gap-1", "sleep:news-1"]);
+  const both = [...sleep, ...chess];
+  assert.deepEqual(ids(4, 0, both), ["sleep:event-1", "sleep:featured-1", "sleep:gap-1", "sleep:news-1"]);
+  assert.deepEqual(ids(4, 1, both), ["chess:puzzle-1"], "the games take turns");
+  assert.deepEqual(ids(4, 2, both), ["sleep:event-2", "sleep:featured-2", "sleep:gap-1", "sleep:news-1"]);
+  assert.deepEqual(ids(4, 3, both), ["chess:puzzle-2"]);
+  assert.deepEqual(ids(Infinity, 0, both), ["sleep:event-1", "sleep:featured-1", "sleep:gap-1", "sleep:news-1", "sleep:event-2", "sleep:featured-2",
+    "sleep:featured-3", "chess:puzzle-1", "chess:puzzle-2"], "all=1: every card, groups interleaved");
+  assert.deepEqual(byId.games.pick([], 4, 0), []);
 });

@@ -262,6 +262,7 @@ function validateGames(d, path, errors) {
       else if (cardIds.has(c.id)) errors.push(`${cp}.id: "${c.id}" is used twice in this game`);
       else cardIds.add(c.id);
       str(c.kicker, `${cp}.kicker`, 40);
+      str(c.group, `${cp}.group`, 40);
       str(c.headline, `${cp}.headline`, 80, true);
       str(c.detail, `${cp}.detail`, 160);
       str(c.emoji, `${cp}.emoji`, 16);
