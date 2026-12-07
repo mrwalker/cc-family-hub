@@ -10,6 +10,7 @@
  *                         → 200 { ok, kind, bytes, publishedAt }
  *                         → 400 { error, errors: ["plan.days[2].date: expected YYYY-MM-DD, got \"Nov 20\""] }
  *   GET /api/data/:kind   → { kind, publishedAt, data }   (404 if never published)
+ *   /api/data/uploads…    pictures sent from games' apps, for the publisher (game-uploads.js)
  *   GET /api/data.js      → window.PLAN_DATA = …; window.FAMILY_DATA = …; window.STRAVA_DATA = …;
  *
  * Each PUT keeps the previous value at data:<kind>:prev for manual rollback.
@@ -17,6 +18,8 @@
 
 import { mergePlanShopping } from "./grocery.js";
 import { albumKey } from "./photos.js";
+import { handlePublisherUploads } from "./game-uploads.js";
+import { ensureSchema } from "./db/migrations.js";
 
 const MAX_BYTES = 1_000_000;
 
@@ -38,6 +41,12 @@ export async function handleDataApi(request, env) {
   if (url.pathname === "/api/data.js") {
     if (request.method !== "GET" && request.method !== "HEAD") return text("Method not allowed", 405);
     return dataScript(env);
+  }
+
+  if (/^\/api\/data\/uploads(\/|$)/.test(url.pathname)) {
+    const authorized = !!env.PUBLISH_TOKEN && timingSafeEqual(request.headers.get("Authorization") || "", `Bearer ${env.PUBLISH_TOKEN}`);
+    if (authorized && env.HUB_DB) await ensureSchema(env.HUB_DB);
+    return handlePublisherUploads(request, env, url.pathname, Date.now(), { authorized, db: env.HUB_DB ?? null });
   }
 
   const m = url.pathname.match(/^\/api\/data\/([a-z]+)$/);

@@ -154,6 +154,9 @@ Built so far:
   ([games.md](games.md#asking-about-a-game)).
 - **v2.20.0:** games take turns by game, and each pass shows one card of each kind (`group`)
   instead of a run of one kind.
+- **v2.21.0:** a game's app can **send screenshots** for its publisher to read
+  (`family-hub games uploads`, [games.md](games.md#sending-screenshots)); its page API also says
+  who's signed in, so an app can show that person's own account.
 
 Activities, the next step planned here (filling a practice's missing address, phone number
 or link, and asking when the hub can't), is now part of v3.0: the assistant writes what it

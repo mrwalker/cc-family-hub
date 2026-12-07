@@ -13,6 +13,7 @@
  *   family-hub movies history    Print past movie picks and who wanted or saw each
  *   family-hub movies publish F  Hand the hub this month's movie picks (a JSON file)
  *   family-hub games publish F   Hand the hub what the family's games show (a JSON file)
+ *   family-hub games uploads G --to D   Save the pictures sent from game G's app under D
  *   family-hub trip …            The assistant: read a trip, brief on it, add to its lists
  *   family-hub grocery …         The assistant: read, add to and check off the grocery list
  *   family-hub task …            The assistant: household tasks (pets, the houses)
@@ -64,7 +65,7 @@ const COMMANDS = {
   publish: () => tsx("hub/index.ts", ["publish"]),
   summary: () => tsx("hub/index.ts", ["summary"]),
   movies: (what, file) => tsx("hub/movies.ts", [what, file].filter(Boolean)),
-  games:  (what, file) => tsx("hub/games.ts", [what, file].filter(Boolean)),
+  games:  (...args) => tsx("hub/games.ts", args),
   // The assistant's commands (hub/agent.ts, docs/assistant.md).
   trip:    (...args) => tsx("hub/agent.ts", ["trip", ...args]),
   grocery: (...args) => tsx("hub/agent.ts", ["grocery", ...args]),

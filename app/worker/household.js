@@ -66,6 +66,7 @@ import { tripsSnapshot, handleTripWrite } from "./trip-records.js";
 import { imageResponse } from "./link-image.js";
 import { assistantSnapshot, handleAssistantWrite } from "./agent.js";
 import { pageInbox, postInbox } from "./inbox.js";
+import { handlePageUploads } from "./game-uploads.js";
 
 /**
  * Each area's kinds of task.
@@ -655,6 +656,9 @@ export async function handleHousehold(request, env, hub, path, opts = {}) {
   await ensureSchema(db);
   const who = await identify(request, env, hub, opts);
   const now = opts.now ?? Date.now();
+  // Pictures sent from a game's app: their own content type, so before the JSON-only writes below.
+  const sent = await handlePageUploads(request, env, hub, db, who, path, now);
+  if (sent) return sent;
 
   const origin = new URL(request.url).origin;
   if (request.method === "GET") {
