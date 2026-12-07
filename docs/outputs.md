@@ -52,6 +52,7 @@ line, and photo.
 | `grocery` | full, editable | full | full | full | glance |
 | `escape-rooms` | full: a picture for each room | glance, with the room's picture | glance | glance | – |
 | `movies` | full: posters, tap a dot to mark who wants to see or saw it | glance, with the poster | glance | glance | – |
+| `games` | full: the picture, headline and lines, a link to the game's app | glance, with the picture | glance | glance | – |
 | `workouts` | full | glance | glance | glance | – |
 
 The smallest widgets have room for one thing, so they stay on `today` unless you point them

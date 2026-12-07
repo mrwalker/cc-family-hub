@@ -24,6 +24,8 @@ import { listGrocery } from "./grocery.js";
 import { loadDueTasks, loadPets, loadPlaces, photoResponse, roomImage, movieImage } from "./household.js";
 import { loadRooms } from "./rooms.js";
 import { loadMovies } from "./movies.js";
+import { gameImageUrl } from "./components/games.js";
+import { imageResponse } from "./link-image.js";
 import { loadTrips, tripAlbumLink } from "./trip-records.js";
 import { ensureSchema } from "./db/migrations.js";
 import { loadChoresToday } from "./chores.js";
@@ -233,6 +235,11 @@ async function streamImage(env, hub, cardId, origin, version = null) {
   if (component === "escape-rooms" && id) return roomImage(env, id);
   // movies:<movie id> — its poster, from its site.
   if (component === "movies" && id) return movieImage(env, id);
+  // games:<game id>:<card id> — the picture that game published for the card.
+  if (component === "games" && id) {
+    const src = await gameImageUrl(env.HUB_DATA ? await env.HUB_DATA.get("data:games", "json") : null, id);
+    return src ? imageResponse(src) : json({ error: `No picture for "${id}"` }, 404);
+  }
   // trip-photo:<trip id>:<photo id> — a photo from that trip's shared album.
   if (component === "trip-photo" && id) {
     const [tripId, ...photo] = id.split(":");
