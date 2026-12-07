@@ -9,12 +9,13 @@
  *   note     something the assistant wants everyone to see for a scope (a trip briefing),
  *            until a date
  *
- * Scopes are the channels': "household" and "trip:<id>". The family may ask in any of
- * them; a trip guest only about the trips they're on.
+ * Scopes are the channels': "household", "trip:<id>" and "game:<id>" (a game's own app,
+ * docs/games.md). The family may ask in any of them; a trip guest only about the trips
+ * they're on.
  *
  * Page (signed in; household.js and index.js route these):
- *   GET  /api/household/inbox              → { scopes, threads, notes }
- *   POST /api/household/inbox                { id, scope, body, threadId? }
+ *   GET  /api/household/inbox[?scope=]     → { scopes, threads, notes }   (?scope=: just that one, for a game's app)
+ *   POST /api/household/inbox                { id, scope, body, threadId?, via? }   via: "game-app" from a game's app
  *   GET  /api/trip/:appId/inbox            → the same, for that trip only
  *   POST /api/trip/:appId/inbox              { id, body, threadId? }
  * The assistant (agent.js):
@@ -37,8 +38,9 @@ const THREADS = 20;
 export function inboxScopes(hub, tripNames = {}) {
   const out = new Map();
   for (const [channel, c] of Object.entries(hub.agent?.channels ?? {})) {
-    const key = c.scope === "trip" ? `trip:${c.trip}` : c.scope === "household" ? "household" : null;
-    if (key && !out.has(key)) out.set(key, { key, label: c.scope === "trip" ? tripNames[c.trip] ?? c.trip : "Home", channel });
+    const key = c.scope === "trip" ? `trip:${c.trip}` : c.scope === "game" ? `game:${c.game}` : c.scope === "household" ? "household" : null;
+    const label = c.scope === "trip" ? tripNames[c.trip] ?? c.trip : c.scope === "game" ? c.name ?? cap(c.game) : "Home";
+    if (key && !out.has(key)) out.set(key, { key, label, channel });
   }
   return [...out.values()];
 }
@@ -109,7 +111,7 @@ export async function postInbox(db, hub, viewer, body, now, { only = null } = {}
   if (n >= PER_HOUR) return json({ error: "That's a lot of questions this hour. Try again later" }, 429);
   await db.prepare(`INSERT INTO inbox_messages (id, thread_id, scope, kind, author, author_label, via, body, status, created_at)
       VALUES (?, ?, ?, 'message', ?, ?, ?, ?, 'open', ?)`)
-    .bind(id, thread, scope, viewer.id, labelFor(hub, viewer), only ? "trip-app" : "hub", text, now).run();
+    .bind(id, thread, scope, viewer.id, labelFor(hub, viewer), only ? "trip-app" : body.via === "game-app" && scope.startsWith("game:") ? "game-app" : "hub", text, now).run();
   return null;
 }
 

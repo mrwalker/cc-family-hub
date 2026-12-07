@@ -102,3 +102,36 @@ const { publishedAt, data } = await r.json();
 const game = data.games.find(g => g.id === "chess-club");
 // game.cards, game.app
 ```
+
+## Asking about a game
+
+A game's app can ask the family's assistant, the way a trip app does. Give the game a
+channel in `family.yaml`:
+
+```yaml
+hub:
+  agent:
+    channels:
+      C0EXAMPLE08: { game: "chess-club", name: "Chess Club" }   # name: optional, for labels
+```
+
+Its scope is `game:chess-club`. The channel can't change anything in the hub; it's where
+the game's questions are asked and answered, so bind the assistant that knows the game to
+it. Family members can ask; trip guests can't.
+
+From the app (signed in, same origin):
+
+```js
+// Ask, or follow up in a thread. id: your own unique id (it makes a retry safe).
+await fetch("/api/household/inbox", { method: "POST", credentials: "same-origin",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ id, scope: "game:chess-club", body, threadId, via: "game-app" }) });
+
+// This game's questions, answers and notes, newest first.
+const r = await fetch("/api/household/inbox?scope=game:chess-club", { credentials: "same-origin" });
+const { threads, notes } = await r.json();
+```
+
+With `via: "game-app"` the POST answers with this game's threads only, and the assistant
+sees where the question came from (`via` on `family-hub inbox poll`). Answers arrive
+when the assistant's machine next polls, usually in a minute or two.

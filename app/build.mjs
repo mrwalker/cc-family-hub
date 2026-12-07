@@ -287,8 +287,10 @@ function tripSummary(path, at) {
 }
 
 // hub.agent: the family's assistant (docs/assistant.md). Each chat channel it works in
-// names what it may touch there: one trip, one place, or a part of the household.
+// names what it may touch there: one trip, one place, or a part of the household. A game's
+// channel ({ game: <id>, name }) only answers questions from that game's app (docs/games.md).
 const AGENT_SCOPES = ["household", "ops", "grocery", "pets", "movies"];
+const GAME_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 let agent = null;
 if (hub.agent != null) {
   if (!isObj(hub.agent) || !isObj(hub.agent.channels ?? {})) fail("family.yaml", "hub.agent", "expected a map with channels");
@@ -298,8 +300,12 @@ if (hub.agent != null) {
       const at = `hub.agent.channels.${id}`;
       if (!CHAT_CHANNEL_RE.test(id)) { fail("family.yaml", at, `expected a channel id, like "C0123ABCD" (not the channel's name)`); continue; }
       const keys = isObj(c) ? Object.keys(c) : [];
-      if (keys.length !== 1 || !["trip", "place", "scope"].includes(keys[0])) {
-        fail("family.yaml", at, `expected one of { trip: <trip id> }, { place: <place id> } or { scope: ${AGENT_SCOPES.join(" | ")} }`);
+      if (isObj(c) && c.game != null && keys.every(k => k === "game" || k === "name")) {
+        if (typeof c.game !== "string" || !GAME_ID_RE.test(c.game)) fail("family.yaml", `${at}.game`, `expected the game's id from its published cards, like "pokemon-sleep", got ${JSON.stringify(c.game)}`);
+        else if (c.name != null && (typeof c.name !== "string" || !c.name.trim())) fail("family.yaml", `${at}.name`, "expected the game's name, as the Ask box shows it");
+        else channels[id] = { scope: "game", game: c.game, name: c.name?.trim() ?? null };
+      } else if (keys.length !== 1 || !["trip", "place", "scope"].includes(keys[0])) {
+        fail("family.yaml", at, `expected one of { trip: <trip id> }, { place: <place id> }, { game: <game id>, name } or { scope: ${AGENT_SCOPES.join(" | ")} }`);
       } else if (c.scope != null) {
         if (!AGENT_SCOPES.includes(c.scope)) fail("family.yaml", `${at}.scope`, `expected one of ${AGENT_SCOPES.join(", ")}, got ${JSON.stringify(c.scope)}`);
         else channels[id] = { scope: c.scope };

@@ -85,6 +85,7 @@ hub:
     channels:
       C0EXAMPLE01: { trip: "beach-jul-2027" }
       C0EXAMPLE02: { scope: household }
+      C0EXAMPLE03: { game: "chess-club", name: "Chess Club" }
 
   # Trips that have a phone app. See trip-apps.md.
   tripApps:
