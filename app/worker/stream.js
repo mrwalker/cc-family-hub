@@ -100,7 +100,8 @@ export function compose({ cfg, cardsBy, photoPool = [], turn = 0 }) {
     const leads = list.filter(c => c.leads);
     list = list.filter(c => !c.leads);
     leading.push(...leads);
-    rest.push(...takeTurns(list, cfg.max[component] ?? DEFAULT_MAX, turn));
+    // A component may choose its own cards for a pass (games: one game, one card of each kind).
+    rest.push(...(byId[component]?.pick ?? takeTurns)(list, cfg.max[component] ?? DEFAULT_MAX, turn));
   }
   const ordered = [...leading, ...rest].map(({ leads, ...c }) => ({ ...c, dwell: dwellFor(cfg.dwell, c.component) }));
   if (!between || !photoPool.length) return ordered;

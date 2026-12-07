@@ -152,6 +152,8 @@ Built so far:
 - **v2.19.0:** a game's app can **ask the assistant**: game channels in `hub.agent.channels`
   (`{ game: "chess-club" }`) and the inbox API filtered to one game
   ([games.md](games.md#asking-about-a-game)).
+- **v2.20.0:** games take turns by game, and each pass shows one card of each kind (`group`)
+  instead of a run of one kind.
 
 Activities, the next step planned here (filling a practice's missing address, phone number
 or link, and asking when the hub can't), is now part of v3.0: the assistant writes what it
