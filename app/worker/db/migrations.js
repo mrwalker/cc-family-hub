@@ -386,6 +386,25 @@ export const MIGRATIONS = [
       `CREATE INDEX IF NOT EXISTS inbox_scope ON inbox_messages (scope, kind, created_at)`,
     ],
   },
+  {
+    // v2.21: pictures sent from a game's app (game-uploads.js); the bytes wait in KV.
+    version: 13,
+    statements: [
+      `CREATE TABLE IF NOT EXISTS game_uploads (
+         id TEXT PRIMARY KEY,
+         game TEXT NOT NULL,
+         member TEXT NOT NULL,
+         name TEXT NOT NULL,
+         type TEXT NOT NULL,
+         size INTEGER NOT NULL,
+         status TEXT NOT NULL,
+         created_at INTEGER NOT NULL,
+         taken_at INTEGER
+       )`,
+      `CREATE INDEX IF NOT EXISTS game_uploads_status ON game_uploads (status, game, created_at)`,
+      `CREATE INDEX IF NOT EXISTS game_uploads_member ON game_uploads (member, created_at)`,
+    ],
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

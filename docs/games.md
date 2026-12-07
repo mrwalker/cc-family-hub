@@ -140,3 +140,25 @@ const { threads, notes } = await r.json();
 With `via: "game-app"` the POST answers with this game's threads only, and the assistant
 sees where the question came from (`via` on `family-hub inbox poll`). Answers arrive
 when the assistant's machine next polls, usually in a minute or two.
+
+## Sending screenshots
+
+A game's app can send pictures (screenshots of the game, say) to whatever reads them for
+that game, so the family doesn't need the publisher's computer at hand. Family members
+only; the game must be one the hub has published cards for.
+
+```js
+// Who's signed in, and what they've sent in the last 30 days (waiting or taken).
+const { viewer, uploads } = await (await fetch("/api/household/games/chess-club/uploads", { credentials: "same-origin" })).json();
+
+// Send one: the file's bytes, as they are. Up to 15 MB; PNG, JPEG, HEIC, WebP or GIF.
+await fetch("/api/household/games/chess-club/uploads", { method: "POST", credentials: "same-origin",
+  headers: { "Content-Type": file.type, "X-Hub-Upload": "1", "X-File-Name": file.name }, body: file });
+```
+
+The pictures wait on the hub (30 days at most). On the publisher's machine:
+
+    family-hub games uploads chess-club --to ~/chess/screenshots
+
+saves each under `<dir>/<member>/<date>/` and marks it taken, which deletes it from the hub.
+The last line is GAMES OK or GAMES FAILED. Run it on a schedule next to `games publish`.
