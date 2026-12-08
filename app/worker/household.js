@@ -70,7 +70,7 @@ import { handlePageUploads } from "./game-uploads.js";
 
 /**
  * Each area's kinds of task.
- *   lead:        how many days before it's due a card appears
+ *   lead:        how many days before it's due it leads its pet's or house's card
  *   bookable:    has an appointment to book; until it's booked, the card says "Book …"
  *   appointment: its date is a visit, not a deadline ("Lawn tomorrow", not "due tomorrow")
  *   stay:        runs from one date to another (boarding)

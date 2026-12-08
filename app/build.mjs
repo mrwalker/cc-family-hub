@@ -29,7 +29,7 @@ import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 import { albumKey } from "./worker/photos.js";
-import { COMPONENT_IDS } from "./worker/components/index.js";
+import { COMPONENT_IDS, canonical, canonicalList, canonicalKeys } from "./worker/components/index.js";
 import { OUTPUT_DEFAULTS } from "./worker/stream.js";
 
 const root = process.cwd();                                        // the family's repo
@@ -146,9 +146,10 @@ function checkStream(st, at) {
     if (!Array.isArray(st.components) || !st.components.length) fail("family.yaml", `${at}.components`, "expected a list of components");
     else {
       st.components.forEach((c, i) => {
-        if (!COMPONENT_IDS.includes(c)) fail("family.yaml", `${at}.components[${i}]`, `unknown component ${JSON.stringify(c)}. Known: ${COMPONENT_IDS.join(", ")}`);
+        if (!COMPONENT_IDS.includes(canonical(c))) fail("family.yaml", `${at}.components[${i}]`, `unknown component ${JSON.stringify(c)}. Known: ${COMPONENT_IDS.join(", ")}`);
       });
-      out.components = st.components;
+      // pets and house (before v2.24) are the portraits now; a list naming both keeps one.
+      out.components = canonicalList(st.components);
     }
   }
   const seconds = (v, p) => {
@@ -159,10 +160,10 @@ function checkStream(st, at) {
     if (typeof st.dwell === "number") { if (seconds(st.dwell, `${at}.dwell`)) out.dwell = st.dwell; }
     else if (isObj(st.dwell)) {
       for (const [k, v] of Object.entries(st.dwell)) {
-        if (k !== "default" && !COMPONENT_IDS.includes(k)) fail("family.yaml", `${at}.dwell.${k}`, `expected "default" or a component`);
+        if (k !== "default" && !COMPONENT_IDS.includes(canonical(k))) fail("family.yaml", `${at}.dwell.${k}`, `expected "default" or a component`);
         else seconds(v, `${at}.dwell.${k}`);
       }
-      out.dwell = st.dwell;
+      out.dwell = canonicalKeys(st.dwell);
     } else fail("family.yaml", `${at}.dwell`, "expected seconds, or a map of component to seconds");
   }
   if (st.photosBetween != null) {
@@ -173,10 +174,10 @@ function checkStream(st, at) {
     if (!isObj(st.max)) fail("family.yaml", `${at}.max`, "expected a map of component to a number of cards");
     else {
       for (const [k, v] of Object.entries(st.max)) {
-        if (!COMPONENT_IDS.includes(k)) fail("family.yaml", `${at}.max.${k}`, "unknown component");
+        if (!COMPONENT_IDS.includes(canonical(k))) fail("family.yaml", `${at}.max.${k}`, "unknown component");
         else if (!Number.isInteger(v) || v < 1) fail("family.yaml", `${at}.max.${k}`, `expected a whole number of cards, got ${JSON.stringify(v)}`);
       }
-      out.max = st.max;
+      out.max = canonicalKeys(st.max);
     }
   }
   return out;

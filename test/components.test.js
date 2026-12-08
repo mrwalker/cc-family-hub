@@ -49,7 +49,7 @@ test("every card has a complete envelope and glance", async () => {
 
 test("components with nothing to show make no cards", async () => {
   const ctx = ctxWith();
-  for (const id of ["week", "plan", "pets", "house", "chores", "pet-portraits", "house-portraits", "photos", "trips", "past-trips", "grocery", "escape-rooms", "movies", "games", "workouts"]) {
+  for (const id of ["week", "plan", "chores", "pet-portraits", "house-portraits", "photos", "trips", "past-trips", "grocery", "escape-rooms", "movies", "games", "workouts"]) {
     assert.deepEqual(await byId[id].cards(ctx), [], id);
   }
   assert.equal((await byId.today.cards(ctx)).length, 1, "today always has a card");

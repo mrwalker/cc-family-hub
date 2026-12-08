@@ -5,6 +5,21 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.24.0: one card per pet, one per house
+
+**Pets' and houses' tasks are on their portraits.** The `pets` and `house` components gave
+each task its own card beside each pet's and house's portrait card, which listed the same
+tasks. Now there's one card per pet and per house, over its photo when it has one, with its
+next three tasks. A task leads the card's glance (what the widgets, the Mac menu bar and
+the TVs show) once it's within its lead days, which the task's form now calls "Put first on
+screens this many days before". A member's view lists their own tasks. A house task with no
+place is on the house's card when there's one house, and on a "Home" card otherwise. A
+stay that's on reads "Boarding now", not overdue.
+
+Nothing to change: `pets` and `house` in `stream.components`, `dwell`, `max` or a widget's
+`components=` mean `pet-portraits` and `house-portraits` now, so a hub that listed them gets
+the portraits there instead. Screens draw the portraits already.
+
 ## v2.23.1
 
 **Fixed**: a trip with no map and no things to do no longer shows an empty panel under its

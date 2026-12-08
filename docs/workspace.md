@@ -130,7 +130,8 @@ deploying. Keep a demo hub in its own hub repo, on its own domain, with its own 
 ### Older keys
 
 Workspaces written for v0.6 and earlier used `integrations.active` and put the photo album
-and grocery email under `hub`. Those still work:
+and grocery email under `hub`, and before v2.24 pets' and houses' tasks were components of
+their own. Those still work:
 
 | Older key | Now |
 |-----------|-----|
@@ -139,6 +140,8 @@ and grocery email under `hub`. Those still work:
 | `hub.photos.icloudAlbum` | `inputs.icloud-album.album` |
 | `hub.groceryEmailUrl` | `outputs.grocery-email.url` |
 | `integrations.schedule` | Not used. Schedule the pipeline with cron or launchd. |
+| `pets` in `stream.components`, `dwell` or `max` (before v2.24) | `pet-portraits`: each pet's card lists its tasks |
+| `house` in `stream.components`, `dwell` or `max` (before v2.24) | `house-portraits`: each house's card lists its tasks |
 
 ## members/&lt;id&gt;.yaml
 

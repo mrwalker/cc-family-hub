@@ -17,7 +17,7 @@
  * skipped and reported in `errors`; it never fails the stream.
  */
 
-import { COMPONENT_IDS, byId } from "./components/index.js";
+import { COMPONENT_IDS, byId, canonical, canonicalList, canonicalKeys } from "./components/index.js";
 import { tripSummaries, heroResponse } from "./trips.js";
 import { albumPhotos, albumSoon, photoById, photoFromAlbum } from "./photos.js";
 import { listGrocery } from "./grocery.js";
@@ -56,10 +56,11 @@ export function resolveConfig(hub, outputId) {
   const defaultMax = Object.fromEntries(Object.values(byId).filter(c => c.max).map(c => [c.id, c.max]));
   const cfg = { components: COMPONENT_IDS, dwell: DEFAULT_DWELL, photosBetween: 0, max: defaultMax };
   for (const l of layers) {
-    if (Array.isArray(l.components)) cfg.components = l.components.filter(c => byId[c]);
-    if (l.dwell != null) cfg.dwell = mergeDwell(cfg.dwell, l.dwell);
+    // Older ids (pets, house) mean today's components: see components/index.js.
+    if (Array.isArray(l.components)) cfg.components = canonicalList(l.components).filter(c => byId[c]);
+    if (l.dwell != null) cfg.dwell = mergeDwell(cfg.dwell, typeof l.dwell === "object" ? canonicalKeys(l.dwell) : l.dwell);
     if (l.photosBetween != null) cfg.photosBetween = l.photosBetween;
-    if (l.max) cfg.max = { ...cfg.max, ...l.max };
+    if (l.max) cfg.max = { ...cfg.max, ...canonicalKeys(l.max) };
   }
   return cfg;
 }
@@ -177,7 +178,7 @@ export async function handleStream(request, env, hub, loadEvents, path, base = "
   }
   const output = url.searchParams.get("output") || null;
   const cfg = resolveConfig(hub, output);
-  const only = (url.searchParams.get("components") || "").split(",").map(s => s.trim()).filter(Boolean);
+  const only = canonicalList((url.searchParams.get("components") || "").split(",").map(s => s.trim()).filter(Boolean));
   const unknown = only.filter(c => !byId[c]);
   if (unknown.length) {
     return json({ error: `Unknown component "${unknown[0]}". Known: ${Object.keys(byId).join(", ")}` }, 400);

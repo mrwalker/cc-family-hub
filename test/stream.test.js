@@ -8,8 +8,17 @@ const card = (component, id, extra = {}) => ({ id: `${component}:${id}`, title: 
 
 test("the default stream is every component, in the documented order", () => {
   assert.deepEqual(resolveConfig(HUB, null).components,
-    ["today", "week", "plan", "pets", "house", "chores", "pet-portraits", "house-portraits", "photos", "trips", "past-trips", "grocery", "escape-rooms", "movies", "games", "workouts"]);
+    ["today", "week", "plan", "chores", "pet-portraits", "house-portraits", "photos", "trips", "past-trips", "grocery", "escape-rooms", "movies", "games", "workouts"]);
   assert.deepEqual(COMPONENT_IDS, resolveConfig(HUB, null).components);
+});
+
+test("pets and house, from before v2.24, mean the portraits wherever a family names components", () => {
+  const hub = { ...HUB, stream: { components: ["today", "pets", "pet-portraits", "house"], dwell: { pets: 20, "pet-portraits": 25, house: 12 }, max: { house: 2 } } };
+  const cfg = resolveConfig(hub, null);
+  assert.deepEqual(cfg.components, ["today", "pet-portraits", "house-portraits"], "each once, where it first appears");
+  assert.equal(dwellFor(cfg.dwell, "pet-portraits"), 25, "today's id wins over the older one");
+  assert.equal(dwellFor(cfg.dwell, "house-portraits"), 12);
+  assert.equal(cfg.max["house-portraits"], 2);
 });
 
 test("an output's settings layer over the family's, after its built-in defaults", () => {
@@ -75,6 +84,8 @@ test("components= narrows the stream and all=1 returns every card", async () => 
   assert.deepEqual(d.cards.map(c => c.component), ["trips", "trips", "trips"]);
   d = await get("components=trips,today&all=1");
   assert.deepEqual(d.cards.map(c => c.id), ["trips:t0", "trips:t1", "trips:t2", "trips:t3", "trips:t4", "today"]);
+  d = await get("components=pets,house");
+  assert.deepEqual(d.components, ["pet-portraits", "house-portraits"], "older ids are accepted");
   d = await get("components=gossip");
   assert.match(d.error, /Unknown component "gossip"/);
 });

@@ -1336,7 +1336,7 @@ function taskForm(b) {
       <select id="f-assignee">${opt("", "Nobody in particular", t.assignee || "")}${state.members.map(m => opt(m.id, m.name, t.assignee || "")).join("")}</select></div>`}
     <div class="field"><label for="f-url">Link</label><input id="f-url" type="url" maxlength="300" placeholder="https://" value="${esc(t.url)}"></div>
     <div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" maxlength="500">${esc(t.notes)}</textarea></div>
-    <div class="field"><label for="f-lead">Show on screens this many days before</label>
+    <div class="field"><label for="f-lead">Put first on screens this many days before</label>
       <input id="f-lead" type="number" min="0" max="60" inputmode="numeric" placeholder="${kind.lead == null ? 7 : kind.lead}" value="${esc(t.leadDays)}">
       <div class="hint">Leave empty for the usual for this kind.</div></div>
     <div class="form-actions">
