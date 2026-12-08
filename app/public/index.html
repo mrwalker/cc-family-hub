@@ -1945,7 +1945,7 @@ function loadChoreBoard() {
 function choreTileWhen(c) {
   const when = c.when ? c.when.charAt(0).toUpperCase() + c.when.slice(1) : "";
   if (c.cadence === "as-needed") return c.count ? `Done ${c.count === 1 ? "once" : c.count + " times"} today · tap again` : "When it's needed";
-  if (c.status === "done") return `Done ${c.doneAt ? new Date(c.doneAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""}`;
+  if (c.status === "done") return `Done ${c.doneAt ? new Date(c.doneAt).toLocaleTimeString([], { timeZone: TZ, hour: "numeric", minute: "2-digit" }) : ""}`;
   if (c.status === "missed") return "Missed";
   if (c.status === "tomorrow") return "Tomorrow" + (when ? " " + when : "");
   if (c.status === "late") return (when ? when + " · " : "") + "Late";

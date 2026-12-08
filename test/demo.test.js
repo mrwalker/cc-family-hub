@@ -73,6 +73,8 @@ test("a demo hub refuses writes and says so, but still takes what the pipeline p
     method: "PUT", headers: { Authorization: "Bearer t" }, body: JSON.stringify({ events: [{ title: "Soccer", members: ["sam"], day: 0, time: "15:20" }] }),
   }), env);
   assert.equal(published.status, 200);
+  const picks = await hub.fetch(new Request("https://hub.example.com/api/household/movies/picks", { method: "POST", headers: { "Content-Type": "application/json", "CF-Ray": "x" }, body: "{}" }), env);
+  assert.notEqual(picks.status, 403, "the pipeline's movie picks route checks its own token");
 
   const events = await hub.fetch(new Request("https://hub.example.com/api/events?days=7", { headers: { "X-Api-Token": "a" } }), env);
   assert.equal(events.status, 200);

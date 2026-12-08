@@ -4,8 +4,8 @@
  * With `hub.demo: true` in family.yaml, the Worker:
  *
  *   - refuses every write with 403 and `{ error, demo: true }`, so the pages can say
- *     "this is the demo" instead of "sign in". Publishing (PUT /api/data/…) and the
- *     assistant's token-protected routes are left alone: they have their own keys.
+ *     "this is the demo" instead of "sign in". Publishing (PUT /api/data/…, the movie
+ *     picks) and the assistant's token-protected routes are left alone: they have their own keys.
  *   - answers for the calendar from a published `events` kind (data-api.js) instead of
  *     Google. Each fixture event says how many days from today it is, so the demo
  *     family's week always looks current.
@@ -28,11 +28,15 @@ import { json, ymd, addDays } from "./util.js";
 export const DEMO_MESSAGE = "This is the demo hub, so nothing here can be changed. Make your own: https://github.com/mrwalker/cc-family-hub";
 
 const READS = new Set(["GET", "HEAD", "OPTIONS"]);
+// Writes that prove themselves with a token of their own (the pipeline's PUBLISH_TOKEN,
+// the assistant's AGENT_TOKEN), which their handlers check. Everything else relies on
+// the sign-in, which a demo doesn't have.
+const TOKEN_ROUTES = [/^\/api\/data(\/|$)/, /^\/api\/agent(\/|$)/, /^\/api\/household\/movies\/picks$/];
 
 /** True for a request the demo refuses: any write that isn't the publisher's or the assistant's. */
 export function isDemoWrite(request, url) {
   if (READS.has(request.method)) return false;
-  return !url.pathname.startsWith("/api/data") && !url.pathname.startsWith("/api/agent");
+  return !TOKEN_ROUTES.some(re => re.test(url.pathname));
 }
 
 export function demoRefusal() {
