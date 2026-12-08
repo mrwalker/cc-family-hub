@@ -3,8 +3,8 @@
  *
  * A family's hub repo wraps this with its own config:
  *
- *   import { createHub } from "cc-family-hub/app/worker/index.js";
- *   import config from "./.generated/hub-config.json";   // built by cc-family-hub/app/build.mjs
+ *   import { createHub } from "homestream/app/worker/index.js";
+ *   import config from "./.generated/hub-config.json";   // built by homestream/app/build.mjs
  *   export default createHub(config);
  *
  * Routes:

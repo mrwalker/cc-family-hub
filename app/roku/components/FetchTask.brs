@@ -57,7 +57,7 @@ sub doRequest()
         m.top.result = { error: "The hub didn't accept this channel's service token.", offline: false }
     else if code = 404 or (code = 200 and data = invalid) then
         ' An older hub: no route (404), or its page served in place of the API (200, HTML).
-        m.top.result = { error: "This hub has no /api/stream. Upgrade its cc-family-hub to v0.9.0 or later.", offline: false }
+        m.top.result = { error: "This hub has no /api/stream. Upgrade its Homestream to v0.9.0 or later.", offline: false }
     else if code < 0 then
         m.top.result = { error: "Network error: " + msg.GetFailureReason(), offline: true }
     else if data <> invalid and data.error <> invalid then

@@ -3,7 +3,7 @@
  * This file is all of a trip's content. The engine (/trip-app/app.js) reads window.TRIP.
  * To make your own trip: copy this folder to <trip>/, change everything below, register it
  * under hub.tripApps in workspace/family.yaml, and bump the version in sw.js after every
- * edit. docs/trip-apps.md (in node_modules/cc-family-hub/docs/) has the details.
+ * edit. docs/trip-apps.md (in node_modules/homestream/docs/) has the details.
  *
  * Ids are forever: once anyone has logged a quest or ticked a packing item, keep its id.
  */

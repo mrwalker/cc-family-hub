@@ -4,7 +4,7 @@ labels: [setup]
 body:
   - type: markdown
     attributes:
-      value: Setup questions are also welcome in [Discussions](https://github.com/mrwalker/cc-family-hub/discussions), where other families can answer.
+      value: Setup questions are also welcome in [Discussions](https://github.com/mrwalker/homestream/discussions), where other families can answer.
   - type: input
     id: step
     attributes:

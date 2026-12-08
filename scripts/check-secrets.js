@@ -20,7 +20,7 @@ const REQUIRED_SECRETS = {
 
 function main() {
   if (!existsSync(FAMILY_CONFIG_PATH)) {
-    console.error("ERROR: workspace/family.yaml not found. Create a hub repo with npx github:mrwalker/cc-family-hub init <dir>.");
+    console.error("ERROR: workspace/family.yaml not found. Create a hub repo with npx github:mrwalker/homestream init <dir>.");
     process.exit(1);
   }
 

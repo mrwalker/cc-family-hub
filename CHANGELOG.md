@@ -5,7 +5,15 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
-## Unreleased
+## v2.23.0: Homestream
+
+**The project is now Homestream**: one stream, every screen. The repo moved to
+`github.com/mrwalker/homestream`, and the package is named `homestream`. Nothing breaks:
+GitHub redirects the old address, so a hub that pins `github:mrwalker/cc-family-hub#v…`
+keeps installing, and `npx family-hub` works as before (`npx homestream` does too). To move
+a hub over, change its dependency to `"homestream": "github:mrwalker/homestream#v2.23.0"`,
+run `npm install`, and change `cc-family-hub` to `homestream` in `worker.js`'s import. The
+Mac menu bar app and the Samsung TV app keep their ids, so installed copies keep their settings.
 
 **Trip photos**: a trip can have up to ten photos, added under it on `/household/` › Trips. Until the trip has a shared album, its card shows one of them, a different one each turn, ahead of the trip app's hero. The household database gets a `trip_photos` table, which the Worker adds itself.
 

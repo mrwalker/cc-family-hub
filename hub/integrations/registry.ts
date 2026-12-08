@@ -62,7 +62,7 @@ export async function loadRegisteredIntegrations(
   const found = new Set<string>();
 
   for (const id of new Set(wanted.map(([id]) => id))) {
-    if (RETIRED.has(id)) console.warn(`  - ${id}: retired in cc-family-hub v1.0 (the hub app replaced it). Remove it from family.yaml.`);
+    if (RETIRED.has(id)) console.warn(`  - ${id}: retired in Homestream v1.0 (the hub app replaced it). Remove it from family.yaml.`);
   }
   for (const [id, kind] of wanted) {
     if (NOT_PIPELINE.has(id) || RETIRED.has(id)) continue;

@@ -11,5 +11,5 @@ registered, so the hub doesn't serve it. It's here to copy:
 4. Add the trip on `/household/` › Trips, then register the app under `hub.tripApps` in
    `workspace/family.yaml`. `npx family-hub check` tells you if anything doesn't line up.
 
-`docs/trip-apps.md` (in `node_modules/cc-family-hub/docs/`) explains every field. Once you have
+`docs/trip-apps.md` (in `node_modules/homestream/docs/`) explains every field. Once you have
 a trip of your own, delete this folder.

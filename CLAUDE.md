@@ -1,4 +1,4 @@
-# Claude Code Family Hub
+# Homestream
 
 ## What this is
 
@@ -99,7 +99,7 @@ docs/
 
 - `npm run typecheck` for the pipeline.
 - For the app, run a hub repo against this checkout: set its dependency to
-  `"cc-family-hub": "file:../cc-family-hub"`, `npm install`, `npm run dev`.
+  `"homestream": "file:../homestream"`, `npm install`, `npm run dev`.
 - Screens: `app/macos` has `FAMILY_HUB_SNAPSHOT`, and `app/roku/build.sh` has `--screenshot`.
 
 ## Releasing

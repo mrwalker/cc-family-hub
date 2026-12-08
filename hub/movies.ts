@@ -57,7 +57,7 @@ async function hub(path: string, init: RequestInit = {}): Promise<unknown> {
   const res = await fetch(new URL(`/api/household${path}`, secrets.url), { ...init, headers, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (res.status >= 300 && res.status < 400) throw new Error(`redirected (${res.status}); check the hub-api service token`);
   const type = res.headers.get("content-type") ?? "";
-  if (res.status === 404 || !type.includes("json")) throw new Error("The hub has no movies yet; it needs cc-family-hub v2.8 or newer");
+  if (res.status === 404 || !type.includes("json")) throw new Error("The hub has no movies yet; it needs Homestream v2.8 or newer");
   const body = (await res.json()) as { error?: string };
   if (!res.ok) throw new Error(`${res.status}: ${body.error ?? "no reason given"}`);
   return body;

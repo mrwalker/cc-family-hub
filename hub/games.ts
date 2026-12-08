@@ -40,7 +40,7 @@ async function call(path: string, method = "GET"): Promise<Response> {
   if (res.status >= 300 && res.status < 400) throw new Error(`redirected (${res.status}); check the hub-api service token`);
   if (!res.ok) {
     const r = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(`${path}: ${res.status} ${r.error ?? ""}`.trim() + (res.status === 404 ? ". Uploads need cc-family-hub v2.21 or newer" : ""));
+    throw new Error(`${path}: ${res.status} ${r.error ?? ""}`.trim() + (res.status === 404 ? ". Uploads need Homestream v2.21 or newer" : ""));
   }
   return res;
 }
@@ -85,7 +85,7 @@ async function publish(body: string): Promise<{ ok: boolean; lines: string[] }> 
   const type = res.headers.get("content-type") ?? "";
   if (!type.includes("json")) throw new Error(`The hub answered ${res.status} without JSON`);
   const r = (await res.json()) as { error?: string; errors?: string[]; bytes?: number };
-  if (res.status === 404) return { ok: false, lines: [`${r.error ?? "Not found"}. Games need cc-family-hub v2.18 or newer`] };
+  if (res.status === 404) return { ok: false, lines: [`${r.error ?? "Not found"}. Games need Homestream v2.18 or newer`] };
   if (!res.ok) return { ok: false, lines: r.errors?.length ? r.errors : [`${res.status}: ${r.error ?? "no reason given"}`] };
   return { ok: true, lines: [`Published ${r.bytes ?? body.length} bytes.`] };
 }

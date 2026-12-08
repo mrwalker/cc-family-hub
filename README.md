@@ -1,4 +1,6 @@
-# Claude Code Family Hub
+# Homestream
+
+**One stream, every screen.** [homestream.pages.dev](https://homestream.pages.dev) has the tour.
 
 A toolkit for building your family's hub. It gathers what your family already keeps in
 different places (calendars, a shared photo album, trip plans, the grocery list), has Claude
@@ -61,17 +63,17 @@ widget shows "8 items · milk, eggs, …". See [docs/stream.md](docs/stream.md).
 ## How it's put together
 
 You don't work inside this repo. You keep a small private repo of your own, your **hub
-repo**, and it installs cc-family-hub as a dependency:
+repo**, and it installs Homestream as a dependency:
 
 ```
-your hub repo (private)                      cc-family-hub (this repo, a dependency)
+your hub repo (private)                      homestream (this repo, a dependency)
 ───────────────────────                      ───────────────────────────────────────
 workspace/        your family's config  ──►  the pipeline    sync, plan, publish
   family.yaml       and content         ──►  the hub app     the Worker and its pages
   members/, notes, …                         the screens     widget, Mac app, Roku channel
 <trip>/           each trip app's content
 worker.js         three lines: createHub(config)
-package.json      pins a cc-family-hub version
+package.json      pins a Homestream version
 ```
 
 Your repo holds no app code. To upgrade, bump the version. The brain runs in two places:
@@ -91,7 +93,7 @@ You need Node 20.12 or later, a Cloudflare account with a domain, and a Google a
 don't need an Anthropic API key.
 
 ```bash
-npx github:mrwalker/cc-family-hub init my-family-hub   # scaffold your hub repo
+npx github:mrwalker/homestream init my-family-hub   # scaffold your hub repo
 cd my-family-hub && npm install
 npx family-hub check                                   # what's configured, what's missing
 ```

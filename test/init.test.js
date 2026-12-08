@@ -28,7 +28,7 @@ test("init scaffolds a hub repo pinned to this version", () => {
   }
   const pkg = JSON.parse(readFileSync(join(dest, "package.json"), "utf8"));
   assert.equal(pkg.name, "our-hub");
-  assert.equal(pkg.dependencies["cc-family-hub"], `github:mrwalker/cc-family-hub#v${VERSION}`);
+  assert.equal(pkg.dependencies["homestream"], `github:mrwalker/homestream#v${VERSION}`);
   assert.match(readFileSync(join(dest, "wrangler.jsonc"), "utf8"), /"name": "our-hub"/);
 });
 

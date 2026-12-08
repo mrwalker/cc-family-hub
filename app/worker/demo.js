@@ -25,7 +25,7 @@
 
 import { json, ymd, addDays } from "./util.js";
 
-export const DEMO_MESSAGE = "This is the demo hub, so nothing here can be changed. Make your own: https://github.com/mrwalker/cc-family-hub";
+export const DEMO_MESSAGE = "This is the demo hub, so nothing here can be changed. Make your own: https://github.com/mrwalker/homestream";
 
 const READS = new Set(["GET", "HEAD", "OPTIONS"]);
 // Writes that prove themselves with a token of their own (the pipeline's PUBLISH_TOKEN,

@@ -14,13 +14,13 @@ Two rules apply to everything:
 ## Setting up
 
 ```bash
-git clone https://github.com/mrwalker/cc-family-hub && cd cc-family-hub
+git clone https://github.com/mrwalker/homestream && cd homestream
 npm install
 npm run typecheck
 ```
 
 To try a change against a real hub, point that hub repo's dependency at your checkout
-(`"cc-family-hub": "file:../cc-family-hub"`), run `npm install` there, and then `npm run dev`.
+(`"homestream": "file:../homestream"`), run `npm install` there, and then `npm run dev`.
 
 ## Adding an input
 
@@ -65,8 +65,8 @@ Then list it in [inputs.md](inputs.md). If it feeds something new, add a compone
 looks there first. Import the base class and types from the package:
 
 ```typescript
-import { BaseIntegration } from "cc-family-hub/integrations/_base/BaseIntegration.js";
-import type { InputIntegration, CalendarEvent } from "cc-family-hub/integrations/_base/types.js";
+import { BaseIntegration } from "homestream/integrations/_base/BaseIntegration.js";
+import type { InputIntegration, CalendarEvent } from "homestream/integrations/_base/types.js";
 ```
 
 Turn it on under `inputs:` or `outputs:` in `family.yaml` like any other.

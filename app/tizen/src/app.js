@@ -45,7 +45,7 @@
       if (r.type === "opaqueredirect" || r.status === 302 || r.status === 401 || r.status === 403) {
         throw { fatal: true, message: "The hub didn't accept this TV's service token. Check tizen.env and rebuild." };
       }
-      if (r.status === 404) throw { fatal: true, message: "This hub has no /api/stream. Upgrade its cc-family-hub to v0.9.0 or later." };
+      if (r.status === 404) throw { fatal: true, message: "This hub has no /api/stream. Upgrade its Homestream to v0.9.0 or later." };
       return r.json().then(function (d) {
         if (!r.ok) throw { fatal: r.status < 500, message: d.error || ("The hub answered " + r.status) };
         return d;

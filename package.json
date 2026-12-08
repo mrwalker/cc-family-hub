@@ -1,19 +1,20 @@
 {
-  "name": "cc-family-hub",
-  "version": "2.22.0",
+  "name": "homestream",
+  "version": "2.23.0",
   "description": "Claude Code-powered family coordination hub: a planning pipeline and the hub app it publishes to",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mrwalker/cc-family-hub.git"
+    "url": "git+https://github.com/mrwalker/homestream.git"
   },
-  "homepage": "https://github.com/mrwalker/cc-family-hub#readme",
+  "homepage": "https://github.com/mrwalker/homestream#readme",
   "bugs": {
-    "url": "https://github.com/mrwalker/cc-family-hub/issues"
+    "url": "https://github.com/mrwalker/homestream/issues"
   },
   "type": "module",
   "bin": {
-    "family-hub": "bin/family-hub.mjs"
+    "family-hub": "bin/family-hub.mjs",
+    "homestream": "bin/family-hub.mjs"
   },
   "scripts": {
     "plan": "tsx hub/index.ts plan",

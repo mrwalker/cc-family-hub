@@ -9,6 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# The bundle id keeps the project's first name, so installed copies keep their settings.
 BUNDLE_ID="${BUNDLE_ID:-io.github.cc-family-hub.menu}"
 VERSION="$(sed -nE 's/^ *"version": *"([^"]+)".*/\1/p' ../../package.json | head -1)"
 APP="build/Family Hub.app"

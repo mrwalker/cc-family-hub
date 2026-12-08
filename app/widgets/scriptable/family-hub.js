@@ -11,7 +11,7 @@
  * Works as a small, medium, or large home-screen widget and as a lock-screen
  * widget (rectangular, inline, circular).
  *
- * Setup: see app/widgets/README.md in cc-family-hub. In short:
+ * Setup: see app/widgets/README.md in Homestream. In short:
  *   1. Run this script once in Scriptable and enter your hub URL and a
  *      Cloudflare Access service token (stored in the iOS Keychain).
  *   2. Add a Scriptable widget, choose this script, and set Parameter to
@@ -149,7 +149,7 @@ function requestFor(param, family) {
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
-const UPGRADE = "This hub has no /api/stream. Upgrade its cc-family-hub to v0.9.0 or later.";
+const UPGRADE = "This hub has no /api/stream. Upgrade its Homestream to v0.9.0 or later.";
 const BAD_TOKEN =
   "The hub didn't accept this widget's service token. Run the script in Scriptable to re-enter it.";
 

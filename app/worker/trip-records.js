@@ -203,7 +203,7 @@ export async function findMap(destination, { fetcher = fetch } = {}) {
   try {
     const url = `${GEOCODER}?format=json&limit=1&q=${encodeURIComponent(destination)}`;
     const res = await fetcher(url, {
-      headers: { "User-Agent": "cc-family-hub (a family's hub page; trip maps)", Accept: "application/json" },
+      headers: { "User-Agent": "homestream (a family's hub page; trip maps)", Accept: "application/json" },
       signal: AbortSignal.timeout(GEOCODE_MS),
     });
     if (!res.ok) return null;

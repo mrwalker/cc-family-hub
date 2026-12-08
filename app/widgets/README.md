@@ -86,7 +86,7 @@ then paste in the new script. Your Parameters keep working.
 | "The hub didn't accept this widget's service token" | Check the token values (Run → Change hub sign-in), that the **Hub Screens** policy is **Service Auth** and includes the token, and that it's attached to the `/api/stream` application. |
 | "Unknown view …" | Start the Parameter with a member id from your `family.yaml`, or `family`. |
 | "Unknown component …" | A word after the view isn't a component. The message lists the ones the hub knows. |
-| "This hub has no /api/stream" | The hub is older than the stream. Upgrade its cc-family-hub to v0.9.0 or later and deploy it. |
+| "This hub has no /api/stream" | The hub is older than the stream. Upgrade its Homestream to v0.9.0 or later and deploy it. |
 | "Nothing in … right now" | Those components have no cards right now, for example an empty grocery list. |
 | "Offline · as of …" | The phone couldn't reach the hub, or the hub turned down the token, so the widget shows the last stream it got. |
 | "Couldn't reach the hub" | The same, before this widget has fetched any stream to fall back on. |
