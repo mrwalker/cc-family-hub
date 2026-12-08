@@ -28,6 +28,8 @@ Scaffold a new input or output integration.
 
 5. Add it to `docs/inputs.md` or `docs/outputs.md`, and its secrets to
    `workspace.example/state/secrets.example.yaml`.
+   Add its entry to `catalog.yaml` and run `npm run diagram`: `npm test` checks that the
+   catalog, the docs' tables and the picture agree.
 
 6. Show the user what was created and remind them to:
    - Turn it on in `workspace/family.yaml`, under `inputs:` or `outputs:`

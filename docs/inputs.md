@@ -13,6 +13,7 @@ workspace file they read. Each input feeds one or more [stream components](strea
 | [`household`](#household) | The hub's household records | Interactive | `pets`, `house`, `chores`, `pet-portraits`, `house-portraits`, `plan` |
 | [`escape-rooms`](#escape-rooms-and-movies) | The hub's records (`workspace/escape-rooms.yaml` before v2.7) | Interactive | `escape-rooms` |
 | [`movies`](#escape-rooms-and-movies) | The hub's records, picked monthly by your assistant (`workspace/movies.yaml` before v2.8) | Interactive | `movies` |
+| [`games`](games.md) | Your family's games and scripts, with `family-hub games publish` | Published | `games` |
 | [`notes`](#notes) | `workspace/context/` | Workspace | `plan` |
 | [`apple-reminders`](#apple-reminders) | Apple Reminders (macOS) | Synced | `plan` |
 | [`strava`](#strava) | Strava | Synced | `workouts` |

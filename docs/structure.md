@@ -9,7 +9,8 @@ homestream/
 ├── integrations/           inputs, and the outputs the pipeline pushes to
 ├── app/                    the hub Worker, its pages, and the screens
 ├── workspace.example/      a complete workspace for a made-up family
-├── scripts/, tools/        setup helpers
+├── catalog.yaml            every input, component and output; the diagram is drawn from it
+├── scripts/, tools/        setup helpers, and scripts/diagram.mjs (`npm run diagram`)
 ├── bin/family-hub.mjs      the family-hub command
 ├── test/                   the Worker's tests (node --test)
 ├── docs/                   the docs, and docs/images/ the screenshots the README shows

@@ -15,17 +15,9 @@ a wall tablet, phones, the Mac menu bar, and the TV (Roku or Samsung).
 
 These are the made-up Rivera family, the example every new hub starts from.
 
-```
-  INPUTS                        BRAIN                          OUTPUTS
-  ──────                        ─────                          ───────
-  Google Calendar   ──┐                                  ┌──  Wall tablet / browser
-  iCloud album      ──┤    integrate   what's there      ├──  iPhone widgets
-  Trips + trip apps ──┤    process     Claude plans      ├──  Mac menu bar
-  Grocery list      ──┼──► format      one card format ──┼──► Roku and Samsung TV apps
-  Escape rooms      ──┤    control     what shows where  ├──  Trip apps (phones, offline)
-  Movies, notes     ──┤                                  ├──  Google Calendar notes
-  Reminders, Strava ──┘         THE STREAM               └──  Grocery email
-```
+![How it works: twelve inputs (Google Calendar, an iCloud album, trips and trip apps, the grocery list, household records, escape rooms, movies, games, notes, Apple Reminders, Strava) flow into your hub Worker, which syncs them, has Claude plan the week, and composes one stream of sixteen kinds of card for five screens, four apps and two pushes](docs/images/how-it-works.svg)
+
+Everything in the picture is listed in [catalog.yaml](catalog.yaml), which the picture is drawn from.
 
 
 ## The stream

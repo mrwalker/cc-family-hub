@@ -5,6 +5,13 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## Unreleased
+
+**The catalog**: `catalog.yaml` lists every input, component and output. The README's "how
+it works" picture is drawn from it (`npm run diagram`), and the tests check it against the
+code and the docs, so neither can go stale. The docs list games as an input, and
+`/household/` and game apps as outputs.
+
 ## v2.23.0: Homestream
 
 **The project is now Homestream**: one stream, every screen. The repo moved to

@@ -26,6 +26,7 @@
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
+    "diagram": "node scripts/diagram.mjs",
     "setup:calendars": "node tools/calendar-setup/setup.js",
     "setup:strava": "tsx scripts/setup-strava.ts"
   },

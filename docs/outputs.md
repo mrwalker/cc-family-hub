@@ -13,6 +13,8 @@ of the plan to another service.
 | [`tizen-tv`](#tizen-tv) | Screen | A Samsung TV: an app | [`app/tizen/`](../app/tizen/README.md) |
 | [`trip-apps`](#trip-apps) | App | Phones, offline | [trip-apps.md](trip-apps.md) |
 | [`grocery-app`](#grocery-app) | App | Phones, offline | Comes with the hub: [grocery-app.md](grocery-app.md) |
+| [`household`](#household) | App | Phones and the hub page | Comes with the hub, with the household database |
+| [`game-apps`](#game-apps) | App | Any browser | Your own pages: [games.md](games.md#a-games-app) |
 | [`google-calendar`](#google-calendar) | Push | Event descriptions in Google Calendar | Below |
 | [`grocery-email`](#grocery-email) | Push | An email of the shopping list | Below |
 
@@ -116,6 +118,18 @@ leaderboard on every trip card.
 The shared grocery list as a phone app at `/grocery/`, for shopping with. It doesn't
 rotate, keeps the screen on, groups items by store section, and works without a signal.
 See [grocery-app.md](grocery-app.md).
+
+## household
+
+`/household/` is where the family's records are kept: pets, the house, chores, trips, escape
+rooms and movies. Adults change anything; everyone else can look and tick chores. It works
+on a phone and from the hub page's Household button. See
+[inputs.md](inputs.md#household).
+
+## game-apps
+
+A game can have its own page in your hub repo (`public/<game>/`), reading everything the
+game published. The game's cards link to it. See [games.md](games.md#a-games-app).
 
 ## google-calendar
 
