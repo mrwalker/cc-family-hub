@@ -79,11 +79,11 @@ Limits: 20 games, 100 cards a game, and 1 MB for the whole file.
 
 ## In the stream
 
-Each card is one stream card with the id `games:<game>:<card>`. Each pass shows one game
-(with several games, they take turns) and one card of each of its groups, the next one each
-pass. So a game with twenty featured cards and two events shows an event and a featured card
-every time, not a run of featured ones. The stream's `max` caps the cards a pass shows (4 by
-default for games); a game with more groups than that has its groups take turns too:
+Each card is one stream card with the id `games:<game>:<card>`. Every card of every game
+takes its turn, one each pass: the games alternate, and within a game its groups alternate
+(the first of each group, then the second of each). So a game with twenty featured cards and
+two events doesn't show a run of featured ones, and two games share the time. The stream's
+`max` says how many a pass shows (1 by default for games):
 
 ```yaml
 stream:
@@ -93,7 +93,8 @@ stream:
 ```
 
 The hub page has a **Games** tab while there are cards. It draws each card over its
-picture, with its lines and a link to the game's app.
+picture, with its lines and a link to the game's app. Tap the tab again for the next card:
+it goes through every card of every game, not just the ones in this pass.
 
 ## A game's app
 

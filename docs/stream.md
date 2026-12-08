@@ -76,7 +76,8 @@ The Worker applies these when it composes a stream, so every output behaves the 
    card, so they're seen even on a screen that shows only one card.
 5. **Long components take turns.** When a component has more cards than its `max`, each
    pass includes the next few, so every past trip and every movie gets its turn through the day.
-   Games take turns by game, then by kind of card ([games.md](games.md#in-the-stream)).
+   Games show one card a pass, the games alternating ([games.md](games.md#in-the-stream)).
+   The hub page's tabs aren't limited by `max`: a tab goes through every card of its component.
 6. **A member's view is theirs.** `?view=<member id>` keeps that person's events (shared
    invites included), the trips they're on, and the action items assigned to them.
    `?view=family` keeps everything.

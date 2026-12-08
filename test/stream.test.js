@@ -29,7 +29,7 @@ test("an output's settings layer over the family's, after its built-in defaults"
   assert.equal(roku.photosBetween, 3, "the Roku defaults to three photos between cards");
   assert.equal(dwellFor(roku.dwell, "today"), 30);
   assert.equal(dwellFor(roku.dwell, "trips"), 10, "the Roku's default dwell beats the family's");
-  assert.deepEqual(roku.max, { "pet-portraits": 12, "house-portraits": 12, games: 4, movies: 1 }, "a component's own default, then the family's");
+  assert.deepEqual(roku.max, { "pet-portraits": 12, "house-portraits": 12, games: 1, movies: 1 }, "a component's own default, then the family's");
   assert.equal(dwellFor(resolveConfig(hub, "hub-page").dwell, "trips"), 20);
 });
 

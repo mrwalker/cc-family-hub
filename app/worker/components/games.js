@@ -1,7 +1,8 @@
 /**
  * games: cards a family's games publish (PUT /api/data/games), one card per game card.
- * Each pass shows one game (the games take turns) and one card of each of its groups (each
- * group's cards take turns), up to the stream's `max`. A card can be limited to a date range
+ * Every card of every game takes its turn: the games alternate, and each game's groups
+ * alternate within it, so a game with twenty featured cards and two events doesn't show a
+ * run of featured ones. Each pass shows the next card (the stream's `max`, 1 by default). A card can be limited to a date range
  * (`from`, `until`: an event that's on, news that's fresh). A game's own app (a page in
  * the family's public/ folder) reads the rest of what it published from GET /api/data/games.
  *
@@ -14,8 +15,8 @@
  */
 
 export const id = "games";
-/** Cards a pass shows: one of each group, for a game with up to four kinds of card. */
-export const max = 4;
+/** Cards a pass shows: the next one. The hub page's Games tab goes through them all. */
+export const max = 1;
 
 /** A short, stable hash, so a changed picture gets a new image URL (screens cache by URL). */
 export function imageVersion(s) {
@@ -74,27 +75,31 @@ function groupsOf(list) {
   return [...groups.values()];
 }
 
+/** A game's cards in its own order: the first of each group, then the second of each, and so on. */
+function sequenceOf(cards) {
+  const groups = groupsOf(cards), out = [];
+  for (let r = 0; r < Math.max(0, ...groups.map(g => g.length)); r++) for (const g of groups) if (g[r]) out.push(g[r]);
+  return out;
+}
+
+/** Every card, in the order they take turns: the games alternating, each in its own order. */
+export function order(list) {
+  const games = [...new Set(list.map(c => c.data.game.id))];
+  const seqs = games.map(id => sequenceOf(list.filter(c => c.data.game.id === id)));
+  const out = [];
+  for (let r = 0; r < Math.max(0, ...seqs.map(s => s.length)); r++) for (const s of seqs) if (s[r]) out.push(s[r]);
+  return out;
+}
+
 /**
- * The cards for one pass: one game, in turn, and the next card of each of its groups, up to
- * `max` (more groups than that take turns too). With no limit (?all=1), every card, games
- * one after another, each game's groups interleaved.
+ * The cards for one pass: the next `max` of order(), from where the last pass left off.
+ * With no limit (?all=1), every card.
  */
 export function pick(list, max, turn) {
-  const games = [...new Set(list.map(c => c.data.game.id))];
-  if (!games.length) return [];
-  const of = id => groupsOf(list.filter(c => c.data.game.id === id));
-  if (!Number.isFinite(max)) {
-    return games.flatMap(id => {
-      const groups = of(id), out = [];
-      for (let r = 0; r < Math.max(...groups.map(g => g.length)); r++) for (const g of groups) if (g[r]) out.push(g[r]);
-      return out;
-    });
-  }
-  const round = Math.floor(turn / games.length);
-  const one = of(games[turn % games.length]).map(g => g[round % g.length]);
-  if (one.length <= max) return one;
-  const start = (round * max) % one.length;
-  return Array.from({ length: max }, (_, i) => one[(start + i) % one.length]);
+  const all = order(list);
+  if (!Number.isFinite(max) || all.length <= max) return all;
+  const start = (turn * max) % all.length;
+  return Array.from({ length: max }, (_, i) => all[(start + i) % all.length]);
 }
 
 /** The published picture for a games card id ("<game>:<card>"), or null. */

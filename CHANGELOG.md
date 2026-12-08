@@ -5,6 +5,18 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.25.0: every card on its tab
+
+**A tab goes through all of its cards.** The hub page's tabs showed only the cards in the
+current pass of the rotation, so with two games the Games tab cycled through one of them.
+A tab now goes through every card of its component (every game's cards, every movie), and
+the rotation still shows a few each pass.
+
+**Games take turns one card at a time.** Each pass shows the next card of all the games,
+the games alternating and each game's groups alternating within it, instead of one game's
+cards together. `max` for games is 1 by default; a family that set `max.games` gets that
+many in a row.
+
 ## v2.24.0: one card per pet, one per house
 
 **Pets' and houses' tasks are on their portraits.** The `pets` and `house` components gave

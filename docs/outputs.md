@@ -66,7 +66,9 @@ on phones and laptops.
 - **On the wall** it rotates through the stream, one card at a time, each drawn full screen.
 - **Tap anything** and rotation stops. Every component has a full view: the calendar scrolls
   by day and by fortnight, the grocery list takes new items, a trip card opens its trip app.
-  Tap a person to see only their day. Rotation resumes after two idle minutes.
+  Tap a person to see only their day. Tap a tab again for its next card: a tab goes
+  through every card of its component, including those the rotation leaves for a later
+  pass. Rotation resumes after two idle minutes.
 - **It keeps itself fresh.** It reloads the stream as it rotates and picks up a new deploy
   on its own.
 
