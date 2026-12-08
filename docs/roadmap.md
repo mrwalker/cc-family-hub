@@ -159,6 +159,7 @@ Built so far:
   who's signed in, so an app can show that person's own account.
 - **v2.21.1:** a card's `glance.art` says its picture is artwork, and the Roku draws it whole
   beside the text instead of cropping it to fill the screen.
+- **v2.21.2:** the Samsung TV app draws `glance.art` artwork whole beside the text too.
 
 Activities, the next step planned here (filling a practice's missing address, phone number
 or link, and asking when the hub can't), is now part of v3.0: the assistant writes what it

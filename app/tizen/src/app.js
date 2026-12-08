@@ -120,7 +120,9 @@
       var front = document.getElementById(state.front === 0 ? "slide-a" : "slide-b");
       // Photos and portraits (pets, houses) are shown whole (render() draws them);
       // other cards fill the screen with their image.
-      var whole = card.component === "photos" || card.component === "pet-portraits" || card.component === "house-portraits";
+      // Artwork (glance.art: a Pokémon, a character) is drawn whole beside the text too, not cropped to fill.
+      var whole = card.component === "photos" || card.component === "pet-portraits" || card.component === "house-portraits" ||
+        !!(card.glance && card.glance.art);
       back.style.backgroundImage = src && !whole ? 'url("' + src + '")' : "";
       back.innerHTML = render(card, !!src, src);
       drift(back);
@@ -166,7 +168,7 @@
       case "grocery": return grocery(card, d);
       case "pet-portraits":
       case "house-portraits": return portrait(card, d, src);
-      default: return glance(card, hasImage);
+      default: return glance(card, hasImage, src);
     }
   }
 
@@ -259,10 +261,12 @@
     return html + "</div></div>";
   }
 
-  function glance(card, hasImage) {
+  function glance(card, hasImage, src) {
     var g = card.glance || {};
+    var art = g.art && src;
     var colors = (g.colors || []).map(function (c) { return '<span style="background:' + esc(c) + '"></span>'; }).join("");
-    return (hasImage ? '<div class="shade bottom"></div>' : "") + '<div class="glance">' +
+    return (art ? '<img class="glance-art" src="' + esc(src) + '" alt="">' : hasImage ? '<div class="shade bottom"></div>' : "") +
+      '<div class="glance' + (art ? " with-art" : "") + '">' +
       '<div class="label">' + esc(card.title) + "</div>" +
       (g.emoji ? '<div class="big" style="margin-top:24px">' + esc(g.emoji) + "</div>" : "") +
       '<div class="big" style="margin-top:24px">' + esc(g.headline) + "</div>" +
