@@ -1,6 +1,6 @@
 # Homestream
 
-**One stream, every screen.** [homestream.pages.dev](https://homestream.pages.dev) has the tour.
+**One stream, every screen.** [homestream.dev](https://homestream.dev) has the tour.
 
 A toolkit for building your family's hub. It gathers what your family already keeps in
 different places (calendars, a shared photo album, trip plans, the grocery list), has Claude
