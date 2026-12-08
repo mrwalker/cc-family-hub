@@ -264,7 +264,7 @@
     .grocery-meta { font-size: 12px; color: var(--muted); margin-left: 6px; }
     .grocery-status { color: var(--warn); font-size: 13px; min-height: 18px; margin: 4px 0; }
     /* A demo hub says so (demo.js). Fixed, so it rides over the rotating cards. */
-    .demo-badge { position: fixed; right: 12px; bottom: 12px; z-index: 60; background: rgba(17,24,39,0.88); color: #f9fafb; font-size: 13px; line-height: 1.3; padding: 8px 12px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); text-decoration: none; }
+    .demo-badge { position: fixed; left: 12px; bottom: 12px; z-index: 60; max-width: calc(100% - 24px); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(17,24,39,0.88); color: #f9fafb; font-size: 13px; line-height: 1.3; padding: 8px 12px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); text-decoration: none; }
     .demo-badge b { font-weight: 600; margin-right: 6px; }
     .demo-badge:hover { background: rgba(17,24,39,0.98); }
     .grocery-app-link { display: inline-block; margin: -4px 0 14px; font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; }
@@ -1492,8 +1492,9 @@ if (HUB_CONFIG.demo) {
   badge.className = "demo-badge";
   badge.href = "https://github.com/mrwalker/cc-family-hub";
   badge.target = "_blank"; badge.rel = "noopener";
-  badge.innerHTML = "<b>Demo</b>The Riveras aren’t real. Make your own →";
+  badge.innerHTML = "<b>Demo</b>A made-up family. Make your own \u2192";
   document.body.appendChild(badge);
+  document.body.style.paddingBottom = "56px";   // room to scroll past it
 }
 // Household records (pets, and more to come) are edited on their own page.
 if (HUB_CONFIG.household) document.getElementById("household-link").classList.add("shown");
@@ -1637,7 +1638,7 @@ function activityDate(isoUtc) {
 
 // ── Bootstrap ─────────────────────────────────────────────────────
 document.getElementById("generated-at").textContent =
-  plan.generatedAt ? "Updated " + new Date(plan.generatedAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+  plan.generatedAt ? "Updated " + new Date(plan.generatedAt).toLocaleString("en-US",{timeZone:TZ,month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
 document.getElementById("summary-text").textContent = plan.summary;
 
 // ── Clock ────────────────────────────────────────────────────────
@@ -3209,10 +3210,12 @@ function timeToMinutes(isoStr) {
   return hour * 60 + minute;
 }
 
+// In the family's timezone, like everything else on the page: a phone in another zone
+// (or a visitor to a demo hub) sees the same times the wall tablet does.
 function fmtTime(isoStr) {
   const d = new Date(isoStr);
   if (isNaN(d)) return '';
-  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  return d.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true });
 }
 
 function getThreeDays(offset) {
