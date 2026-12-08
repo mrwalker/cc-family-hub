@@ -5,6 +5,14 @@ different places (calendars, a shared photo album, trip plans, the grocery list)
 make sense of the week, and shows the result as one rotating stream on every screen you own:
 a wall tablet, phones, the Mac menu bar, and the TV (Roku or Samsung).
 
+![The hub page on a wall tablet: today's events in each person's color, with the tabs for every component](docs/images/hub-today.jpg)
+
+| Chores on the wall | Claude's weekly plan | A trip app's quests | The grocery app |
+|---|---|---|---|
+| ![The chore board](docs/images/chores.jpg) | ![The weekly plan](docs/images/weekly-plan.jpg) | ![Trip quests on a phone](docs/images/trip-quests.jpg) | ![The grocery list on a phone](docs/images/grocery.jpg) |
+
+These are the made-up Rivera family, the example every new hub starts from.
+
 ```
   INPUTS                        BRAIN                          OUTPUTS
   ──────                        ─────                          ───────

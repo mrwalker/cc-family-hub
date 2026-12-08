@@ -12,7 +12,7 @@ cc-family-hub/
 ├── scripts/, tools/        setup helpers
 ├── bin/family-hub.mjs      the family-hub command
 ├── test/                   the Worker's tests (node --test)
-├── docs/
+├── docs/                   the docs, and docs/images/ the screenshots the README shows
 └── .claude/commands/       slash commands for working on this repo
 ```
 
