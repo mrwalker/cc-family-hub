@@ -178,6 +178,7 @@ And every card has a `glance`:
 | `headline` | The one thing to read: "12 days", "Soccer practice", "8 items" |
 | `detail` | One supporting line |
 | `image` | Optional. A photo that can fill the card. |
+| `art` | Optional. `true` when `image` is artwork on a clear background (a sprite): draw it whole, not cropped to fill the card |
 | `emoji` | Optional. A single emoji that stands for the card. |
 | `colors` | Optional. Member colors that belong on the card. |
 

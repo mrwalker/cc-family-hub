@@ -44,7 +44,7 @@ export async function cards(ctx) {
         glance: {
           headline: c.headline,
           detail: c.detail ?? "",
-          ...(image ? { image } : { emoji }),
+          ...(image ? { image, ...(c.art ? { art: true } : {}) } : { emoji }),
         },
         data: {
           game: { id: g.id, name: g.name, url: gameUrl },

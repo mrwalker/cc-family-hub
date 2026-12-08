@@ -157,6 +157,8 @@ Built so far:
 - **v2.21.0:** a game's app can **send screenshots** for its publisher to read
   (`family-hub games uploads`, [games.md](games.md#sending-screenshots)); its page API also says
   who's signed in, so an app can show that person's own account.
+- **v2.21.1:** a card's `glance.art` says its picture is artwork, and the Roku draws it whole
+  beside the text instead of cropping it to fill the screen.
 
 Activities, the next step planned here (filling a practice's missing address, phone number
 or link, and asking when the hub can't), is now part of v3.0: the assistant writes what it
