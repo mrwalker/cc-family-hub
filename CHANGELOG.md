@@ -1,0 +1,152 @@
+# Changelog
+
+What each release added, newest first. A hub repo pins a tag; to upgrade, change the tag in
+`package.json`, run `npm install`, and deploy. An entry says when a release needs more than
+that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
+the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
+
+## v2.22.0
+
+A **trip plan can say whom an item is for**: `groups` in `window.TRIP` and `who` on a schedule item (member or group ids), shown on the item and dimmed for everyone else; `links` on an item render as buttons (`https`, `tel:`, `mailto:`). The build checks `who`, and the trip summary carries it so the assistant's briefing can say who still needs to book. Bump each trip's `sw.js`.
+
+## v2.21.2
+
+The Samsung TV app draws `glance.art` artwork whole beside the text too.
+
+## v2.21.1
+
+A card's `glance.art` says its picture is artwork, and the Roku draws it whole beside the text instead of cropping it to fill the screen.
+
+## v2.21.0
+
+A game's app can **send screenshots** for its publisher to read (`family-hub games uploads`, [games.md](games.md#sending-screenshots)); its page API also says who's signed in, so an app can show that person's own account.
+
+## v2.20.0
+
+Games take turns by game, and each pass shows one card of each kind (`group`) instead of a run of one kind.
+
+## v2.19.0
+
+A game's app can **ask the assistant**: game channels in `hub.agent.channels` (`{ game: "chess-club" }`) and the inbox API filtered to one game ([games.md](games.md#asking-about-a-game)).
+
+## v2.18.0
+
+**games**: a family's games publish cards to the hub (`family-hub games publish`, [games.md](games.md)), which rotate like any component and have a Games tab on the hub page. A game's own app can live in the hub repo's `public/`.
+
+## v2.17.0
+
+The **grocery app** at `/grocery/`: the shared list on a phone, for shopping. It doesn't rotate, keeps the screen on, groups items by store section, and works offline.
+
+## v2.16.0
+
+Trip apps have a **Photos** tab once their trip has a shared album.
+
+## v2.15.4
+
+The hub page's tabs keep their order while a trip is on.
+
+## v2.15.3
+
+The hub page's pop-ups (a day's details, Ask) are solid in dark mode.
+
+## v2.15.2
+
+The trip apps' Ask panel is nearly solid, so it reads over the trip photo. Bump each trip's `sw.js`.
+
+## v2.15.1
+
+A trip's channel sees only the calendar events about the trip, not family members' own appointments.
+
+## v2.15.0
+
+The assistant reads the family's **calendar** (`family-hub calendar`): any range from a household channel, only a trip's days from its channel. `trip brief` includes the trip app's departure note and quick facts.
+
+## v2.14.0
+
+**ask the assistant from the hub**: an Ask button on the hub page and an Ask panel in every trip app (offline-first), whose questions reach the assistant in the family's chat and whose answers come back; notes from the assistant on those panels. Bump each trip's `sw.js`.
+
+## v2.13.0
+
+**the assistant, confirmed changes**: removing from a trip or the grocery list, re-dating a trip and archiving a task wait for an adult's yes on `/household/` › Assistant (or from an ops channel), which also shows what the assistant did, with undo. Tasks, chores and movie marks from chat, by the household's own rules; channels for the pets, one house, or movies. Saving a trip on `/household/` no longer quietly undoes what the assistant added since the form was opened.
+
+## v2.12.1
+
+The assistant can say who asked by name when it doesn't have their chat id.
+
+## v2.12.0
+
+**the assistant** ([assistant.md](assistant.md)): an agent in the family's chat adds to a trip's lists and the grocery list with `family-hub trip …` and `grocery …`. Each chat channel is mapped to what it may touch (`hub.agent.channels`), every change is logged and can be undone, `trip brief` gives the facts for a briefing, and `family-hub doctor` checks the live hub.
+
+## v2.11.1
+
+A slow iCloud album never holds up the stream: album lists are kept in KV and loaded by a cron trigger (add `triggers` to `wrangler.jsonc`, as in the template).
+
+## v2.11.0
+
+**house portraits**: each house full screen over its photos (added on `/household/` like a pet's), with what's next there. A portrait's tasks carry what the task's own card says (booking, time, provider, a stay's end), so a family can show the portraits instead of the `pets` and `house` lists. Pet portraits are titled "Dogs".
+
+## v2.10.1
+
+The home-screen icon is the house the TV apps use, and an album photo that iCloud keeps only as a small original (no medium or full JPEG) now shows.
+
+## v2.10.0
+
+The hub works as a **phone app**: added to the home screen it opens full screen with its own icon and name (`hub.shortTitle`), and its clock fits a phone.
+
+## v2.9.2
+
+An escape room can name the **trip** it was played on; its tile links to that trip's card, and the hub page opens any trip from a `/#trip:<id>` link.
+
+## v2.9.0
+
+**trips** kept by the hub: added and changed on `/household/`, each with its map found from the destination, so a new trip no longer needs an edit to `trips.yaml`.
+
+## v2.8.0
+
+**movies** picked monthly by the family's assistant, in theaters and streaming, with posters; everyone marks what they want to see and what they've seen.
+
+## v2.7.0
+
+**escape rooms** kept by the hub: added on `/household/` after a game, each with its room's picture, found on its link.
+
+## v2.6.1
+
+The **chore board** on the hub page: a column per kid, each chore a tile to tap, for the wall tablet.
+
+## v2.6.0
+
+**chores:** jobs that rotate weekly among the kids, each with its chores on a clear schedule, ticked off on `/household/` by anyone in the family and shown on every screen.
+
+## v2.5.2
+
+Pet portraits full screen on the TV apps (Samsung and Roku) too.
+
+## v2.5.0
+
+A **photo** for each pet, added on `/household/`, and **pet portraits**: each pet full screen over its photo on the hub page, with what's next for it.
+
+## v2.4.0
+
+Booked appointments on a family **Google Calendar**, both ways.
+
+## v2.3.0
+
+A family's **places** (more than one house), the same task for **several pets** at once, **booking** an appointment, and **stays** such as boarding.
+
+## v2.2.0
+
+**the house:** services, maintenance and fixes.
+
+## v2.1.0
+
+The planner reads household records.
+
+## v2.0.0
+
+The base (D1, the write API, sign-in checks, the `/household/` page) and **pets**.
+
+## Before v2.0
+
+The v1 series built the pipeline (sync, plan, publish), the hub Worker and page, the trip-app
+engine, the stream and its card contract, and the first screens: iPhone widgets, the Mac menu
+bar, and the Roku channel.

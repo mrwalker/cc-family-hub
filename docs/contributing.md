@@ -134,7 +134,7 @@ pipeline reports each output on its own line and carries on with the others.
 - They must run on an old Android WebView (Chrome 80 to 86). No CSS `inset`, no flexbox
   `gap`. Use grid with `gap`, or margins.
 - A change to `app/public/trip-app/` reaches phones only after a family bumps its trips'
-  `sw.js` versions. Say so in the release notes.
+  `sw.js` versions. Say so in the changelog.
 - Never change a `localStorage` key or a check-in id format without a migration. Phones
   hold check-ins that haven't synced yet.
 
@@ -156,11 +156,15 @@ families and screens depend on.
 - `npm test` for the stream composer, the validators, and household records. The database
   tests need Node 22.5 or newer (they use `node:sqlite`); on older Node they're skipped.
 - For the app, run a real hub repo against your checkout, with `npm run dev`.
-- For screens, each README has a way to check layout without the device: the Mac app's
-  `FAMILY_HUB_SNAPSHOT`, the Roku's `--screenshot`, and Scriptable's in-app preview.
+- For screens, each README has a way to check layout: the Mac app's `FAMILY_HUB_SNAPSHOT`
+  (no device needed), the Samsung app's staged `index.html` in a browser, Scriptable's in-app
+  preview on a phone, and the Roku's `--screenshot`, which asks a real Roku for its screen.
+- `test/init.test.js` scaffolds a hub repo with `family-hub init` and builds it, so the
+  first-run path stays working. CI runs the typecheck and the tests on every pull request.
 
 ## Releasing
 
-Tag `vX.Y.Z` on `main`. Hub repos pin the tag. In the release notes, say whether a hub needs
-to do anything beyond bumping the tag: a new secret, a new Access application, a trip
-`sw.js` bump.
+Tag `vX.Y.Z` on `main` and add the entry to `CHANGELOG.md` in the same change (the GitHub
+release for the tag carries the same text). Hub repos pin the tag. Say whether a hub needs to
+do anything beyond bumping the tag: a new secret, a new Access application, a trip `sw.js`
+bump. Update the pin in `app/template/package.json`.

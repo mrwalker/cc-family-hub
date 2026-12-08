@@ -1,0 +1,26 @@
+name: Something's broken
+description: A command fails, a screen is wrong, the hub shows the wrong thing
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: cc-family-hub version
+      description: The tag in your hub repo's package.json
+      placeholder: v2.22.0
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [The pipeline (family-hub command), The hub page, /household/, A trip app, The grocery app, iPhone widget, Mac menu bar, Roku, Samsung TV, Deploy or build, Something else]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what happened instead. Paste the exact error text in a code block. Please remove names, emails, calendar ids and tokens first.
+    validations:
+      required: true

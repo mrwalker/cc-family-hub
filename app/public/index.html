@@ -1480,7 +1480,7 @@ const MEMBER_NAMES  = Object.fromEntries(HUB_CONFIG.members.map(m => [m.id, m.na
 // trip id → app path. Declared up here because buildModules() runs
 // before the trip helpers below.
 const TRIP_APPS = HUB_CONFIG.tripApps;
-const GROCERY_NOT_SET_UP = "Grocery email isn't set up: add hub.groceryEmailUrl to family.yaml (see app/extras/grocery-email.gs).";
+const GROCERY_NOT_SET_UP = "Grocery email isn't set up: set outputs.grocery-email.url in family.yaml (see app/extras/grocery-email.gs).";
 document.title = HUB_CONFIG.title;
 document.getElementById("hub-title").textContent = HUB_CONFIG.title;
 // Household records (pets, and more to come) are edited on their own page.

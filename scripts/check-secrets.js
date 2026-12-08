@@ -74,7 +74,7 @@ function main() {
 
     if (!existsSync(SECRETS_PATH)) {
       console.error(`ERROR: ${SECRETS_PATH} not found.`);
-      console.error("Copy workspace/state/secrets.example.yaml to get started.");
+      console.error("Create it from secrets.example.yaml (family-hub init put a copy in your hub repo), in HUB_SECRETS_DIR (see .env.example).");
       process.exit(1);
     }
 

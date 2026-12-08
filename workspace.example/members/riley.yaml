@@ -2,7 +2,7 @@
 # Note: email is optional for all roles but recommended — kids often have their
 # own Google accounts with calendars, school email, etc.
 id: "riley"
-name: "Riley Walker"
+name: "Riley Rivera"
 displayName: "Riley"
 email: "riley@example.com"   # optional — include if they have a Google/school account
 role: "child"
@@ -23,10 +23,5 @@ primaryFocuses:
   - "Reading challenge (goal: 20 books by June)"
 
 calendarIds:
-  - "riley-activities@gmail.com"
+  - "riley-activities@example.com"
 
-notifications:
-  channels:
-    - type: "mobile-push"
-      deviceToken: "PLACEHOLDER_RILEY_DEVICE_TOKEN"
-  advanceWarningMinutes: 15

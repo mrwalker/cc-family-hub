@@ -1,0 +1,11 @@
+name: An idea
+description: A new input, component, output, or something the hub should do
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would your family get
+      description: Describe it as a card or a screen if you can. docs/roadmap.md has what's planned.
+    validations:
+      required: true

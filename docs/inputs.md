@@ -170,7 +170,7 @@ Escape rooms tab.
 
 **Movies** are what's coming out that's worth seeing: in theaters, with IMAX and 70mm noted,
 and the big new movies and shows on streaming services. Once a month your assistant picks
-them and hands them to the hub with `npx family-hub movies <file>`; each gets a poster from
+them and hands them to the hub with `npx family-hub movies publish <file>`; each gets a poster from
 its link. Everyone can mark which ones they want to see, and which they've seen, by tapping
 their dot on the hub page. `movies.yaml` is no longer read.
 

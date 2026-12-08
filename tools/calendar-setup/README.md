@@ -45,12 +45,12 @@ Click **Enable**.
 2. **Keys** tab → **Add Key** → **Create new key** → **JSON**
 3. A `.json` file downloads automatically
 
-### Step 5 — Add the Key to Your Workspace
+### Step 5 — Put the Key with Your Secrets
 
-Move the downloaded file to:
+Move the downloaded file to your secrets folder, outside every repo (`HUB_SECRETS_DIR` in your hub repo's `.env`, for example `~/.config/family-hub`):
 
 ```
-workspace/state/google-service-account.json
+~/.config/family-hub/google-service-account.json
 ```
 
 ### Step 6 — Validate the Setup

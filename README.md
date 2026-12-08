@@ -3,7 +3,7 @@
 A toolkit for building your family's hub. It gathers what your family already keeps in
 different places (calendars, a shared photo album, trip plans, the grocery list), has Claude
 make sense of the week, and shows the result as one rotating stream on every screen you own:
-a wall tablet, phones, the Mac menu bar, and the TV.
+a wall tablet, phones, the Mac menu bar, and the TV (Roku or Samsung).
 
 ```
   INPUTS                        BRAIN                          OUTPUTS
@@ -11,7 +11,7 @@ a wall tablet, phones, the Mac menu bar, and the TV.
   Google Calendar   ──┐                                  ┌──  Wall tablet / browser
   iCloud album      ──┤    integrate   what's there      ├──  iPhone widgets
   Trips + trip apps ──┤    process     Claude plans      ├──  Mac menu bar
-  Grocery list      ──┼──► format      one card format ──┼──► Roku channel + screensaver
+  Grocery list      ──┼──► format      one card format ──┼──► Roku and Samsung TV apps
   Escape rooms      ──┤    control     what shows where  ├──  Trip apps (phones, offline)
   Movies, notes     ──┤                                  ├──  Google Calendar notes
   Reminders, Strava ──┘         THE STREAM               └──  Grocery email
@@ -32,12 +32,13 @@ Every output shows the same thing: a rotating stream of **cards**. Each card com
 | `house` | What the house needs soon: a service visit, a filter, a fix | Household records, kept on the hub |
 | `chores` | Each kid's chores for today, from jobs that rotate weekly, and who's next | Household records, kept on the hub |
 | `pet-portraits` | Each pet full screen over its photo, with what's next for it | Household records and their photos |
+| `house-portraits` | Each house full screen over its photos, with what's next there | Household records and their photos |
 | `photos` | A photo from the family album | iCloud shared album |
 | `trips` | An upcoming trip: countdown, hero photo, quest leaderboard, today's schedule | The hub's trips, trip apps |
 | `past-trips` | A trip you took: highlights and final standings | The hub's trips, trip apps |
 | `grocery` | The shopping list | The hub's shared list, the planner |
-| `escape-rooms` | Your escape record and rooms you've played | `escape-rooms.yaml` |
-| `movies` | What you want to watch next | `movies.yaml` |
+| `escape-rooms` | Your escape record and rooms you've played | Household records, added on the hub |
+| `movies` | What you want to watch next | Picked monthly by your assistant, kept on the hub |
 | `games` | What your games are up to: events, goals, highlights | `family-hub games publish` |
 | `workouts` | Recent activities | Strava |
 
@@ -77,7 +78,7 @@ See [docs/architecture.md](docs/architecture.md).
 
 ## Get started
 
-You need Node 20+, a Cloudflare account with a domain, and a Google account for calendars.
+You need Node 20.12 or later, a Cloudflare account with a domain, and a Google account for calendars.
 [Claude Code](https://claude.com/claude-code) is optional: it can act as the planner, so you
 don't need an Anthropic API key.
 

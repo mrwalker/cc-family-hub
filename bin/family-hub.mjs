@@ -117,11 +117,16 @@ function init(dest) {
   mkdirSync(dest, { recursive: true });
   cpSync(join(PKG, "app", "template"), dest, { recursive: true });
   renameSync(join(dest, "gitignore"), join(dest, ".gitignore"));
+  // The example family, less what a new family shouldn't start with: runtime state,
+  // and the YAML lists (trips, escape rooms, movies) that the hub has kept in its own
+  // database since v2.9. They stay in workspace.example as import examples.
+  const LEGACY_LISTS = new Set(["trips.yaml", "escape-rooms.yaml", "movies.yaml"]);
   cpSync(join(PKG, "workspace.example"), join(dest, "workspace"), {
     recursive: true,
-    // Secrets never go in the repo; secrets.example.yaml is a reference only.
-    filter: src => !src.includes(join("workspace.example", "state")),
+    filter: src => !src.includes(join("workspace.example", "state")) && !LEGACY_LISTS.has(basename(src)),
   });
+  // A reference for the secrets file, which itself lives in HUB_SECRETS_DIR, never here.
+  cpSync(join(PKG, "workspace.example", "state", "secrets.example.yaml"), join(dest, "secrets.example.yaml"));
   const name = basename(dest).toLowerCase().replace(/[^a-z0-9-]+/g, "-");
   const pkgPath = join(dest, "package.json");
   const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
@@ -135,6 +140,7 @@ function init(dest) {
 Next:
   cd ${dest}
   npm install
+  cp .env.example .env            # says where your secrets live (outside this repo)
   npx family-hub check
 
 Then follow docs/getting-started.md:
