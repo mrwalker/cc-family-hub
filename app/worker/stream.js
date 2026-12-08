@@ -6,7 +6,7 @@
  *   components in the answer is the configured order, whatever leads the cards.
  *   components= narrows the stream to those components (in that order); all=1 returns
  *   every card, without taking turns or photos between.
- *   GET /api/stream/image/<card id>   → the card's photo (album photo or trip hero)
+ *   GET /api/stream/image/<card id>   → the card's photo (album photo, uploaded photo or trip hero)
  *
  * The hub page asks at /api/page/stream instead (see index.js); its image links
  * then point under /api/page/stream too.
@@ -248,7 +248,14 @@ async function streamImage(env, hub, cardId, origin, version = null) {
     if (!album || !photo.length) return json({ error: `No album for trip "${tripId}"` }, 404);
     return photoFromAlbum(album, photo.join(":"), env);
   }
+  // trips:<trip id>?v=<photo id> — a photo uploaded for the trip, else its app's hero.
   if ((component === "trips" || component === "past-trips") && id) {
+    if (version && env.HUB_DB) {
+      await ensureSchema(env.HUB_DB);
+      const trip = (await loadTrips(env))?.find(t => t.id === id);
+      const photo = trip?.photos.find(p => p.id === version);
+      if (photo) return photoResponse(env, photo.id);
+    }
     return heroResponse(env, hub.tripApps.find(t => t.trip === id), origin);
   }
   return json({ error: `No image for card "${cardId}"` }, 404);

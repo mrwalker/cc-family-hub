@@ -405,6 +405,25 @@ export const MIGRATIONS = [
       `CREATE INDEX IF NOT EXISTS game_uploads_member ON game_uploads (member, created_at)`,
     ],
   },
+  {
+    // v2.23: photos of a trip, for its card when it has no album yet. Kept as
+    // place_photos keeps the houses'.
+    version: 14,
+    statements: [
+      `CREATE TABLE IF NOT EXISTS trip_photos (
+         id TEXT PRIMARY KEY,
+         trip_id TEXT NOT NULL REFERENCES trips(id),
+         mime TEXT NOT NULL,
+         data TEXT NOT NULL,
+         width INTEGER,
+         height INTEGER,
+         bytes INTEGER NOT NULL,
+         created_at INTEGER NOT NULL,
+         created_by TEXT
+       )`,
+      `CREATE INDEX IF NOT EXISTS trip_photos_trip ON trip_photos (trip_id, created_at)`,
+    ],
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

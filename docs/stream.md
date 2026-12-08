@@ -23,7 +23,7 @@ GET /api/stream?view=family
 | `pet-portraits` | 1 per pet | The pet over its photo, with its age and what's next for it | Household records |
 | `house-portraits` | 1 per place (house) | The house over its photo, with what's next there | Household records |
 | `photos` | 1 per photo | A photo from the family album | iCloud album |
-| `trips` | 1 per upcoming or active trip | Countdown (or "Day 2 of 5"), hero photo, leaderboard, today's schedule | The hub's trips, trip apps |
+| `trips` | 1 per upcoming or active trip | Countdown (or "Day 2 of 5"), the trip's photo, leaderboard, today's schedule | The hub's trips, trip apps |
 | `past-trips` | 1 per past trip | Where and when, highlights, final standings | The hub's trips, trip apps |
 | `grocery` | 1 | The shopping list | The shared list, the planner |
 | `escape-rooms` | 1 | Your record, and one room you've played | `escape-rooms.yaml` |
@@ -209,7 +209,8 @@ to draw it more richly over time.
 
 A trip with its own shared album has `album: { count, photos: [image URL…] }` (up to 12,
 shuffled each minute), and its `glance.image` is one of them. Without one, `album` is
-`null` and the image is the trip app's hero photo, if any.
+`null` and the image is one of the photos added for the trip on `/household/`, or else the
+trip app's hero photo, if any.
 
 The exact shapes are documented at the top of each component's file in
 `app/worker/components/`.

@@ -43,6 +43,7 @@ function trip(ctx, t, app, start, end) {
     destination: t.destination ?? app?.resort ?? null,
     emoji: t.emoji ?? null,
     album: typeof t.album === "string" ? t.album : null,   // the link stays on the server
+    photos: Array.isArray(t.photos) ? t.photos : [],       // uploaded on /household/ › Trips
     who: Array.isArray(t.who) ? t.who : null,
     highlights: (t.highlights ?? []).map(h => ({ emoji: h.emoji ?? null, label: h.label ?? "", caption: h.caption ?? "" })),
     start, end,
@@ -57,6 +58,19 @@ function trip(ctx, t, app, start, end) {
 
 export function heroImage(ctx, cardId, t) {
   return t.app?.hero ? ctx.image(cardId) : undefined;
+}
+
+/**
+ * A trip card's picture: the first of its album's photos, else a photo uploaded for the
+ * trip (a different one each turn), else its trip app's hero. Undefined when it has none.
+ */
+export function tripImage(ctx, cardId, t, album) {
+  if (album) return album.photos[0];
+  if (t.photos?.length) {
+    const photo = t.photos[ctx.turn % t.photos.length];
+    return `${ctx.image(cardId)}?v=${encodeURIComponent(photo.id)}`;
+  }
+  return heroImage(ctx, cardId, t);
 }
 
 const ALBUM_PHOTOS = 12;

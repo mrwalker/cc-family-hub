@@ -25,10 +25,10 @@ window.TRIP = {
     team: "Team Rivera",
   },
   photo: {
-    src: "img/hero.svg",
-    credit: "cc-family-hub",
-    license: "MIT",
-    url: "https://github.com/mrwalker/cc-family-hub",
+    src: "img/hero.jpg",
+    credit: "WordPress Photo Directory",
+    license: "CC0",
+    url: "https://wordpress.org/photos/photo/5606b16660/",
   },
 
   // Who's on the trip: the family, plus guests from hub.guests in family.yaml.

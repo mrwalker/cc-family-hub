@@ -11,6 +11,7 @@
  *   GET  /api/household/trips              → the household snapshot, with { trips, canImportTrips, tripApps }
  *   POST /api/household/trips                a trip (with isNew: true to add one; its id can't be taken)
  *   POST /api/household/trips/:id/archive    { archived }
+ *   POST /api/household/trips/:id/photo      { data: "data:image/jpeg;base64,…", width?, height? }
  *   POST /api/household/trips/import         once: the published trips.yaml list
  *
  * Adults add, change and archive trips. Everyone else only reads, and only adults see a
@@ -27,6 +28,7 @@ import { ensureSchema } from "./db/migrations.js";
 const ID_RE = /^[a-z0-9][a-z0-9-]{1,59}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}/;
 const MAX_TRIPS = 300;
+const MAX_PHOTOS_PER_TRIP = 10;
 const BG_RE = /^linear-gradient\(\d{1,3}deg, ?#[0-9a-f]{3,8}, ?#[0-9a-f]{3,8}\)$/i;
 const PRICES = ["$", "$$", "$$$", "$$$$"];
 /** The highlight colors the editor offers; a highlight without one takes them in turn. */
@@ -129,11 +131,16 @@ export const tripFromRow = r => {
   };
 };
 
-/** The trips, latest start first. */
+/** The trips, latest start first, each with its photos (newest first, without the image data). */
 export async function listTrips(db, { archived = true } = {}) {
-  const { results } = await db.prepare(`SELECT * FROM trips ${archived ? "" : "WHERE archived = 0"}
-    ORDER BY archived, start_date DESC, name`).all();
-  return results.map(tripFromRow);
+  const [{ results }, photos] = await Promise.all([
+    db.prepare(`SELECT * FROM trips ${archived ? "" : "WHERE archived = 0"} ORDER BY archived, start_date DESC, name`).all(),
+    db.prepare("SELECT id, trip_id, width, height FROM trip_photos ORDER BY created_at DESC").all(),
+  ]);
+  return results.map(r => ({
+    ...tripFromRow(r),
+    photos: photos.results.filter(p => p.trip_id === r.id).map(p => ({ id: p.id, width: p.width, height: p.height })),
+  }));
 }
 
 const tripCount = async db => (await db.prepare("SELECT COUNT(*) AS n FROM trips").first()).n;
@@ -232,7 +239,7 @@ export function tripId(name, startDate) {
  * The /trips routes. Returns null for a path that isn't one. `answer()` replies with the
  * page's snapshot.
  */
-export async function handleTripWrite({ env, db, hub, path, body, viewer, now, answer, json, fetcher = fetch }) {
+export async function handleTripWrite({ env, db, hub, path, body, viewer, now, answer, json, cleanPhoto, fetcher = fetch }) {
   if (viewer.role !== "adult") return json({ error: "Only adults can change trips" }, 403);
   const memberIds = new Set(hub.members.map(m => m.id));
 
@@ -273,6 +280,19 @@ export async function handleTripWrite({ env, db, hub, path, body, viewer, now, a
     }
     await db.batch(trips.map(t => upsert(db, t, viewer, now)));
     return answer({ imported: trips.length });
+  }
+
+  const upload = path.match(/^\/trips\/([a-z0-9][a-z0-9-]{1,59})\/photo$/);
+  if (upload) {
+    const trip = await db.prepare("SELECT id FROM trips WHERE id = ?").bind(upload[1]).first();
+    if (!trip) return json({ error: "No such trip" }, 404);
+    const { photo, error } = cleanPhoto(body);
+    if (error) return json({ error }, 400);
+    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM trip_photos WHERE trip_id = ?").bind(trip.id).first();
+    if (n >= MAX_PHOTOS_PER_TRIP) return json({ error: `No more than ${MAX_PHOTOS_PER_TRIP} photos of one trip. Remove one first` }, 400);
+    await db.prepare("INSERT INTO trip_photos (id, trip_id, mime, data, width, height, bytes, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(`photo-${crypto.randomUUID().replace(/-/g, "").slice(0, 24)}`, trip.id, photo.mime, photo.data, photo.width, photo.height, photo.bytes, now, viewer.id).run();
+    return answer();
   }
 
   const action = path.match(/^\/trips\/([a-z0-9][a-z0-9-]{1,59})\/archive$/);

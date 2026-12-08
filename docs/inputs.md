@@ -112,6 +112,10 @@ see the link, and screens get the photos through the hub. The hub makes sure it'
 album link. Upcoming and active trips make
 `trips` cards, and past ones make `past-trips` cards. `who` decides whose view a trip appears in.
 
+**Trip photos.** Before a trip has an album, give it a picture: up to ten photos, added
+from a phone under the trip on `/household/` › Trips, as for a pet. The trip's card shows
+one of them, a different one each turn, until the trip has an album.
+
 ## trip-apps
 
 A trip app is a folder in your hub repo with the trip's schedule, quests, and packing lists.

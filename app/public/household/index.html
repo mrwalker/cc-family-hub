@@ -517,7 +517,7 @@ function petsView() {
   return html + recentView("pets") + archivedView(tasks);
 }
 
-/** A pet's or place's photos, and (for adults) the button that adds more. kind: "pets" or "places". */
+/** A pet's, place's or trip's photos, and (for adults) the button that adds more. kind: "pets", "places" or "trips". */
 function photoBlock(kind, owner, manage) {
   const photos = owner.photos || [];
   return `${photos.length ? `<div class="thumbs">${photos.map(ph => `<div class="thumb"><img src="${API}/photo/${ph.id}" alt="" loading="lazy">
@@ -1134,6 +1134,7 @@ function tripRow(t) {
     ${state.can.manage || app ? `<div class="room-actions">
       ${state.can.manage ? `<button class="small" data-do="edit-trip" data-id="${esc(t.id)}">Edit</button>` : ""}
       ${app ? `<a class="btn small" href="${esc(app)}">Open trip app</a>` : ""}</div>` : ""}
+    ${t.type !== "work" && ((t.photos || []).length || state.can.manage) ? photoBlock("trips", t, state.can.manage) : ""}
   </div>`;
 }
 
@@ -1183,7 +1184,7 @@ function tripForm() {
     <div class="field"><label class="check"><input type="checkbox" id="t-work"${d.type === "work" ? " checked" : ""}>A work trip (kept here, but no trip card)</label></div>
     <div class="field"><label for="t-desc">About the trip</label><textarea id="t-desc" maxlength="2000">${esc(d.description)}</textarea></div>
     <div class="field"><label for="t-album">Photo album</label><input id="t-album" type="url" maxlength="500" placeholder="https://www.icloud.com/sharedalbum/#…" value="${esc(d.album)}">
-      <div class="hint">An iCloud shared album with Public Website on. Its photos show on the trip's card, and in its app's Photos tab.</div></div>
+      <div class="hint">An iCloud shared album with Public Website on. Its photos show on the trip's card, and in its app's Photos tab. Until it has one, the card shows the photos you add below the trip.</div></div>
     ${itemsField("highlights", d.highlights)}
     ${itemsField("activities", d.activities)}
     ${itemsField("restaurants", d.restaurants)}
@@ -1233,7 +1234,7 @@ function saveTrip() {
     restaurants: d.restaurants.filter(it => !blank(it)),
   });
   // The hub keeps the map while the destination stays the same, and looks it up when it changes.
-  delete trip.mapBbox; delete trip.hasAlbum; delete trip.archived;
+  delete trip.mapBbox; delete trip.hasAlbum; delete trip.archived; delete trip.photos;
   send("/trips", trip, "Saved").then(ok => {
     if (!ok) return;
     const saved = (state.trips || []).find(t => t.id === trip.id);

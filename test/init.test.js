@@ -59,7 +59,7 @@ test("the example trip registers and builds, so a family has something to copy",
   const app = config.tripApps[0];
   assert.equal(app.appId, "beach-2027");
   assert.equal(app.summary.title, "Beach");
-  assert.equal(app.summary.hero, "/example-trip/img/hero.svg");
+  assert.equal(app.summary.hero, "/example-trip/img/hero.jpg");
   assert.deepEqual(app.players, ["alex", "jordan", "sam", "riley", "grandma"]);
   assert.ok(existsSync(join(dest, ".generated", "site", "example-trip", "index.html")));
 });

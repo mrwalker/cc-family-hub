@@ -178,3 +178,66 @@ test("trip cards use the hub's trips once it has any, and the published list bef
   const before = await byId.trips.cards(ctxWith({ data: { family: old } }));
   assert.deepEqual(before.map(c => c.id), ["trips:old"]);
 });
+
+// ─── Trip photos (v2.23) ──────────────────────────────────────────────────────
+
+const JPEG = "data:image/jpeg;base64," + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xd9]).toString("base64");
+
+test("an adult adds and removes a trip's photo; it's served back exactly", D1, async () => {
+  const { as, env } = setup();
+  await as("alex")("/trips", trip({ isNew: true }));
+  assert.equal((await as("sam")("/trips/lake-jul-2027/photo", { data: JPEG })).status, 403, "a child can't");
+  assert.equal((await as("alex")("/trips/no-such-trip/photo", { data: JPEG })).status, 404);
+  assert.match((await as("alex")("/trips/lake-jul-2027/photo", { data: "data:image/gif;base64,R0lGOD" })).body.error, /JPEG, PNG or WebP/);
+  const { body } = await as("alex")("/trips/lake-jul-2027/photo", { data: JPEG, width: 1600, height: 1000 });
+  const [photo] = body.trips[0].photos;
+  assert.deepEqual([photo.width, photo.height], [1600, 1000]);
+  assert.ok(!JSON.stringify(body).includes(JPEG.slice(30)), "the page gets no image data, just ids");
+  env.DEV_MEMBER = "alex";
+  const res = await handleHousehold(new Request(`${BASE}/photo/${photo.id}`), env, HUB, `/photo/${photo.id}`, NOW);
+  assert.equal(res.headers.get("Content-Type"), "image/jpeg");
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()), Buffer.from(JPEG.split(",")[1], "base64"));
+  // Saving the trip again keeps its photos.
+  assert.equal((await as("alex")("/trips", trip({ description: "Cabin" }))).body.trips[0].photos.length, 1);
+  const removed = (await as("alex")(`/photos/${photo.id}/remove`)).body;
+  assert.deepEqual(removed.trips[0].photos, []);
+});
+
+test("no more than ten photos of one trip", D1, async () => {
+  const { as } = setup();
+  await as("alex")("/trips", trip({ isNew: true }));
+  for (let i = 0; i < 10; i++) assert.equal((await as("alex")("/trips/lake-jul-2027/photo", { data: JPEG })).status, 200);
+  assert.match((await as("alex")("/trips/lake-jul-2027/photo", { data: JPEG })).body.error, /No more than 10/);
+});
+
+test("a trip card's picture: its album, else an uploaded photo, else its app's hero", async () => {
+  const base = { startDate: "2027-07-01", endDate: "2027-07-05", type: "family", who: [], highlights: [] };
+  const kept = [
+    { ...base, id: "lake-jul-2027", name: "Lake week", photos: [{ id: "photo-a", width: 1600, height: 1000 }, { id: "photo-b" }] },
+    { ...base, id: "camp-jul-2027", name: "Camping", photos: [] },
+    { ...base, id: "past-jun-2027", name: "June trip", startDate: "2027-06-01", endDate: "2027-06-03", photos: [{ id: "photo-c" }] },
+  ];
+  const ctx = ctxWith({ tripRecords: kept });
+  const cards = await byId.trips.cards(ctx);
+  const lake = cards.find(c => c.id === "trips:lake-jul-2027");
+  assert.match(lake.glance.image, /^https:\/\/hub\.example\.com\/api\/stream\/image\/trips%3Alake-jul-2027\?v=photo-[ab]$/);
+  assert.equal(cards.find(c => c.id === "trips:camp-jul-2027").glance.image, undefined, "no photo, no app: no image");
+  const [past] = await byId["past-trips"].cards(ctx);
+  assert.equal(past.glance.image, "https://hub.example.com/api/stream/image/past-trips%3Apast-jun-2027?v=photo-c");
+  // Each turn shows the next photo.
+  const later = (await byId.trips.cards(ctxWith({ tripRecords: kept, now: new Date("2027-06-21T19:10:00Z") }))).find(c => c.id === lake.id);
+  assert.notEqual(later.glance.image, lake.glance.image);
+});
+
+test("an uploaded trip photo comes through the stream's image route", D1, async () => {
+  const { as, env } = setup();
+  await as("alex")("/trips", trip({ isNew: true }));
+  const photoId = (await as("alex")("/trips/lake-jul-2027/photo", { data: JPEG })).body.trips[0].photos[0].id;
+  const { handleStream } = await import("../app/worker/stream.js");
+  const path = "/image/trips%3Alake-jul-2027";
+  const res = await handleStream(new Request(`https://hub.example.com/api/stream${path}?v=${photoId}`), env, HUB, async () => [], path);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Content-Type"), "image/jpeg");
+  const other = await handleStream(new Request(`https://hub.example.com/api/stream${path}?v=photo-nope`), env, HUB, async () => [], path);
+  assert.equal(other.status, 404, "an unknown photo falls back to the hero, and there's none");
+});
