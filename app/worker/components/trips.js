@@ -8,7 +8,7 @@
  *           album: { count, photos: [image URL…] } | null }   (the trip's album)
  */
 
-import { familyTrips, heroImage, tripAlbum } from "./trip-info.js";
+import { familyTrips, tripAlbum, tripImage } from "./trip-info.js";
 
 export const id = "trips";
 
@@ -19,8 +19,8 @@ export async function cards(ctx) {
   const albums = await Promise.all(trips.map(t => tripAlbum(ctx, t)));
   return trips.map((t, i) => {
     const album = albums[i];
-    // The trip's own photos when it has an album, else the trip app's hero.
-    const image = album ? album.photos[0] : heroImage(ctx, `trips:${t.id}`, t);
+    // The trip's album, else a photo uploaded for it, else the trip app's hero.
+    const image = tripImage(ctx, `trips:${t.id}`, t, album);
     const cardId = `trips:${t.id}`;
     const app = t.app;
     const headline = t.status === "active"

@@ -7,7 +7,7 @@ self.TRIP_SW = {
     "./",
     "trip-data.js",
     "manifest.webmanifest",
-    "img/hero.svg",
+    "img/hero.jpg",
     "../trip-app/app.js",
     "../trip-app/app.css",
   ],

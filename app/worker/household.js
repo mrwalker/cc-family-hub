@@ -497,7 +497,7 @@ export async function loadPlaces(env) {
 /** One pet's or place's photos, from a query's rows, without the image data. */
 const photosOf = (rows, column, id) => rows.results.filter(p => p[column] === id).map(p => ({ id: p.id, width: p.width, height: p.height }));
 
-/** A pet's or a place's photo. Its id never changes what it points to, so it can be kept a long time. */
+/** A pet's, a place's or a trip's photo. Its id never changes what it points to, so it can be kept a long time. */
 export async function photoResponse(env, photoId) {
   if (!env.HUB_DB || !ID_RE.test(photoId || "")) return json({ error: "No such photo" }, 404);
   const cache = typeof caches !== "undefined" ? caches.default : null;
@@ -505,8 +505,10 @@ export async function photoResponse(env, photoId) {
   const hit = cache && (await cache.match(key));
   if (hit) return hit;
   await ensureSchema(env.HUB_DB);
-  const row = await env.HUB_DB.prepare("SELECT mime, data FROM pet_photos WHERE id = ? UNION ALL SELECT mime, data FROM place_photos WHERE id = ?")
-    .bind(photoId, photoId).first();
+  const row = await env.HUB_DB.prepare(`SELECT mime, data FROM pet_photos WHERE id = ?1
+      UNION ALL SELECT mime, data FROM place_photos WHERE id = ?1
+      UNION ALL SELECT mime, data FROM trip_photos WHERE id = ?1`)
+    .bind(photoId).first();
   if (!row) return json({ error: "No such photo" }, 404);
   const bytes = Uint8Array.from(atob(row.data), c => c.charCodeAt(0));
   const res = new Response(bytes, { headers: { "Content-Type": row.mime, "Cache-Control": "private, max-age=31536000, immutable" } });
@@ -739,7 +741,7 @@ export async function handleHousehold(request, env, hub, path, opts = {}) {
 
   if (path === "/trips" || path.startsWith("/trips/")) {
     const reply = await handleTripWrite({
-      env, db, hub, path, body, viewer, now, json, fetcher: opts.fetcher ?? fetch,
+      env, db, hub, path, body, viewer, now, json, cleanPhoto, fetcher: opts.fetcher ?? fetch,
       answer: async (extra = {}) => json({ ...(await snapshot(env, hub, who, now)), ...extra }),
     });
     return reply ?? json({ error: "Not found" }, 404);
@@ -791,6 +793,7 @@ export async function handleHousehold(request, env, hub, path, opts = {}) {
     await db.batch([
       db.prepare("DELETE FROM pet_photos WHERE id = ?").bind(removal[1]),
       db.prepare("DELETE FROM place_photos WHERE id = ?").bind(removal[1]),
+      db.prepare("DELETE FROM trip_photos WHERE id = ?").bind(removal[1]),
     ]);
     return answer();
   }

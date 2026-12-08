@@ -1813,9 +1813,11 @@ function buildTabs(cards, components) {
     }
     btn.id = `tab-${i}`;
     // A portrait tab takes its card's title ("Dogs"), unless another tab already says
-    // that: a family with a dog and a cat has "Pets" tasks and "Pets" portraits.
+    // that, or nearly: a family with a dog and a cat has "Pets" tasks and "Pets"
+    // portraits, and one with two houses has "House" tasks and "Houses" portraits.
     const named = MODULES[i].labelFromCard && (cards || []).find(c => c.component === component);
-    const taken = named && order.some(other => other !== component && otherLabel(other).toLowerCase() === String(named.title).toLowerCase());
+    const same = label => String(label).toLowerCase().replace(/s$/, "");
+    const taken = named && order.some(other => other !== component && same(otherLabel(other)) === same(named.title));
     btn.innerHTML = `${named && !taken ? esc(named.title) : MODULES[i].label}<span class="tab-dot"></span>`;
     btn.addEventListener("click", () => showModule(i));
     row.appendChild(btn);
