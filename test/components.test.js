@@ -190,6 +190,8 @@ test("games: a card per published card, within its dates, with its picture under
   assert.match(c.glance.image, /\/image\/games%3Achess%3Apuzzle\?v=\w+$/);
   assert.equal(c.glance.emoji, undefined, "a picture, not an emoji");
   assert.deepEqual([c.data.game.name, c.data.lines, c.data.art, c.data.group, t.data.group], ["Chess", ["Qh5"], true, "puzzles", ""]);
+  assert.equal(c.glance.art, true, "screens that only read the glance draw artwork whole");
+  assert.equal(t.glance.art, undefined);
   assert.equal(t.glance.emoji, "♟️", "no picture: the game's emoji");
 });
 

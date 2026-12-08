@@ -208,7 +208,7 @@ end sub
 
 ' Whether a downloaded file is what a poster is showing now (it's deleted when replaced).
 function isOnScreen(path as string) as boolean
-    for each id in ["petPhoto", "glanceImage", "tripHero"]
+    for each id in ["petPhoto", "glanceImage", "glanceArt", "tripHero"]
         if m.top.findNode(id).uri = path then return true
     end for
     return false
@@ -979,8 +979,18 @@ sub renderGlance(card as object)
     g = card.glance
     if g = invalid then g = {}
     path = imagePath(card)
-    m.top.findNode("glanceImage").uri = path
-    m.top.findNode("glanceDim").visible = path <> ""
+    ' A photo fills the screen, dimmed behind the text; artwork is drawn whole beside it.
+    art = false
+    if path <> "" and g.art <> invalid then art = (g.art = true)
+    back = path
+    if art then back = ""
+    m.top.findNode("glanceImage").uri = back
+    m.top.findNode("glanceDim").visible = back <> ""
+    artPath = ""
+    if art then artPath = path
+    m.top.findNode("glanceArt").uri = artPath
+    textWidth = 1680
+    if art then textWidth = 900
 
     title = m.top.findNode("glanceTitle")
     title.text = UCase(valueOr(card.title, card.component))
@@ -991,6 +1001,8 @@ sub renderGlance(card as object)
     detail = m.top.findNode("glanceDetail")
     headline.text = valueOr(g.headline, valueOr(card.title, ""))
     detail.text = valueOr(g.detail, "")
+    headline.width = textWidth
+    detail.width = textWidth - 40
 
     ' Headline and detail centered on the screen, with the card's member colors
     ' (or the accent) as a bar beside them. glance.emoji isn't drawn: the Roku's

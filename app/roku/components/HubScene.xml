@@ -155,6 +155,9 @@
       <Poster id="glanceImage" width="1920" height="1080" loadWidth="1920" loadHeight="1080"
               loadDisplayMode="scaleToZoom"/>
       <Rectangle id="glanceDim" width="1920" height="1080" color="0x000000B8" visible="false"/>
+      <!-- glance.art: artwork (a sprite) drawn whole beside the text, not cropped behind it. -->
+      <Poster id="glanceArt" translation="[1060,140]" width="780" height="780" loadWidth="780" loadHeight="780"
+              loadDisplayMode="scaleToFit"/>
       <Group id="glanceContent">
         <Label id="glanceTitle" translation="[100,96]" width="1720" color="0x7dd3fcFF">
           <Font role="font" uri="font:BoldSystemFontFile" size="34"/>
