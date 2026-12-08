@@ -720,7 +720,11 @@
       display: grid; grid-template-columns: 1fr 1fr;
       border: 1px solid var(--border); border-top: none; min-height: 340px;
     }
+    .ft-highlights.ft-h1 { grid-template-columns: 1fr; }
+    .ft-highlights.ft-h2 { grid-template-columns: 1fr 1fr; }
+    .ft-split.ft-single { grid-template-columns: 1fr; min-height: 0; }
     .ft-map { border-right: 1px solid var(--border); }
+    .ft-single .ft-map { border-right: none; }
     .ft-map { min-height: 340px; overflow: hidden; }
     .ft-activities { padding: 14px 16px; overflow-y: auto; max-height: 380px; }
     .ft-act-row {
@@ -1160,6 +1164,7 @@
       .ft-split { grid-template-columns: 1fr !important; }
       .ft-restaurants { grid-template-columns: 1fr !important; }
       .ft-highlights { grid-template-columns: repeat(2, 1fr) !important; }
+      .ft-highlights.ft-h1 { grid-template-columns: 1fr !important; }
 
       /* Modal: take up more of the screen */
       .modal-overlay { padding: 16px; }
@@ -2617,7 +2622,8 @@ function tripDetails(trip) {
   const highlights = trip.highlights || [];
   if (highlights.length) {
     const grid = document.createElement('div');
-    grid.className = 'ft-highlights';
+    // One or two highlights fill the row instead of leaving empty columns.
+    grid.className = 'ft-highlights' + (highlights.length < 3 ? ' ft-h' + highlights.length : '');
     highlights.forEach(h => {
       const card = document.createElement('div');
       card.className = 'ft-highlight';
@@ -2687,7 +2693,11 @@ function tripDetails(trip) {
     });
     split.appendChild(actDiv);
   }
-  wrap.appendChild(split);
+  // A trip with neither a map nor things to do gets no panel; with one, it takes the width.
+  if (split.children.length) {
+    if (split.children.length === 1) split.className += ' ft-single';
+    wrap.appendChild(split);
+  }
 
   // ── Restaurants
   const restaurants = trip.restaurants || [];

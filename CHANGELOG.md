@@ -5,7 +5,11 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
-## Unreleased
+## v2.23.1
+
+**Fixed**: a trip with no map and no things to do no longer shows an empty panel under its
+highlights on the hub page's Trips view, and one or two highlights fill the row instead of
+leaving empty columns.
 
 **The catalog**: `catalog.yaml` lists every input, component and output. The README's "how
 it works" picture is drawn from it (`npm run diagram`), and the tests check it against the
