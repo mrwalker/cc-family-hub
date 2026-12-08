@@ -195,24 +195,20 @@ test("games: a card per published card, within its dates, with its picture under
   assert.equal(t.glance.emoji, "♟️", "no picture: the game's emoji");
 });
 
-test("games: each pass is one game, in turn, with the next card of each group", () => {
+test("games: every card takes its turn, the games alternating and each game's groups too", () => {
   const card = (game, group, n) => ({ id: `games:${game}:${group}-${n}`, data: { game: { id: game }, group } });
   const sleep = [card("sleep", "event", 1), card("sleep", "featured", 1), card("sleep", "featured", 2), card("sleep", "featured", 3),
     card("sleep", "event", 2), card("sleep", "gap", 1), card("sleep", "news", 1)];
   const chess = [card("chess", "puzzle", 1), card("chess", "puzzle", 2)];
   const ids = (max, turn, list = sleep) => byId.games.pick(list, max, turn).map(c => c.id.split(":").slice(1).join(":"));
-  assert.equal(byId.games.max, 4);
-  assert.deepEqual(ids(4, 0), ["sleep:event-1", "sleep:featured-1", "sleep:gap-1", "sleep:news-1"], "one of each group, not a run of featured");
-  assert.deepEqual(ids(4, 1), ["sleep:event-2", "sleep:featured-2", "sleep:gap-1", "sleep:news-1"], "each group's cards take turns");
-  assert.deepEqual(ids(4, 2), ["sleep:event-1", "sleep:featured-3", "sleep:gap-1", "sleep:news-1"]);
-  assert.deepEqual(ids(2, 0), ["sleep:event-1", "sleep:featured-1"], "more groups than max: the groups take turns too");
-  assert.deepEqual(ids(2, 1), ["sleep:gap-1", "sleep:news-1"]);
+  assert.equal(byId.games.max, 1, "a pass shows the next card");
+  assert.deepEqual(ids(Infinity, 0), ["sleep:event-1", "sleep:featured-1", "sleep:gap-1", "sleep:news-1", "sleep:event-2", "sleep:featured-2", "sleep:featured-3"],
+    "one of each group, then the next of each: not a run of featured");
   const both = [...sleep, ...chess];
-  assert.deepEqual(ids(4, 0, both), ["sleep:event-1", "sleep:featured-1", "sleep:gap-1", "sleep:news-1"]);
-  assert.deepEqual(ids(4, 1, both), ["chess:puzzle-1"], "the games take turns");
-  assert.deepEqual(ids(4, 2, both), ["sleep:event-2", "sleep:featured-2", "sleep:gap-1", "sleep:news-1"]);
-  assert.deepEqual(ids(4, 3, both), ["chess:puzzle-2"]);
-  assert.deepEqual(ids(Infinity, 0, both), ["sleep:event-1", "sleep:featured-1", "sleep:gap-1", "sleep:news-1", "sleep:event-2", "sleep:featured-2",
-    "sleep:featured-3", "chess:puzzle-1", "chess:puzzle-2"], "all=1: every card, groups interleaved");
-  assert.deepEqual(byId.games.pick([], 4, 0), []);
+  assert.deepEqual(ids(Infinity, 0, both), ["sleep:event-1", "chess:puzzle-1", "sleep:featured-1", "chess:puzzle-2", "sleep:gap-1",
+    "sleep:news-1", "sleep:event-2", "sleep:featured-2", "sleep:featured-3"], "all=1: every card, the games alternating");
+  assert.deepEqual([0, 1, 2, 3, 9].map(turn => ids(1, turn, both)[0]), ["sleep:event-1", "chess:puzzle-1", "sleep:featured-1", "chess:puzzle-2", "sleep:event-1"],
+    "each pass the next, round and round");
+  assert.deepEqual(ids(2, 1, both), ["sleep:featured-1", "chess:puzzle-2"], "a larger max: the next few");
+  assert.deepEqual(byId.games.pick([], 1, 0), []);
 });

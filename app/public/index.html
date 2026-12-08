@@ -1578,7 +1578,8 @@ const MODULES = [
   { id: "glance",       component: null,           label: "",             build: buildGlance, tab: false },
 ];
 const GLANCE = MODULES.length - 1;
-let streamCards = [];                  // the stream's cards, for the glance view
+let streamCards = [];                  // the stream's cards: what the rotation shows
+let tabCards = null;                   // every card of each component, for its tab (loadTabCards)
 let glanceShown = null;                // the component the glance view is showing
 // Tabs that stay even when their component has nothing to show: you add to them here.
 const ALWAYS_TABS = ["today", "week", "grocery"];
@@ -1894,7 +1895,7 @@ window.addEventListener("resize", fitPortrait);
 function portraitShower(component) {
   return card => {
     if (!card) {
-      const all = streamCards.filter(c => c.component === component);
+      const all = cardsFor(component);
       if (!all.length) return;
       portraitAt[component] = ((portraitAt[component] ?? -1) + 1) % all.length;
       card = all[portraitAt[component]];
@@ -2025,6 +2026,26 @@ function tapChore(personId, choreId) {
     .then(() => { board.busy = false; });
 }
 
+// ── Every card, for the tabs ───────────────────────────────────────
+// A pass of the rotation shows a few cards of a long component (one game card, two
+// movies); a tab goes through all of them. Trips and photos load their own.
+const OWN_LISTS = ["trips", "past-trips", "photos"];
+
+function loadTabCards(components) {
+  const wanted = (components || []).filter(c => OWN_LISTS.indexOf(c) < 0);
+  if (!wanted.length) return;
+  fetch(`/api/page/stream?output=hub-page&all=1&components=${wanted.map(encodeURIComponent).join(",")}`, { credentials: "same-origin" })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { if (d && d.cards) tabCards = d.cards; })
+    .catch(e => console.warn("Every card for the tabs:", e.message));
+}
+
+/** A component's cards for its tab: all of them once they've loaded, else the rotation's. */
+function cardsFor(component) {
+  const from = tabCards && tabCards.some(c => c.component === component) ? tabCards : streamCards;
+  return from.filter(c => c.component === component);
+}
+
 // ── Glance view ────────────────────────────────────────────────────
 function buildGlance(container) {
   container.innerHTML = `<div class="section-title" id="glance-title"></div><div class="glance-list" id="glance-list"></div>`;
@@ -2033,7 +2054,7 @@ function buildGlance(container) {
 /** Draws every card of `component` from its title and glance. */
 function renderGlance(component) {
   glanceShown = component;
-  const cards = streamCards.filter(c => c.component === component);
+  const cards = cardsFor(component);
   document.getElementById("glance-title").textContent = cards.length ? cards[0].title : "";
   document.getElementById("glance-list").innerHTML = cards.map(c => {
     const g = c.glance || {};
@@ -2166,6 +2187,7 @@ async function initRotation() {
     console.warn("Stream unavailable, rotating every view:", e.message);
   }
   streamCards = stream ? stream.cards : [];
+  if (stream) loadTabCards(stream.components);
   rot.slots = stream ? slotsFrom(stream.cards) : MODULES
     .map((m, i) => ({ module: i, card: null, ms: FALLBACK_DWELL_MS }))
     .filter(s => MODULES[s.module].tab !== false);
