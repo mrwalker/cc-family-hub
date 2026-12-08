@@ -10,7 +10,7 @@ workspace file they read. Each input feeds one or more [stream components](strea
 | [`trips`](#trips) | The hub's trips, edited on `/household/` (before v2.9, `workspace/trips.yaml`) | Interactive | `trips`, `past-trips` |
 | [`trip-apps`](#trip-apps) | Trip folders in your hub repo, and check-ins | Deploy and interactive | `trips`, `past-trips` |
 | [`grocery`](#grocery) | The hub's shared list | Interactive | `grocery` |
-| [`household`](#household) | The hub's household records | Interactive | `pets`, `house`, `chores`, `pet-portraits`, `house-portraits`, `plan` |
+| [`household`](#household) | The hub's household records | Interactive | `chores`, `pet-portraits`, `house-portraits`, `plan` |
 | [`escape-rooms`](#escape-rooms-and-movies) | The hub's records (`workspace/escape-rooms.yaml` before v2.7) | Interactive | `escape-rooms` |
 | [`movies`](#escape-rooms-and-movies) | The hub's records, picked monthly by your assistant (`workspace/movies.yaml` before v2.8) | Interactive | `movies` |
 | [`games`](games.md) | Your family's games and scripts, with `family-hub games publish` | Published | `games` |
@@ -154,8 +154,8 @@ Each pet can have up to ten photos, added from a phone on `/household/` (several
 same, for the `house-portraits` cards.
 
 You add and change them at `/household/` on your hub, on a phone or the hub page. Adults
-can change anything. Everyone else can look. A task shows on every screen as a `pets` or
-`house` card when it's close to due, and stays there, marked overdue, until someone marks it done.
+can change anything. Everyone else can look. A task shows on its pet's or house's card on every
+screen, and leads that card when it's close to due, marked overdue until someone marks it done.
 A chore isn't a task: it comes round on its schedule, is done or missed, and never piles
 up. Anyone in the family can tick a chore done, on a phone or the wall tablet, and the hub
 keeps who ticked it. The `chores` cards show each kid what's theirs today.

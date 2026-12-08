@@ -90,7 +90,7 @@ test("without a database, household records are simply off", async () => {
   assert.deepEqual(await (await get({})).json(), { enabled: false });
   assert.equal((await post({ DEV_MEMBER: "alex" }, "/pets", PET)).status, 503);
   assert.equal(await loadDueTasks({}, "2027-06-21"), null);
-  assert.deepEqual(await byId.pets.cards(ctxWith()), []);
+  assert.deepEqual(await byId["pet-portraits"].cards(ctxWith()), []);
 });
 
 // ─── The API ──────────────────────────────────────────────────────────────────
@@ -240,26 +240,29 @@ test("house tasks: a fix can wait without a date; a pet can't be attached", D1, 
   assert.deepEqual(body.log.map(l => [l.title, l.area]), [["HVAC filter", "house"], ["Squeaky door", "house"]]);
 });
 
-test("house cards: overdue maintenance, an upcoming service, and no card for a fix without a date", async () => {
-  const t = (id, kind, title, dueDate, extra = {}) => ({ id, area: "house", kind, title, petName: null, dueDate, dueTime: null, assignee: null, leadDays: null, provider: null, ...extra });
+test("house tasks without a place: on the one house's card, or on a Home card", async () => {
+  const t = (id, kind, title, dueDate, extra = {}) => ({ id, area: "house", kind, title, dueDate, dueTime: null, assignee: null, leadDays: null, provider: null, ...extra });
   const household = [
     t("a", "maintenance", "HVAC filter", "2027-06-02", { repeatEvery: 3, repeatUnit: "month" }),
     t("b", "service", "Lawn", "2027-06-23", { dueTime: "08:00", provider: "Green Co" }),
     t("c", "service", "Cleaning", "2027-06-28", { provider: "Sparkle" }),     // past a service's 2 days
     t("d", "fix", "Squeaky door", null),
     t("e", "maintenance", "Smoke detector batteries", "2027-06-21", { assignee: "sam" }),
-    { ...t("f", "vaccination", "Rabies shot", "2027-06-21"), area: "pets", petName: "Biscuit" },
+    { ...t("f", "vaccination", "Rabies shot", "2027-06-21"), area: "pets", petId: "pet-x" },
   ];
-  const cards = await byId.house.cards(ctxWith({ household }));
-  assert.deepEqual(cards.map(c => [c.id, c.title, c.glance.headline, c.glance.detail]), [
-    ["house:a", "House", "HVAC filter overdue", "Due Jun 2 · 19 days ago"],
-    ["house:e", "House", "Smoke detector batteries due today", "Sam"],
-    ["house:b", "House", "Lawn in 2 days", "Green Co · Wed, Jun 23 · 8:00 AM"],
+  const homeCard = async (extra = {}) => (await byId["house-portraits"].cards(ctxWith({ places: [], household, ...extra })))[0];
+  const home = await homeCard();
+  assert.deepEqual([home.id, home.title, home.glance.headline, home.glance.detail], ["house-portraits:home", "House", "Home", "HVAC filter overdue"]);
+  assert.deepEqual(home.data.next.map(n => [n.title, n.soon, n.note]), [
+    ["HVAC filter", true, null], ["Smoke detector batteries", true, null], ["Lawn", true, "8:00 AM · Green Co"],
   ]);
-  assert.equal(cards[0].url, "https://hub.example.com/household/#house");
+  assert.deepEqual([home.data.place.id, home.data.photo, home.url], [null, null, "https://hub.example.com/household/#house"]);
   const [alex, sam] = HUB.members;
-  assert.deepEqual((await byId.house.cards(ctxWith({ household, view: alex }))).map(c => c.id), ["house:a", "house:b"]);
-  assert.deepEqual((await byId.house.cards(ctxWith({ household, view: sam }))).map(c => c.id), ["house:e"]);
+  assert.deepEqual((await homeCard({ view: alex })).data.next.map(n => n.title), ["HVAC filter", "Lawn", "Cleaning"]);
+  assert.deepEqual((await homeCard({ view: sam })).data.next.map(n => n.title), ["Smoke detector batteries"]);
+  const [maple] = await byId["house-portraits"].cards(ctxWith({ places: [{ id: "place-home1", name: "Maple St", photos: [] }], household }));
+  assert.deepEqual([maple.id, maple.glance.headline, maple.data.next[0].title], ["house-portraits:place-home1", "Maple St", "HVAC filter"], "one house has them all");
+  assert.deepEqual(await byId["house-portraits"].cards(ctxWith({ places: [], household: [] })), [], "no places, no tasks: no card");
 });
 
 // ─── The planner's export ─────────────────────────────────────────────────────
@@ -315,52 +318,39 @@ test("the stream reads what could show today, with one query's worth of rows", D
   assert.deepEqual(due.map(t => [t.id, t.petName]), [["task-soon01", "Biscuit"]]);
 });
 
-test("a task gets a card when it's overdue or close, overdue first", async () => {
-  const t = (id, kind, title, dueDate, extra = {}) => ({ id, area: "pets", kind, title, petName: "Biscuit", dueDate, dueTime: null, assignee: null, leadDays: null, ...extra });
-  // Today is 2027-06-21.
-  const household = [
+test("a task leads its pet's card once it's within its lead days, or overdue", async () => {
+  const pets = [{ id: "pet-biscuit", name: "Biscuit", species: "Dog", birthday: "2023-01-10", photos: [] }];
+  const t = (id, kind, title, dueDate, extra = {}) => ({ id, area: "pets", kind, title, petId: "pet-biscuit", dueDate, dueTime: null, assignee: null, leadDays: null, ...extra });
+  const card = async household => (await byId["pet-portraits"].cards(ctxWith({ pets, household })))[0];
+  // Today is 2027-06-21. Grooming leads 14 days ahead.
+  let c = await card([t("e", "grooming", "Bath", "2027-07-15")]);
+  assert.deepEqual([c.glance.detail, c.data.next[0].soon], ["4 years old", false], "further off than grooming's 14 days");
+  const haircut = t("f", "grooming", "Haircut", "2027-07-15", { leadDays: 30 });
+  c = await card([haircut]);
+  assert.deepEqual([c.glance.detail, c.data.next[0].soon], ["Haircut Thu, Jul 15", true], "its own lead time");
+  assert.equal(leadDays(haircut), 30);
+  c = await card([
     t("a", "medication", "Heartworm pill", "2027-06-04", { repeatEvery: 1, repeatUnit: "month" }),
-    t("b", "grooming", "Nail trim", "2027-06-21"),
-    t("c", "vet-visit", "Checkup", "2027-06-23", { booked: true, apptDate: "2027-06-22", apptTime: "15:30", provider: "Oak Vet", phone: "555-0100" }),
+    t("c", "vet-visit", "Checkup", "2027-06-23", { booked: true, apptDate: "2027-06-22", apptTime: "15:30", provider: "Oak Vet" }),
     t("d", "vaccination", "Rabies shot", "2027-06-30"),
-    t("e", "grooming", "Bath", "2027-07-15"),                       // further off than grooming's 14 days
-    t("f", "grooming", "Haircut", "2027-07-15", { leadDays: 30 }),  // its own lead time
-  ];
-  const cards = await byId.pets.cards(ctxWith({ household }));
-  assert.deepEqual(cards.map(c => [c.id, c.glance.headline, c.glance.detail]), [
-    ["pets:a", "Heartworm pill overdue", "Biscuit · Due Jun 4 · 17 days ago"],
-    ["pets:b", "Nail trim due today", "Biscuit · not booked yet"],
-    ["pets:c", "Checkup tomorrow", "Biscuit · 3:30 PM"],
-    ["pets:d", "Rabies shot due in 9 days", "Biscuit · Wed, Jun 30 · not booked yet"],
-    ["pets:f", "Haircut due in 24 days", "Biscuit · Thu, Jul 15 · not booked yet"],
   ]);
-  assert.equal(cards[0].url, "https://hub.example.com/household/#pets");
-  assert.deepEqual(cards[0].data.task, {
-    id: "a", kind: "medication", title: "Heartworm pill", pet: "Biscuit", pets: ["Biscuit"], place: null, assignee: null,
-    dueDate: "2027-06-04", dueTime: null, date: "2027-06-04", daysUntil: -17, overdue: true,
-    booked: false, apptDate: null, apptTime: null, endDate: null, needsBooking: false,
-    repeats: "Every month", provider: undefined, phone: undefined,
-  });
-  assert.equal(cards[2].data.task.date, "2027-06-22", "a booked appointment's date is what counts");
-  assert.equal(leadDays(household[5]), 30);
+  assert.equal(c.glance.detail, "Heartworm pill overdue");
+  assert.deepEqual(c.data.next.map(n => [n.title, n.when, n.note]), [
+    ["Heartworm pill", "overdue since Jun 4", null], ["Checkup", "Tomorrow", "3:30 PM · Oak Vet"], ["Rabies shot", "Wed, Jun 30", "not booked yet"],
+  ], "a booked appointment's date is what counts");
 });
 
-test("a missed appointment asks whether it happened", async () => {
-  const household = [{ id: "c", area: "pets", kind: "vet-visit", title: "Checkup", petName: "Biscuit", dueDate: "2027-06-20", booked: true, apptDate: "2027-06-20", assignee: null }];
-  const [card] = await byId.pets.cards(ctxWith({ household }));
-  assert.deepEqual([card.glance.headline, card.glance.detail], ["Checkup: done?", "Biscuit · Was Jun 20 · 1 day ago"]);
-});
-
-test("a member's view keeps what's theirs; unassigned tasks are for the adults", async () => {
+test("a member's view lists the tasks that are theirs; unassigned ones are for the adults", async () => {
   const [alex, sam] = HUB.members;
+  const pets = [{ id: "pet-biscuit", name: "Biscuit", species: "Dog", photos: [] }];
   const household = [
-    { id: "a", area: "pets", kind: "grooming", title: "Brush", petName: "Biscuit", dueDate: "2027-06-21", assignee: "sam" },
-    { id: "b", area: "pets", kind: "grooming", title: "Bath", petName: "Biscuit", dueDate: "2027-06-21", assignee: null },
+    { id: "a", area: "pets", kind: "grooming", title: "Brush", petId: "pet-biscuit", dueDate: "2027-06-21", assignee: "sam" },
+    { id: "b", area: "pets", kind: "grooming", title: "Bath", petId: "pet-biscuit", dueDate: "2027-06-22", assignee: null },
   ];
-  const ids = async view => (await byId.pets.cards(ctxWith({ household, view }))).map(c => c.id);
-  assert.deepEqual(await ids(null), ["pets:a", "pets:b"]);
-  assert.deepEqual(await ids(alex), ["pets:b"]);
-  assert.deepEqual(await ids(sam), ["pets:a"]);
+  const titles = async view => (await byId["pet-portraits"].cards(ctxWith({ pets, household, view })))[0].data.next.map(n => n.title);
+  assert.deepEqual(await titles(null), ["Brush", "Bath"]);
+  assert.deepEqual(await titles(alex), ["Bath"]);
+  assert.deepEqual(await titles(sam), ["Brush"]);
 });
 
 // ─── Places, groups, booking and stays (v2.3) ─────────────────────────────────
@@ -378,16 +368,17 @@ async function withDogs() {
 /** The same task for several dogs, as the page sends it. */
 const forDogs = (groupId, ids, extra) => ({ tasks: ids.map(id => ({ id: `${groupId}-${id.slice(4)}`, area: "pets", petId: id, groupId, ...extra })) });
 
-test("places: a house task belongs to a place, and a card says which", D1, async () => {
+test("places: a house task belongs to a place, and is on that house's card", D1, async () => {
   const { env } = await withDogs();
   let body = await (await post(env, "/places", { id: "place-home1", name: "Home", address: "1 Main St" })).json();
   body = await (await post(env, "/places", { id: "place-farm1", name: "The farm" })).json();
   assert.deepEqual(body.places.map(p => p.name), ["Home", "The farm"]);
+  const places = body.places;
   assert.match((await (await post(env, "/tasks", houseTask({ placeId: "place-nope1" }))).json()).error, /^placeId:/);
   body = await (await post(env, "/tasks", houseTask({ placeId: "place-farm1", dueDate: "2027-06-22" }))).json();
   assert.equal(body.tasks[0].placeName, "The farm");
-  const [card] = await byId.house.cards(ctxWith({ household: body.tasks }));
-  assert.deepEqual([card.glance.headline, card.glance.detail], ["HVAC filter due tomorrow", "The farm"]);
+  const cards = await byId["house-portraits"].cards(ctxWith({ places, household: body.tasks }));
+  assert.deepEqual(cards.map(c => [c.glance.headline, c.glance.detail]), [["Home", "Nothing due soon"], ["The farm", "HVAC filter tomorrow"]]);
   assert.equal((await post(as("sam", env.HUB_DB), "/places", { id: "place-kid01", name: "Fort" })).status, 403, "only adults");
 });
 
@@ -396,16 +387,17 @@ test("a task for several dogs: one card while they share a day, each dog its own
   const all = DOGS.map(d => d[0]);
   let body = await (await post(env, "/tasks", forDogs("grp-heart1", all, { kind: "medication", title: "Heartworm pill", dueDate: "2027-06-22", repeatEvery: 1, repeatUnit: "month", repeatFrom: "due" }))).json();
   assert.equal(body.tasks.length, 4);
-  let cards = await byId.pets.cards(ctxWith({ household: body.tasks }));
-  assert.deepEqual(cards.map(c => [c.id, c.glance.headline, c.glance.detail]), [["pets:grp-heart1:2027-06-22", "Heartworm pill due tomorrow", "4 dogs"]]);
-  assert.deepEqual(cards[0].data.task.pets.sort(), ["Juniper", "Mochi", "Pepper", "Waffles"]);
+  const dogs = DOGS.map(([id, name]) => ({ id, name, species: "Dog" }));
+  const portraits = async tasks => (await byId["pet-portraits"].cards(ctxWith({ pets: dogs, household: tasks }))).map(c => [c.glance.headline, c.glance.detail]);
+  assert.deepEqual(await portraits(body.tasks), DOGS.map(([, name]) => [name, "Heartworm pill tomorrow"]));
 
   // Mochi gets hers early: just Mochi moves on.
   body = await (await post(env, "/tasks/grp-heart1-mochi1/done")).json();
   const mochi = body.tasks.find(t => t.petName === "Mochi");
   assert.equal(mochi.dueDate, "2027-07-22");
-  cards = await byId.pets.cards(ctxWith({ household: body.tasks.filter(t => !t.archived) }));
-  assert.deepEqual(cards.map(c => [c.glance.headline, c.glance.detail]), [["Heartworm pill due tomorrow", "Pepper, Waffles & Juniper"]]);
+  assert.deepEqual(await portraits(body.tasks.filter(t => !t.archived)), [
+    ["Pepper", "Heartworm pill tomorrow"], ["Mochi", "Dog"], ["Waffles", "Heartworm pill tomorrow"], ["Juniper", "Heartworm pill tomorrow"],
+  ], "Mochi's next one is a month off");
 
   // The rest together, then undo that in one go.
   body = await (await post(env, "/tasks/grp-heart1-peppr1/done", { group: true })).json();
@@ -420,13 +412,14 @@ test("a task for several dogs: one card while they share a day, each dog its own
 test("booking: an appointment has its own date and time, and done uses it up", D1, async () => {
   const { env } = await withDogs();
   let body = await (await post(env, "/tasks", forDogs("grp-teeth1", ["pet-peppr1"], { kind: "dental", title: "Teeth cleaning", dueDate: "2027-07-01", repeatEvery: 1, repeatUnit: "year", provider: "Oak Vet" }))).json();
-  let [card] = await byId.pets.cards(ctxWith({ household: body.tasks }));
-  assert.deepEqual([card.glance.headline, card.glance.detail], ["Teeth cleaning due in 10 days", "Pepper · Thu, Jul 1 · not booked yet"]);
-  assert.equal(card.data.task.needsBooking, true);
+  const pepper = [{ id: "pet-peppr1", name: "Pepper", species: "Dog" }];
+  const next = async tasks => (await byId["pet-portraits"].cards(ctxWith({ pets: pepper, household: tasks })))[0].data.next[0];
+  let n = await next(body.tasks);
+  assert.deepEqual([n.title, n.when, n.note], ["Teeth cleaning", "Thu, Jul 1", "not booked yet"]);
   const booked = { ...body.tasks[0], booked: true, apptDate: "2027-06-24", apptTime: "09:30" };
   body = await (await post(env, "/tasks", booked)).json();
-  [card] = await byId.pets.cards(ctxWith({ household: body.tasks }));
-  assert.deepEqual([card.glance.headline, card.glance.detail], ["Teeth cleaning in 3 days", "Pepper · Thu, Jun 24 · 9:30 AM"]);
+  n = await next(body.tasks);
+  assert.deepEqual([n.when, n.note], ["Thu, Jun 24", "9:30 AM · Oak Vet"], "the appointment, not the due date");
   assert.match((await (await post(env, "/tasks", { ...booked, apptTime: "9:30am" })).json()).error, /^apptTime:/);
   body = await (await post(env, "/tasks/grp-teeth1-peppr1/done", { doneOn: "2027-06-21" })).json();
   assert.deepEqual([body.tasks[0].dueDate, body.tasks[0].booked, body.tasks[0].apptDate], ["2028-06-21", false, null], "next year's isn't booked yet");
@@ -439,18 +432,19 @@ test("boarding: a stay for some of the dogs, shown until they're home", D1, asyn
   const stay = { kind: "boarding", title: "Boarding", dueDate: "2027-06-25", endDate: "2027-06-29", provider: "Paws Inn" };
   assert.match((await (await post(env, "/tasks", forDogs("grp-stay01", ["pet-peppr1"], { ...stay, endDate: "2027-06-20" }))).json()).error, /endDate:/);
   let body = await (await post(env, "/tasks", forDogs("grp-stay01", ["pet-peppr1", "pet-mochi1"], stay))).json();
-  const card = async (today, tasks = body.tasks) => (await byId.pets.cards(ctxWith({ household: tasks, now: new Date(`${today}T19:00:00Z`) })))[0];
+  const dogs = DOGS.map(([id, name]) => ({ id, name, species: "Dog" }));
+  const card = async (today, tasks = body.tasks) => (await byId["pet-portraits"].cards(ctxWith({ pets: dogs, household: tasks, now: new Date(`${today}T19:00:00Z`) })))[0];
   let c = await card("2027-06-21");
-  assert.deepEqual([c.glance.headline, c.glance.detail], ["Boarding in 4 days", "Pepper & Mochi · Jun 25 – 29 · not booked yet"]);
+  assert.deepEqual([c.glance.headline, c.glance.detail, c.data.next[0].note], ["Pepper", "Boarding Fri, Jun 25", "not booked yet"]);
   body = await (await post(env, "/tasks", { tasks: body.tasks.map(t => ({ ...t, booked: true, apptDate: "2027-06-25", apptTime: "08:00" })) })).json();
   c = await card("2027-06-21");
-  assert.deepEqual([c.glance.headline, c.glance.detail], ["Boarding in 4 days", "Pepper & Mochi · Jun 25 – 29 · Paws Inn · 8:00 AM"]);
+  assert.equal(c.data.next[0].note, "8:00 AM · Paws Inn");
   c = await card("2027-06-27");
-  assert.deepEqual([c.glance.headline, c.glance.detail], ["Boarding: home Tue, Jun 29", "Pepper & Mochi · Paws Inn"]);
+  assert.deepEqual([c.glance.detail, c.data.next[0].overdue, c.data.next[0].note], ["Boarding now", false, "home Tue, Jun 29 · Paws Inn"], "a stay that's on isn't overdue");
   c = await card("2027-06-29");
-  assert.equal(c.glance.headline, "Boarding: home today");
+  assert.equal(c.data.next[0].note, "home today · Paws Inn");
   c = await card("2027-06-30");
-  assert.deepEqual([c.glance.headline, c.glance.detail], ["Boarding: done?", "Pepper & Mochi · Ended Jun 29"]);
+  assert.equal(c.glance.detail, "Boarding overdue", "until someone marks it done");
   body = await (await post(env, "/tasks/grp-stay01-peppr1/done", { group: true })).json();
   assert.ok(body.tasks.every(t => t.archived), "a one-off stay is finished");
 });
@@ -623,7 +617,8 @@ test("a portrait per house: its photo and what's next there", async () => {
   assert.deepEqual(cards.map(c => [c.id, c.title, c.glance.headline, c.glance.detail]), [
     ["house-portraits:place-home1", "Houses", "Home", "HVAC filter overdue"],
     ["house-portraits:place-farm1", "Houses", "The farm", "Nothing due soon"],
-  ]);
+    ["house-portraits:home", "Houses", "Home", "Smoke alarms overdue"],
+  ], "a task with no place, with several places, is on a Home card");
   assert.deepEqual(cards[0].data.next.map(n => n.title), ["HVAC filter", "Lawn service"]);
   assert.equal(cards[0].data.place.address, "1 Main St");
   assert.match(cards[0].glance.image, /house-portraits%3Aplace-home1\?v=photo-h$/);

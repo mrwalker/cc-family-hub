@@ -43,8 +43,6 @@ line, and photo.
 | `today` | full | full | full | full | full |
 | `week` | full, interactive | glance | glance | glance | – |
 | `plan` | full | glance | glance | glance | – |
-| `pets` | glance, links to `/household/` | glance | glance | glance | – |
-| `house` | glance, links to `/household/` | glance | glance | glance | – |
 | `chores` | full: a column per kid, tap a chore to tick it | glance | glance | glance | – |
 | `pet-portraits` | full: the pet full screen over its photo | full | glance | glance | – |
 | `house-portraits` | full: the house full screen over its photo | full | glance | glance | – |

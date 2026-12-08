@@ -105,26 +105,16 @@ components:
     from: [household]
     summary: Each kid's jobs for today, ticked off on the wall.
     sample: { emoji: "🧹", headline: "3 of 5 done", detail: "Riley: dishes · Sam: the dogs" }
-  - id: pets
+  - id: pet-portraits
     name: Pets
     from: [household]
-    summary: Shots, pills, grooming and vet visits as they come due.
-    sample: { emoji: "🐕", headline: "Biscuit: rabies booster", detail: "Due Friday · Dr. Lee" }
-  - id: house
-    name: House
-    from: [household]
-    summary: Filters, gutters and service visits, until someone marks them done.
-    sample: { emoji: "🔧", headline: "Change the HVAC filter", detail: "Overdue since Dec 3" }
-  - id: pet-portraits
-    name: Pet photos
-    from: [household]
-    summary: Each pet full screen over its photo, with what's next for it.
-    sample: { emoji: "🐾", headline: "Biscuit", detail: "4 years old · grooming on the 18th" }
+    summary: Each pet over its photo, with its shots, pills, grooming and vet visits as they come due.
+    sample: { emoji: "🐾", headline: "Biscuit", detail: "Rabies booster Fri, Dec 17" }
   - id: house-portraits
-    name: House photos
+    name: Houses
     from: [household]
-    summary: Each house over its photo, with what's next there.
-    sample: { emoji: "🏡", headline: "Home", detail: "Gutter cleaning Monday" }
+    summary: Each house over its photo, with filters, gutters and service visits until someone marks them done.
+    sample: { emoji: "🏡", headline: "Home", detail: "HVAC filter overdue" }
   - id: photos
     name: Photos
     from: [icloud-album]

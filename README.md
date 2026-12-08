@@ -30,11 +30,9 @@ Every output shows the same thing: a rotating stream of **cards**. Each card com
 | `today` | The rest of today and tomorrow, in each person's color | Google Calendar |
 | `week` | The days ahead | Google Calendar |
 | `plan` | Claude's read on the week: summary, conflicts, things to do | The planner |
-| `pets` | What a pet needs soon: a shot, a pill, grooming, a vet visit | Household records, kept on the hub |
-| `house` | What the house needs soon: a service visit, a filter, a fix | Household records, kept on the hub |
 | `chores` | Each kid's chores for today, from jobs that rotate weekly, and who's next | Household records, kept on the hub |
-| `pet-portraits` | Each pet full screen over its photo, with what's next for it | Household records and their photos |
-| `house-portraits` | Each house full screen over its photos, with what's next there | Household records and their photos |
+| `pet-portraits` | Each pet full screen over its photo, with what it needs next: a shot, a pill, grooming, a vet visit | Household records and their photos, kept on the hub |
+| `house-portraits` | Each house full screen over its photo, with what it needs next: a service visit, a filter, a fix | Household records and their photos, kept on the hub |
 | `photos` | A photo from the family album | iCloud shared album |
 | `trips` | An upcoming trip: countdown, hero photo, quest leaderboard, today's schedule | The hub's trips, trip apps |
 | `past-trips` | A trip you took: highlights and final standings | The hub's trips, trip apps |

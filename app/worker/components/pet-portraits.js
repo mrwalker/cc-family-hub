@@ -1,15 +1,18 @@
 /**
- * pet-portraits: one card per pet, over its photo, with what's next for it. The
- * photos are uploaded on /household/; a pet with several shows a different one each
- * turn. A pet without a photo still gets its card, with no image.
+ * pet-portraits: one card per pet, over its photo, with what's next for it: shots,
+ * pills, grooming, vet visits. The photos are uploaded on /household/; a pet with
+ * several shows a different one each turn. A pet without a photo still gets its card,
+ * with no image. A task leads the glance once it's within its lead days, or overdue.
+ * (Before v2.24 the pets component gave each task its own card; `pets` in a family's
+ * config now means this.)
  *
  * No household database, or no pets: no cards.
  *
  *   data: { pet: { id, name, species, age }, photo: { url, width, height } | null,
- *           next: [{ title, kind, emoji, when, date, overdue, note }] }   (up to 3)
+ *           next: [{ title, kind, emoji, when, date, overdue, soon, note }] }   (up to 3)
  *
- * `note` says what the pets component's card would: "not booked yet", the time, who
- * does it, or when a stay ends. So a family can show these cards instead of those.
+ * `note`: "not booked yet", the time, who does it, or when a stay ends. A member's view
+ * lists the tasks that are theirs (and, for an adult, the unassigned ones).
  */
 
 import { upcoming, firstDetail } from "./tasks.js";
@@ -56,7 +59,7 @@ export async function cards(ctx) {
       url: `${ctx.hubUrl}household/#pets`,
       glance: {
         headline: pet.name,
-        detail: firstDetail(next[0]) ?? age ?? (pet.species || ""),
+        detail: firstDetail(next) ?? age ?? (pet.species || ""),
         emoji: "🐾",
         ...(url ? { image: url } : {}),
       },

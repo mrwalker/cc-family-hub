@@ -172,7 +172,7 @@ are no household cards, the page says it isn't set up, and nothing else changes.
 |-------|-------|
 | `pets` | Each pet: name, species, birthday, notes |
 | `places` | Each house a family keeps: name, address, notes |
-| `tasks` | Anything due on a date: its area (`pets`, `house`, `kids`), kind, title, which pet or place it's for and whose job it is, when it's next due, how it repeats, how early its card appears, its booking (date, time, and for a stay its last day), its group, and a provider, phone number and link |
+| `tasks` | Anything due on a date: its area (`pets`, `house`, `kids`), kind, title, which pet or place it's for and whose job it is, when it's next due, how it repeats, how early it leads its pet's or house's card, its booking (date, time, and for a stay its last day), its group, and a provider, phone number and link |
 | `task_log` | One row each time a task is done: when, by whom, what the task was before, and the action it was part of |
 | `pet_photos` | Photos of the pets, already shrunk by the page (at most 1 MB each, ten a pet) |
 | `calendar_events` | For each event the hub made on the household calendar: its id and what the hub last wrote |
@@ -334,9 +334,10 @@ hub page links each one to `/household/`.
 
 ### Cards and the planner
 
-Each area is a component: `pets`, `house` and `chores`. A task becomes a card when it's
-overdue or close enough to its due date, with overdue tasks first. A member's view shows
-what's assigned to them. With nothing due, a component adds no cards.
+Pets and the house are shown by the portrait components, `pet-portraits` and
+`house-portraits`: a card per pet and per house, with its next three tasks. A task leads
+its card's glance once it's within its lead days, or overdue. A member's view lists
+what's assigned to them. Kids' chores are the `chores` component.
 
 `chores` adds one card for the family ("Chores today: 5 of 9 done", with who's next), and
 one for each kid in their own view, listing their chores for the day. A chore with a time
