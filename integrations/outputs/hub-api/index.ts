@@ -5,6 +5,7 @@
  * activities to the hub Worker's data API:
  *
  *   PUT <url>/api/data/plan     PUT <url>/api/data/family     PUT <url>/api/data/strava
+ *   PUT <url>/api/data/events   (a demo hub's fixture calendar, when workspace/demo-events.yaml exists)
  *
  * The Worker validates each payload before storing it, so a malformed plan is
  * rejected with "<path>: <problem>" errors instead of breaking the display.
@@ -22,7 +23,7 @@
 
 import { BaseIntegration } from "../../_base/BaseIntegration.js";
 import type { OutputIntegration, WeeklyPlan } from "../../_base/types.js";
-import { buildFamilyData, loadStravaData } from "../../../hub/published-data.js";
+import { buildFamilyData, loadDemoEvents, loadStravaData } from "../../../hub/published-data.js";
 
 interface HubApiSecrets {
   url: string;
@@ -54,6 +55,8 @@ export default class HubApiOutput extends BaseIntegration implements OutputInteg
     await this.put(secrets, "family", buildFamilyData());
     const strava = loadStravaData();
     if (strava) await this.put(secrets, "strava", strava);
+    const demo = loadDemoEvents();
+    if (demo) await this.put(secrets, "events", demo);
   }
 
   private async put(secrets: HubApiSecrets, kind: string, data: unknown): Promise<void> {

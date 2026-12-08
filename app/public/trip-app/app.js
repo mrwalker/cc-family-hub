@@ -222,6 +222,11 @@
     const opts = { credentials: "same-origin", cache: "no-store", redirect: "manual", headers: {} };
     if (body) { opts.method = "POST"; opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
     const r = await fetch(API + path, opts);
+    // A demo hub refuses every write and says so; show its message, not "sign in".
+    if (r.status === 403 && (r.headers.get("content-type") || "").includes("json")) {
+      const j = await r.json().catch(() => null);
+      if (j && j.demo) throw Object.assign(new Error(j.error), { demo: true });
+    }
     // Cloudflare Access redirects to its login page when the session lapses.
     if (r.type === "opaqueredirect" || r.status === 401 || r.status === 403) throw Object.assign(new Error("auth"), { auth: true });
     if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) throw new Error(`HTTP ${r.status}`);
@@ -293,7 +298,8 @@
       sync.status = "ok";
       save();
     } catch (e) {
-      sync.status = e.auth ? "auth" : (navigator.onLine ? "error" : "offline");
+      sync.status = e.demo ? "demo" : e.auth ? "auth" : (navigator.onLine ? "error" : "offline");
+      if (e.demo && !ui.demoSaid) { ui.demoSaid = true; toast("Demo: your check-ins stay on this phone"); }
     } finally {
       sync.busy = false;
       renderSync();
@@ -315,6 +321,7 @@
       case "syncing": txt = "Syncing"; break;
       case "ok":      txt = p ? `${p} queued` : (ready || "Synced"); break;
       case "auth":    txt = p ? `Sign in to sync ${p}` : "Saved on device"; st = "warn"; break;
+      case "demo":    txt = "Demo: saved on device"; st = "warn"; break;
       case "offline":
       case "error":   txt = p ? `${p} queued — offline` : (ready || "Offline"); st = p ? "warn" : "ok"; break;
       default:        txt = ready;

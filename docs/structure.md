@@ -60,6 +60,7 @@ cc-family-hub/
 | [`app/worker/household-calendar.js`](../app/worker/household-calendar.js) | Keeps the household calendar in step with the records, both ways |
 | [`app/worker/google.js`](../app/worker/google.js) | Google access through the service account |
 | [`app/worker/access.js`](../app/worker/access.js) | Checks a Cloudflare Access sign-in and finds the member behind it |
+| [`app/worker/demo.js`](../app/worker/demo.js) | Demo mode: refuses writes, serves a fixture calendar ([workspace.md](workspace.md#demo-mode)) |
 | [`app/worker/db/migrations.js`](../app/worker/db/migrations.js) | The household database's schema, which the Worker applies itself |
 | [`app/public/index.html`](../app/public/index.html) | The hub page |
 | [`app/public/household/`](../app/public/household/index.html) | The page where the family edits household records |

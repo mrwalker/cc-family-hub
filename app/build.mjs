@@ -3,7 +3,7 @@
  * Builds a family's hub from its repo (run from that repo's root):
  *
  *   workspace/family.yaml        members (+ color, shortName), inputs, stream, outputs,
- *                                hub.title, hub.shortTitle, hub.guests, hub.tripApps, hub.access, hub.householdCalendar,
+ *                                hub.title, hub.shortTitle, hub.guests, hub.tripApps, hub.access, hub.householdCalendar, hub.demo,
  *                                hub.agent
  *                                (and the older hub.photos and hub.groceryEmailUrl)
  *   workspace/members/<id>.yaml  calendarIds, email, slack
@@ -195,6 +195,11 @@ if (hub.shortTitle != null && (typeof hub.shortTitle !== "string" || !hub.shortT
   fail("family.yaml", "hub.shortTitle", "expected a short name, like \"Rivera Hub\"");
 }
 
+// hub.demo: a public, read-only showcase of a (made-up) family: fixture calendar, one
+// viewer, every write refused. docs/workspace.md#demo-mode.
+if (hub.demo != null && typeof hub.demo !== "boolean") fail("family.yaml", "hub.demo", "expected true or false");
+const demo = hub.demo === true;
+
 // hub.access: what the Worker needs to check a Cloudflare Access sign-in itself,
 // before it lets anyone change household records (docs/workspace.md).
 let access = null;
@@ -379,6 +384,7 @@ const config = {
   householdCalendar,
   tripApps,
   agent,
+  demo,
   build: {
     toolkit: JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "package.json"), "utf8")).version,
     builtAt: new Date().toISOString(),

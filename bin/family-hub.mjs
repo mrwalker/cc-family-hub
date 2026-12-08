@@ -120,7 +120,8 @@ function init(dest) {
   // The example family, less what a new family shouldn't start with: runtime state,
   // and the YAML lists (trips, escape rooms, movies) that the hub has kept in its own
   // database since v2.9. They stay in workspace.example as import examples.
-  const LEGACY_LISTS = new Set(["trips.yaml", "escape-rooms.yaml", "movies.yaml"]);
+  // demo-events.yaml is only for a demo hub (docs/workspace.md#demo-mode).
+  const LEGACY_LISTS = new Set(["trips.yaml", "escape-rooms.yaml", "movies.yaml", "demo-events.yaml"]);
   cpSync(join(PKG, "workspace.example"), join(dest, "workspace"), {
     recursive: true,
     filter: src => !src.includes(join("workspace.example", "state")) && !LEGACY_LISTS.has(basename(src)),

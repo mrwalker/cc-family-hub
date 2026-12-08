@@ -48,6 +48,8 @@ person shares their calendar with the service account's email.
   Worker secrets for live reads.
 - **Shared invites** appear once, with every attending member's color. Events a person
   declined are left out of their day.
+- **A demo hub** (`hub.demo`, [workspace.md](workspace.md#demo-mode)) reads a fixture
+  instead, and needs no service account.
 
 ## icloud-album
 

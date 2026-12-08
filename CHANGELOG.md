@@ -5,6 +5,12 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## Unreleased
+
+**Demo mode** (`hub.demo: true`, [docs/workspace.md](docs/workspace.md#demo-mode)): a hub anyone can look at and nobody can change. The Worker refuses writes with a message the pages show, reads the calendar from a published `events` fixture (`workspace/demo-events.yaml`, placed relative to today), and shows every visitor one member's view. The hub page wears a Demo badge. The grocery and trip apps show the demo's message instead of "sign in" (bump each trip's `sw.js` to pick that up; a family hub behaves as before).
+
+Launch prep: MIT license, CI, this changelog, SECURITY.md and issue templates; `family-hub init` no longer copies the legacy trips, escape-rooms and movies YAML and puts `secrets.example.yaml` in the new repo; Node 20.12 is the floor; the example family is the Riveras throughout.
+
 ## v2.22.0
 
 A **trip plan can say whom an item is for**: `groups` in `window.TRIP` and `who` on a schedule item (member or group ids), shown on the item and dimmed for everyone else; `links` on an item render as buttons (`https`, `tel:`, `mailto:`). The build checks `who`, and the trip summary carries it so the assistant's briefing can say who still needs to book. Bump each trip's `sw.js`.

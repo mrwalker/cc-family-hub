@@ -44,6 +44,7 @@ import { handleAgent } from "./agent.js";
 import { pageInbox, postInbox } from "./inbox.js";
 import { identify } from "./access.js";
 import { ensureSchema } from "./db/migrations.js";
+import { isDemoWrite, demoRefusal, demoEvents } from "./demo.js";
 import { albumSoon, photoFromAlbum, warmAlbums } from "./photos.js";
 import { tripAlbumLink, tripAlbumLinks } from "./trip-records.js";
 import { serviceAccountToken, SCOPES } from "./google.js";
@@ -75,6 +76,8 @@ export function createHub(config) {
     photosAlbum: config.photos?.icloudAlbum ?? null,
     // The family's assistant: which channel may touch what, and who's who there (agent.js).
     agent: config.agent ?? null,
+    // A public, read-only showcase: fixture calendar, one viewer, no writes (demo.js).
+    demo: config.demo === true,
     // What was built and when, for the health check.
     build: config.build ?? null,
     // The stream's settings: the family's default, and each output's overrides.
@@ -96,6 +99,7 @@ export function createHub(config) {
       members: config.members.map(({ id, name, color }) => ({ id, name, color })),
       tripApps: Object.fromEntries(config.tripApps.map(t => [t.trip, t.path])),
       groceryEmailUrl: config.groceryEmailUrl ?? null,
+      demo: config.demo === true,
     },
   };
   return {
@@ -115,6 +119,8 @@ async function warmPhotoAlbums(env, hub) {
 async function route(request, env, hub, ectx = null) {
   const waitUntil = ectx?.waitUntil ? p => ectx.waitUntil(p) : null;
   const url = new URL(request.url);
+
+  if (hub.demo && isDemoWrite(request, url)) return demoRefusal();
 
   if (url.pathname === "/api/events") {
     return handleEvents(request, env, hub);
@@ -204,8 +210,8 @@ async function handleEvents(request, env, hub) {
   const timeMax = new Date(Date.now() + days * 86_400_000).toISOString();
 
   try {
-    const token  = await serviceAccountToken(env, SCOPES.calendarRead);
-    const events = await fetchAllEvents(token, hub.members, timeMin, timeMax);
+    const events = hub.demo ? await demoEvents(env, hub, days)
+      : await fetchAllEvents(await serviceAccountToken(env, SCOPES.calendarRead), hub.members, timeMin, timeMax);
     return jsonResponse({ generatedAt: new Date().toISOString(), events });
   } catch (err) {
     console.error("Calendar fetch error:", err.message);
@@ -218,6 +224,7 @@ async function handleEvents(request, env, hub) {
 
 /** Live events for the next `days` days, cached briefly at the edge. */
 async function cachedEvents(env, hub, days) {
+  if (hub.demo) return demoEvents(env, hub, days);
   const cache = typeof caches !== "undefined" ? caches.default : null;
   const key = new Request(`https://family-hub.internal/events?days=${days}`);
   const hit = cache && (await cache.match(key));
