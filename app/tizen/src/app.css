@@ -66,6 +66,10 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; 
 .glance { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; padding: 0 160px; }
 .glance .big { font-size: 96px; }
+/* glance.art: the artwork whole on the right (as the Roku draws it), the text in the left half. */
+.glance-art { position: absolute; top: 140px; right: 80px; width: 780px; height: 780px; object-fit: contain; }
+.glance.with-art { right: 900px; padding: 0 60px 0 120px; }
+.glance.with-art .big { font-size: 80px; }
 .colors { margin-top: 30px; }
 .colors span { display: inline-block; width: 60px; height: 10px; border-radius: 5px; margin: 0 6px; }
 
