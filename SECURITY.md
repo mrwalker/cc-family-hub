@@ -3,7 +3,7 @@
 ## Reporting a problem
 
 Email the address on the maintainer's GitHub profile, or open a
-[private security advisory](https://github.com/mrwalker/cc-family-hub/security/advisories/new)
+[private security advisory](https://github.com/mrwalker/homestream/security/advisories/new)
 on this repo. Please don't open a public issue for anything that could expose a family's data.
 You'll get a reply within a few days.
 

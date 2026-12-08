@@ -51,7 +51,7 @@ export async function loadHousehold(daysAhead = 14, log: (line: string) => void 
     if (res.status >= 300 && res.status < 400) throw new Error(`redirected (${res.status}); check the hub-api service token`);
     // A hub from before v2.1 has no export; it answers with the page, or 404.
     if (res.status === 404 || !(res.headers.get("content-type") ?? "").includes("json")) {
-      log(`  household: skipped (the hub has no household export; it needs cc-family-hub v2.1 or newer)`);
+      log(`  household: skipped (the hub has no household export; it needs Homestream v2.1 or newer)`);
       return null;
     }
     const body = (await res.json()) as HouseholdContext & { enabled: boolean; error?: string };

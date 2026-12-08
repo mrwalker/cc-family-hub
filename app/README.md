@@ -1,6 +1,6 @@
 # Hub App
 
-The part of cc-family-hub that runs on Cloudflare and on your family's screens.
+The part of Homestream that runs on Cloudflare and on your family's screens.
 
 | Path | What |
 |------|------|
@@ -21,7 +21,7 @@ about how the app is built.
 A family's hub repo holds no app code. Its `worker.js` is three lines:
 
 ```js
-import { createHub } from "cc-family-hub/app/worker/index.js";
+import { createHub } from "homestream/app/worker/index.js";
 import config from "./.generated/hub-config.json";
 export default createHub(config);
 ```
@@ -32,7 +32,7 @@ and its `wrangler.jsonc` runs `build.mjs` before every `dev` and `deploy`:
 your hub repo                                   build.mjs writes
 ─────────────                                   ────────────────
 workspace/family.yaml, members/*.yaml   ──►     .generated/hub-config.json   imported by worker.js, never served
-cc-family-hub/app/public/               ──►     .generated/site/             the Worker's static assets
+homestream/app/public/               ──►     .generated/site/             the Worker's static assets
 <trip>/ for each trip app               ──►       /<trip>/
 public/ (optional overrides)            ──►       /
 ```

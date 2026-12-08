@@ -69,7 +69,7 @@ export async function hubFetch<T = unknown>(
     throw new HubError(`The hub sent a sign-in page (${res.status}); check the hub-api Access service token`, res.status, true);
   }
   if (!(res.headers.get("content-type") ?? "").includes("json")) {
-    throw new HubError("The hub has no assistant API; it needs cc-family-hub v2.12 or newer", res.status, true);
+    throw new HubError("The hub has no assistant API; it needs Homestream v2.12 or newer", res.status, true);
   }
   const data = (await res.json()) as T & { error?: string };
   if (!res.ok) {

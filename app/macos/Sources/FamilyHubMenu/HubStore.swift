@@ -296,7 +296,7 @@ enum HubClient {
             throw HubError.message("The hub's answer wasn't a stream. Check the hub URL in Settings.")
         }
         if status == 404 {
-            throw HubError.message("This hub has no /api/stream. Upgrade its cc-family-hub to v0.9.0 or later.")
+            throw HubError.message("This hub has no /api/stream. Upgrade its Homestream to v0.9.0 or later.")
         }
         // The hub explains other refusals, e.g. an unknown view.
         if let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],

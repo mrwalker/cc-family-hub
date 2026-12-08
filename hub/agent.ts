@@ -358,8 +358,8 @@ async function doctor(flags: Flags): Promise<number> {
   const note = (line: string) => out(`note ${line}`);
   const now = Date.parse(h.serverTime);
 
-  out(`hub: cc-family-hub ${h.build?.toolkit ?? "(unknown version)"}${h.build ? `, built ${h.build.builtAt}` : ""}`);
-  if (h.build && h.build.toolkit !== VERSION) note(`this machine has cc-family-hub ${VERSION}; the hub runs ${h.build.toolkit}. Fine right after a release; otherwise git pull and npm install here, or check the hub's last deploy`);
+  out(`hub: Homestream ${h.build?.toolkit ?? "(unknown version)"}${h.build ? `, built ${h.build.builtAt}` : ""}`);
+  if (h.build && h.build.toolkit !== VERSION) note(`this machine has Homestream ${VERSION}; the hub runs ${h.build.toolkit}. Fine right after a release; otherwise git pull and npm install here, or check the hub's last deploy`);
   for (const kind of ["plan", "family"]) {
     const at = h.data[kind]?.publishedAt;
     const hours = at ? (now - Date.parse(at)) / 3_600_000 : null;

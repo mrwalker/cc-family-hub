@@ -18,7 +18,7 @@ const PAGE_TIMEOUT_MS = 8000;
 const MAX_PAGE_BYTES = 2_000_000;
 const MAX_IMAGE_BYTES = 5_000_000;
 const CACHE_SECONDS = 7 * 86_400;
-const UA = "Mozilla/5.0 (compatible; family-hub; +https://github.com/mrwalker/cc-family-hub)";
+const UA = "Mozilla/5.0 (compatible; family-hub; +https://github.com/mrwalker/homestream)";
 
 const STOP = new Set(["escape", "room", "rooms", "game", "games", "the", "and", "with", "from", "your", "into", "experience"]);
 const SKIP = /logo|icon|sprite|favicon|avatar|badge|pixel|spinner|placeholder|blank|flag|payment|tripadvisor|google|facebook|instagram|transparent|\.svg\b|\.gif\b|^data:|[?&]blur=/i;

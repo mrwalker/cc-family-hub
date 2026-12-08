@@ -63,7 +63,7 @@ gitignored.
 A Roku holds one sideloaded package at a time, so choose one. From your hub repo:
 
 ```bash
-cd node_modules/cc-family-hub/app/roku
+cd node_modules/homestream/app/roku
 ./build.sh --screensaver --install   # the screensaver (recommended)
 ./build.sh --install                 # the channel: a Home screen tile you open
 ```
@@ -84,7 +84,7 @@ to check the rotation without waiting for the screensaver.
 | "The hub didn't accept this channel's service token" | Check the token in `roku.env`, that it's in the **Hub Screens** policy, and that the policy is attached to the `/api/stream` application. Then run `./build.sh --install` again. |
 | "No hub is set up" | `HUB_URL` was empty at build time. |
 | "Unknown view …" | Press left or right to pick someone else. |
-| "This hub has no /api/stream" | The hub runs a cc-family-hub older than v0.9.0. Upgrade it and deploy. |
+| "This hub has no /api/stream" | The hub runs a Homestream older than v0.9.0. Upgrade it and deploy. |
 | "Offline since …" | The Roku couldn't reach the hub, so it keeps showing the last stream and retries every minute. |
 
 ## Developing

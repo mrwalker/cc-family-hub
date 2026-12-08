@@ -14,7 +14,7 @@ after step 5, and everything after that adds to it.
 ## 1. Create your hub repo
 
 ```bash
-npx github:mrwalker/cc-family-hub init my-family-hub
+npx github:mrwalker/homestream init my-family-hub
 cd my-family-hub
 npm install
 git init && git add -A && git commit -m "Our family hub"
@@ -26,7 +26,7 @@ Push it to a **private** repo. You now have:
 |------|------|
 | `workspace/` | Your family's config and content, starting as a copy of the example family |
 | `worker.js`, `wrangler.jsonc` | Your hub Worker: three lines of code, and its Cloudflare settings |
-| `package.json` | Pins the cc-family-hub version |
+| `package.json` | Pins the Homestream version |
 | `CLAUDE.md`, `.claude/commands/` | So Claude Code knows its way around your hub: `/daily-plan`, `/add-member`, `/add-trip`, `/context`, `/weekly-summary` |
 | `example-trip/` | A trip app to copy when you plan your first trip. Not served until you register a copy. |
 | `.env.example` | Copy to `.env` and set `HUB_SECRETS_DIR`: a folder outside every repo where your secrets live |
@@ -189,7 +189,7 @@ them, or give one screen a different mix, add a `stream:` section. See
 
 ## Upgrading
 
-Change the cc-family-hub tag in `package.json`, run `npm install`, and deploy. The
+Change the Homestream tag in `package.json`, run `npm install`, and deploy. The
 [changelog](../CHANGELOG.md) says when a version needs anything more. If a release changes the trip-app engine, also bump
 the `version` in each trip's `sw.js`, so phones fetch the new one.
 

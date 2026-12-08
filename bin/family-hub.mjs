@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * family-hub: the cc-family-hub command, run from a family's hub repo.
+ * family-hub: the Homestream command, run from a family's hub repo.
  *
  *   family-hub init <dir>        Create a new hub repo
  *   family-hub check             Validate the workspace and secrets
@@ -107,7 +107,7 @@ const COMMANDS = {
 
 /**
  * A new hub repo: the Worker template, the example workspace, and Claude Code
- * instructions and commands, pinned to this version of cc-family-hub.
+ * instructions and commands, pinned to this version of Homestream.
  */
 function init(dest) {
   if (existsSync(dest) && readdirSync(dest).length) {
@@ -132,11 +132,11 @@ function init(dest) {
   const pkgPath = join(dest, "package.json");
   const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
   pkg.name = name;
-  pkg.dependencies["cc-family-hub"] = `github:mrwalker/cc-family-hub#v${VERSION}`;
+  pkg.dependencies["homestream"] = `github:mrwalker/homestream#v${VERSION}`;
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
   const wranglerPath = join(dest, "wrangler.jsonc");
   writeFileSync(wranglerPath, readFileSync(wranglerPath, "utf8").replace('"name": "my-family-hub"', `"name": "${name}"`));
-  console.log(`Created ${dest} (cc-family-hub v${VERSION}).
+  console.log(`Created ${dest} (Homestream v${VERSION}).
 
 Next:
   cd ${dest}
@@ -145,7 +145,7 @@ Next:
   npx family-hub check
 
 Then follow docs/getting-started.md:
-https://github.com/mrwalker/cc-family-hub/blob/main/docs/getting-started.md`);
+https://github.com/mrwalker/homestream/blob/main/docs/getting-started.md`);
   return 0;
 }
 

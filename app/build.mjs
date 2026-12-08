@@ -9,7 +9,7 @@
  *   workspace/members/<id>.yaml  calendarIds, email, slack
  *     → .generated/hub-config.json   imported by the family's worker.js (never served)
  *
- *   cc-family-hub/app/public/    the hub page, the grocery app, and the shared trip-app engine
+ *   homestream/app/public/    the hub page, the grocery app, and the shared trip-app engine
  *   <trip dir>/ for each tripApp the family's trip pages
  *   public/ (optional)           extra static files, or overrides of the above
  *     → .generated/site/             the Worker's static assets, with the home-screen
@@ -19,7 +19,7 @@
  * With --check (family-hub check), it validates and summarizes without writing.
  *
  * Run it as the wrangler build.command, so it runs before every dev/deploy:
- *   "build": { "command": "node node_modules/cc-family-hub/app/build.mjs" }
+ *   "build": { "command": "node node_modules/homestream/app/build.mjs" }
  * Fails with "<file>: <path>: <problem>" lines if the workspace is inconsistent.
  */
 

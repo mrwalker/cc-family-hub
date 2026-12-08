@@ -13,7 +13,7 @@
   "triggers": { "crons": ["*/10 * * * *"] },
   // Validates workspace/family.yaml and assembles .generated/ before every dev/deploy.
   "build": {
-    "command": "node node_modules/cc-family-hub/app/build.mjs",
+    "command": "node node_modules/homestream/app/build.mjs",
     "watch_dir": "workspace"
   },
   "assets": {

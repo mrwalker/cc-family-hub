@@ -1,8 +1,8 @@
 # Our Family Hub
 
-This is our family's hub repo, built with [cc-family-hub](https://github.com/mrwalker/cc-family-hub).
-It holds our config and content. All the code comes from the cc-family-hub version pinned in
-`package.json`. Its docs are in `node_modules/cc-family-hub/docs/`: start with
+This is our family's hub repo, built with [Homestream](https://github.com/mrwalker/homestream).
+It holds our config and content. All the code comes from the Homestream version pinned in
+`package.json`. Its docs are in `node_modules/homestream/docs/`: start with
 `architecture.md` and `stream.md`.
 
 ## What's here
@@ -39,8 +39,8 @@ Slash commands: `/daily-plan`, `/add-member`, `/add-trip`, `/context`, `/weekly-
   on the next pipeline run. Trips, escape rooms and movies are edited on `/household/`, not in files here.
 - **Ids are forever.** Don't rename a member id, trip id, or a trip app's `appId`, quest
   ids or packing ids once in use: other things refer to them.
-- **Trip apps:** after changing a trip folder, or upgrading cc-family-hub past a release that
+- **Trip apps:** after changing a trip folder, or upgrading Homestream past a release that
   touches the trip-app engine, bump the `version` in that trip's `sw.js`. Never change a
   trip's `storagePrefix`.
-- **Upgrading:** change the cc-family-hub tag in `package.json`, `npm install`, then
+- **Upgrading:** change the Homestream tag in `package.json`, `npm install`, then
   `npx family-hub check` before deploying.

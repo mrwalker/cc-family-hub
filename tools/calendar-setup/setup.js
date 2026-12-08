@@ -103,7 +103,7 @@ async function main() {
 
   // 3. Check workspace setup
   if (!existsSync(FAMILY_PATH)) {
-    console.log("⚠  workspace/family.yaml not found — create a hub repo with npx github:mrwalker/cc-family-hub init <dir>\n");
+    console.log("⚠  workspace/family.yaml not found — create a hub repo with npx github:mrwalker/homestream init <dir>\n");
     printShareInstructions(key.client_email, []);
     return;
   }

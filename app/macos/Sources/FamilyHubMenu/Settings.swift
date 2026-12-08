@@ -58,6 +58,7 @@ enum Keychain {
     /// The installed app's item is "family-hub". A copy built with another BUNDLE_ID (or run
     /// outside a bundle) gets an item of its own, so a test copy never reads or overwrites it.
     private static let service: String = {
+        // The project's first name, kept so installed copies keep their settings.
         let defaultID = "io.github.cc-family-hub.menu"
         let id = Bundle.main.bundleIdentifier ?? "unbundled"
         return id == defaultID ? "family-hub" : "family-hub (\(id))"

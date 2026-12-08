@@ -4,7 +4,7 @@ This repo is the toolkit. A family's own repo looks different: see
 [getting-started.md](getting-started.md#1-create-your-hub-repo).
 
 ```
-cc-family-hub/
+homestream/
 ├── hub/                    the pipeline
 ├── integrations/           inputs, and the outputs the pipeline pushes to
 ├── app/                    the hub Worker, its pages, and the screens

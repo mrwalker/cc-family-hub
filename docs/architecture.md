@@ -25,12 +25,12 @@ interactive ──────────────────────�
 
 | Repo | Holds | Who has one |
 |------|-------|-------------|
-| **cc-family-hub** (this one, public) | All code: the pipeline, the Worker, the pages, the screens | Everyone shares it |
+| **homestream** (this one, public) | All code: the pipeline, the Worker, the pages, the screens | Everyone shares it |
 | **Your hub repo** (private) | `workspace/`, trip folders, a three-line `worker.js`, `wrangler.jsonc`, `package.json` | One per family |
 
-Your hub repo depends on cc-family-hub, pinned to a release tag. Everything runs from your
+Your hub repo depends on Homestream, pinned to a release tag. Everything runs from your
 repo: the `family-hub` command runs the pipeline against `./workspace`, and `wrangler deploy`
-builds the Worker from `createHub(config)`. You only clone cc-family-hub to contribute to it.
+builds the Worker from `createHub(config)`. You only clone Homestream to contribute to it.
 
 ## Inputs
 
