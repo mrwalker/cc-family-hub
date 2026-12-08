@@ -57,6 +57,20 @@ trip is in use, don't change it, or phones lose check-ins they haven't synced ye
 - **Preview any day** with `?date=2027-07-04`, and add `&time=14:30` to move the "now" marker.
 - **Schedule items** take a 24-hour `time` (`"08:30"`) or a free-text `when` (`"Morning"`). A
   tag starting with `!` renders as a yellow warning.
+- **Split plans.** When people do different things on the same day, give the item a `who`:
+  member ids, or ids from `groups`. The item names them, and it's dimmed for anyone else.
+  An item without `who` is for everyone. The build fails on a name it doesn't know.
+
+  ```js
+  groups: [
+    { id: "kids",  name: "Kids",       members: ["sam", "riley"] },
+    { id: "smiths", name: "The Smiths", members: ["pat", "lee", "kit"] },
+  ],
+  // in a day's items:
+  { time: "09:00", title: "Ski school", who: ["kids"], tags: ["!Book lessons"] },
+  ```
+- **Links.** `links: [{ label: "Book", url: "https://…" }, { label: "Call", url: "tel:+15555550100" }]`
+  puts buttons under an item. Only `https:`, `http:`, `tel:` and `mailto:` links show.
 
 ## Photos
 

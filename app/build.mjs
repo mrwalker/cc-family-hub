@@ -259,6 +259,17 @@ function tripSummary(path, at) {
   }
   if (!T || typeof T !== "object") { fail(`${path}trip-data.js`, "", "doesn't set window.TRIP"); return null; }
   const str = v => (typeof v === "string" ? v : null);
+  // A plan item's `who` names members or groups (T.groups); this gives member ids.
+  const tripMembers = new Set((T.members ?? []).map(m => m.id));
+  const groups = new Map((T.groups ?? []).map(g => [g.id, strings(g.members)]));
+  for (const [g, ms] of groups) for (const m of ms)
+    if (!tripMembers.has(m)) fail(`${path}trip-data.js`, `groups.${g}`, `"${m}" is not one of its members`);
+  const whoIds = (who, where) => [...new Set(strings(who).flatMap(w => {
+    if (groups.has(w)) return groups.get(w);
+    if (tripMembers.has(w)) return [w];
+    fail(`${path}trip-data.js`, where, `who: "${w}" is neither a member nor a group`);
+    return [];
+  }))];
   return {
     title: str(T.title), titleAccent: str(T.titleAccent), resort: str(T.resort),
     // For the assistant: when the family leaves, and the trip's quick facts.
@@ -273,7 +284,8 @@ function tripSummary(path, at) {
     quests: Object.fromEntries((T.quests ?? []).map(q => [q.id, { pts: Number(q.pts) || 0, cat: q.cat }])),
     days: (T.days ?? []).map(d => ({
       date: str(d.date), title: str(d.title), emoji: str(d.emoji),
-      items: (d.items ?? []).map(i => ({ time: str(i.time) ?? str(i.when), emoji: str(i.emoji), title: str(i.title) })),
+      items: (d.items ?? []).map(i => ({ time: str(i.time) ?? str(i.when), emoji: str(i.emoji), title: str(i.title),
+        ...(Array.isArray(i.who) ? { who: whoIds(i.who, `days[${d.date}] "${i.title}"`) } : {}) })),
     })),
     // For the assistant's briefings (worker/agent.js): what's on each packing list and
     // for whom, and the plan's "!" tags, which mark something still to book or ask.
@@ -282,7 +294,8 @@ function tripSummary(path, at) {
       .map(i => ({ id: i.id, ...(Array.isArray(i.who) ? { who: strings(i.who) } : {}) }))),
     flags: (T.days ?? []).flatMap(d => (d.items ?? []).flatMap(i => strings(i.tags)
       .filter(t => t.startsWith("!"))
-      .map(t => ({ date: str(d.date), title: str(i.title), flag: t.slice(1).trim() })))),
+      .map(t => ({ date: str(d.date), title: str(i.title), flag: t.slice(1).trim(),
+        ...(Array.isArray(i.who) ? { who: whoIds(i.who, `days[${d.date}] "${i.title}"`) } : {}) })))),
   };
 }
 
