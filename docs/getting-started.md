@@ -28,6 +28,7 @@ Push it to a **private** repo. You now have:
 | `worker.js`, `wrangler.jsonc` | Your hub Worker: three lines of code, and its Cloudflare settings |
 | `package.json` | Pins the cc-family-hub version |
 | `CLAUDE.md`, `.claude/commands/` | So Claude Code knows its way around your hub: `/daily-plan`, `/add-member`, `/add-trip`, `/context`, `/weekly-summary` |
+| `example-trip/` | A trip app to copy when you plan your first trip. Not served until you register a copy. |
 | `.env.example` | Copy to `.env` and set `HUB_SECRETS_DIR`: a folder outside every repo where your secrets live |
 | `secrets.example.yaml` | What goes in `secrets.yaml` in that folder. Copy it there and fill it in as you go. |
 
@@ -159,7 +160,7 @@ Each of these adds a component to the stream. Details are in [inputs.md](inputs.
 |--------|-----|
 | Photos | Turn on Public Website for an iCloud shared album, and set `inputs.icloud-album.album` |
 | Trips | Add them on `/household/` › Trips |
-| A trip app | Copy a trip folder and register it. See [trip-apps.md](trip-apps.md). |
+| A trip app | Copy `example-trip/` and register it. See [trip-apps.md](trip-apps.md). |
 | Escape rooms | Add them on `/household/` › Escape rooms |
 | Movies | Picked monthly by your assistant. See [inputs.md](inputs.md). |
 | Grocery list | Nothing. It's on the hub page, and the [grocery app](grocery-app.md) is at `/grocery/`. |

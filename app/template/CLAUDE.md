@@ -13,7 +13,7 @@ It holds our config and content. All the code comes from the cc-family-hub versi
 | `workspace/members/<id>.yaml` | One profile per person: calendars, email, school or work, interests |
 | `workspace/context/notes/` | Things the planner should know |
 | `workspace/state/`, `workspace/calendars/` | Runtime state. Gitignored. |
-| `<trip>/` | A trip app's content, if we have any |
+| `<trip>/` | A trip app's content, if we have any. `example-trip/` is the one to copy; it isn't served. |
 | `worker.js`, `wrangler.jsonc` | The hub Worker: `createHub(config)`, and its Cloudflare settings |
 | `.env.example`, `secrets.example.yaml` | Where secrets live (`HUB_SECRETS_DIR`, outside this repo), and what goes in `secrets.yaml` there |
 

@@ -68,7 +68,7 @@ cc-family-hub/
 | `app/public/grocery/` | The [grocery app](grocery-app.md), at `/grocery/` |
 | `app/public/icons/` | The hub's home-screen icons (`hub.svg` is the source) |
 | [`app/build.mjs`](../app/build.mjs) | Validates a workspace and assembles a family's site. Runs as the `wrangler` build command. |
-| `app/template/` | What `family-hub init` copies into a new hub repo, with its `CLAUDE.md` and slash commands |
+| `app/template/` | What `family-hub init` copies into a new hub repo: its `CLAUDE.md`, slash commands, and `example-trip/` |
 | `app/widgets/` | iPhone widgets (Scriptable) |
 | `app/macos/` | Mac menu bar app (SwiftUI) |
 | `app/roku/` | Roku channel and screensaver (BrightScript) |
