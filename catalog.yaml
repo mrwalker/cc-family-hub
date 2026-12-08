@@ -1,0 +1,235 @@
+# What Homestream can do: every input, every kind of card, every output.
+#
+# The landing page's catalog and docs/images/how-it-works.svg are made from this file
+# (`npm run diagram` redraws the SVG). test/catalog.test.js checks it against the code and
+# docs: every component in app/worker/components/, every input in docs/inputs.md and every
+# output in docs/outputs.md has an entry here, and nothing else does.
+#
+# Adding an integration? Add its entry in the same change. `status` is `core` for what ships
+# in this repo; an integration kept in its own repo can be listed as `community` with a `repo`.
+
+inputs:
+  - id: google-calendar
+    name: Google Calendar
+    mode: synced and live
+    summary: Each person's calendars, with shared invites shown once in everyone's colors.
+    docs: docs/inputs.md#google-calendar
+    status: core
+  - id: icloud-album
+    name: iCloud shared album
+    mode: live
+    summary: Add a photo on your phone and it joins the stream within minutes.
+    docs: docs/inputs.md#icloud-album
+    status: core
+  - id: trips
+    name: Trips
+    mode: interactive
+    summary: Where and when, who's going, the album, and what to do there.
+    docs: docs/inputs.md#trips
+    status: core
+  - id: trip-apps
+    name: Trip apps
+    mode: interactive
+    summary: Quests, check-ins and packing lists from each trip's phone app.
+    docs: docs/trip-apps.md
+    status: core
+  - id: grocery
+    name: Grocery list
+    mode: interactive
+    summary: One shared list, added to from any screen, the planner, or the family chat.
+    docs: docs/inputs.md#grocery
+    status: core
+  - id: household
+    name: Household records
+    mode: interactive
+    summary: Pets, the house and the kids' chores, each task with its schedule and history.
+    docs: docs/inputs.md#household
+    status: core
+  - id: escape-rooms
+    name: Escape rooms
+    mode: interactive
+    summary: Every room you've played, with its picture found from the room's link.
+    docs: docs/inputs.md#escape-rooms-and-movies
+    status: core
+  - id: movies
+    name: Movies
+    mode: interactive
+    summary: What's worth seeing this month, picked by your assistant, with posters.
+    docs: docs/inputs.md#escape-rooms-and-movies
+    status: core
+  - id: games
+    name: Games
+    mode: published
+    summary: Anything your family plays or tracks hands the hub its cards.
+    docs: docs/games.md
+    status: core
+  - id: notes
+    name: Notes
+    mode: workspace
+    summary: Things the planner should know this week.
+    docs: docs/inputs.md#notes
+    status: core
+  - id: apple-reminders
+    name: Apple Reminders
+    mode: synced
+    summary: Open reminders, as to-dos for the planner.
+    docs: docs/inputs.md#apple-reminders
+    status: core
+  - id: strava
+    name: Strava
+    mode: synced
+    summary: Each person's recent workouts.
+    docs: docs/inputs.md#strava
+    status: core
+
+# Each kind of card in the stream. `sample` is a glance the landing page can draw when the
+# demo hub has no card of this kind.
+components:
+  - id: today
+    name: Today
+    from: [google-calendar]
+    summary: The rest of today and all of tomorrow, in each person's color.
+    sample: { emoji: "📅", headline: "Soccer practice", detail: "3:30 PM · Sam · then dinner at Grandma's" }
+  - id: week
+    name: Week
+    from: [google-calendar]
+    summary: The next several days at a glance.
+    sample: { emoji: "🗓️", headline: "Busy Thursday", detail: "5 events · the school concert at 6" }
+  - id: plan
+    name: Weekly plan
+    from: [google-calendar, notes, apple-reminders, household]
+    summary: Claude reads the week and writes up the conflicts, who drives, and what to buy.
+    sample: { emoji: "🧭", headline: "Two pickups at 3:30", detail: "Jordan takes Sam; Alex gets Riley" }
+  - id: chores
+    name: Chores
+    from: [household]
+    summary: Each kid's jobs for today, ticked off on the wall.
+    sample: { emoji: "🧹", headline: "3 of 5 done", detail: "Riley: dishes · Sam: the dogs" }
+  - id: pets
+    name: Pets
+    from: [household]
+    summary: Shots, pills, grooming and vet visits as they come due.
+    sample: { emoji: "🐕", headline: "Biscuit: rabies booster", detail: "Due Friday · Dr. Lee" }
+  - id: house
+    name: House
+    from: [household]
+    summary: Filters, gutters and service visits, until someone marks them done.
+    sample: { emoji: "🔧", headline: "Change the HVAC filter", detail: "Overdue since Dec 3" }
+  - id: pet-portraits
+    name: Pet photos
+    from: [household]
+    summary: Each pet full screen over its photo, with what's next for it.
+    sample: { emoji: "🐾", headline: "Biscuit", detail: "4 years old · grooming on the 18th" }
+  - id: house-portraits
+    name: House photos
+    from: [household]
+    summary: Each house over its photo, with what's next there.
+    sample: { emoji: "🏡", headline: "Home", detail: "Gutter cleaning Monday" }
+  - id: photos
+    name: Photos
+    from: [icloud-album]
+    summary: The family album, one photo at a time.
+    sample: { emoji: "📷", headline: "From the album", detail: "Added yesterday" }
+  - id: trips
+    name: Trips
+    from: [trips, trip-apps]
+    summary: A countdown over the trip's photo, then the day's plan and the leaderboard.
+    sample: { emoji: "⛷️", headline: "18 days", detail: "Ski Cabin · Lake Tahoe" }
+  - id: past-trips
+    name: Past trips
+    from: [trips, trip-apps]
+    summary: Where you went, the album, and the final standings.
+    sample: { emoji: "🏜️", headline: "Canyon Country", detail: "April 2026 · Riley won the quests" }
+  - id: grocery
+    name: Grocery
+    from: [grocery]
+    summary: The whole list on the wall; "8 to get" on the lock screen.
+    sample: { emoji: "🛒", headline: "8 to get", detail: "avocados, limes, candles…" }
+  - id: escape-rooms
+    name: Escape rooms
+    from: [escape-rooms]
+    summary: Your record, and a room you've played with its picture.
+    sample: { emoji: "🔐", headline: "Lab 49", detail: "Out in 52 minutes · fastest yet" }
+  - id: movies
+    name: Movies
+    from: [movies]
+    summary: Posters, with a dot for everyone who wants to go.
+    sample: { emoji: "🎬", headline: "Opening Friday", detail: "IMAX · Alex and Sam want to go" }
+  - id: games
+    name: Games
+    from: [games]
+    summary: A chess puzzle, a reading race, a season's standings.
+    sample: { emoji: "♟️", headline: "Mate in 2", detail: "Chess Club · puzzle of the week" }
+  - id: workouts
+    name: Workouts
+    from: [strava]
+    summary: Everyone's recent runs and rides.
+    sample: { emoji: "🏃", headline: "12 miles this week", detail: "Alex 3 runs · Jordan 2 rides" }
+
+outputs:
+  - id: hub-page
+    name: Wall tablet
+    kind: screen
+    summary: The hub page, full screen on a tablet or any browser.
+    docs: docs/outputs.md#hub-page
+    status: core
+  - id: phone-widget
+    name: iPhone widgets
+    kind: screen
+    summary: Home and lock screen widgets.
+    docs: docs/outputs.md#phone-widget
+    status: core
+  - id: mac-menu-bar
+    name: Mac menu bar
+    kind: screen
+    summary: A panel of glances one click away.
+    docs: docs/outputs.md#mac-menu-bar
+    status: core
+  - id: roku
+    name: Roku
+    kind: screen
+    summary: A channel and a screensaver.
+    docs: docs/outputs.md#roku
+    status: core
+  - id: tizen-tv
+    name: Samsung TV
+    kind: screen
+    summary: An app that rotates the stream.
+    docs: docs/outputs.md#tizen-tv
+    status: core
+  - id: trip-apps
+    name: Trip apps
+    kind: app
+    summary: A phone app per trip, offline on the beach.
+    docs: docs/trip-apps.md
+    status: core
+  - id: grocery-app
+    name: Grocery app
+    kind: app
+    summary: The list by aisle and store, offline in the store.
+    docs: docs/grocery-app.md
+    status: core
+  - id: household
+    name: Household
+    kind: app
+    summary: Pets, the house, chores, trips and rooms, edited from a phone.
+    docs: docs/outputs.md#household
+    status: core
+  - id: game-apps
+    name: Game apps
+    kind: app
+    summary: Your own pages for your games, reading what they publish.
+    docs: docs/games.md#a-games-app
+    status: core
+  - id: google-calendar
+    name: Calendar notes
+    kind: push
+    summary: The plan's notes written into Google Calendar events.
+    docs: docs/outputs.md#google-calendar
+    status: core
+  - id: grocery-email
+    name: Grocery email
+    kind: push
+    summary: The shopping list in your inbox.
+    docs: docs/outputs.md#grocery-email
+    status: core

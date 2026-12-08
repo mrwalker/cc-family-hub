@@ -11,6 +11,14 @@ Two rules apply to everything:
 - **Nothing breaks the wall.** Validate at the edge and fail with a message that names the
   field. A screen must keep showing its last good data when anything upstream goes wrong.
 
+## The catalog
+
+[`catalog.yaml`](../catalog.yaml) lists every input, component and output, with a line
+about each. The landing page's catalog and the "how it works" picture
+(`docs/images/how-it-works.svg`) are made from it. When you add an input, a component or an
+output, add its entry in the same change and run `npm run diagram`. `npm test` fails until
+the catalog, the docs' tables and the picture agree.
+
 ## Setting up
 
 ```bash

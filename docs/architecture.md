@@ -42,6 +42,7 @@ An input is one source of family data. Inputs differ in how their data reaches t
 | **Workspace** | You edit a YAML file in your hub repo, and the pipeline publishes it | Notes; trips, escape rooms and movies before the hub kept them |
 | **Live** | The Worker reads it when a screen asks, and caches it for a few minutes | Google Calendar (for display), the iCloud album |
 | **Interactive** | People change it on a screen, and the Worker stores it | Trip check-ins and packing lists, the grocery list, household records, trips, escape rooms |
+| **Published** | A script, a game or your assistant hands the hub a file with `family-hub … publish` | Games |
 
 Google Calendar is both synced and live. The planner needs a snapshot to reason over, and
 the screens need events that are current to within five minutes.

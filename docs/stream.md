@@ -26,8 +26,8 @@ GET /api/stream?view=family
 | `trips` | 1 per upcoming or active trip | Countdown (or "Day 2 of 5"), the trip's photo, leaderboard, today's schedule | The hub's trips, trip apps |
 | `past-trips` | 1 per past trip | Where and when, highlights, final standings | The hub's trips, trip apps |
 | `grocery` | 1 | The shopping list | The shared list, the planner |
-| `escape-rooms` | 1 | Your record, and one room you've played | `escape-rooms.yaml` |
-| `movies` | 1 per movie you want to watch | Title, release date, format, who's going | `movies.yaml` |
+| `escape-rooms` | 1 | Your record, and one room you've played | The hub's escape rooms |
+| `movies` | 1 per movie you want to watch | Title, release date, format, who's going | The hub's movies |
 | `games` | 1 per card a game published | An event, a goal, a highlight: whatever the game hands the hub ([games.md](games.md)) | `family-hub games publish` |
 | `workouts` | 1 | Recent activities for each person | Strava |
 
