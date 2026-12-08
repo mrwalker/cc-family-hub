@@ -9,6 +9,8 @@ the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
 **Demo mode** (`hub.demo: true`, [docs/workspace.md](docs/workspace.md#demo-mode)): a hub anyone can look at and nobody can change. The Worker refuses writes with a message the pages show, reads the calendar from a published `events` fixture (`workspace/demo-events.yaml`, placed relative to today), and shows every visitor one member's view. The hub page wears a Demo badge. The grocery and trip apps show the demo's message instead of "sign in" (bump each trip's `sw.js` to pick that up; a family hub behaves as before).
 
+Hub page fixes: the three-day calendar lays out days by the family's timezone, so a tablet in another zone no longer shows events a column off; its sticky day headers are opaque; a portrait tab whose card is titled like another tab ("Pets") says "Pet photos" instead.
+
 Launch prep: MIT license, CI, this changelog, SECURITY.md and issue templates; `family-hub init` no longer copies the legacy trips, escape-rooms and movies YAML and puts `secrets.example.yaml` in the new repo; Node 20.12 is the floor; the example family is the Riveras throughout.
 
 ## v2.22.0

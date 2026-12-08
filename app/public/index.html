@@ -981,9 +981,11 @@
       min-width: 280px;
     }
     /* Sticky header row */
+    /* Sticky rows sit on an opaque base: --card is translucent in the dark theme, and
+       events scrolled under them would show through. */
     .wk-corner, .wk-day-head {
       position: sticky; top: 0; z-index: 3;
-      background: var(--card);
+      background: linear-gradient(var(--card), var(--card)), var(--bg);
     }
     .wk-corner {
       border-right: 1px solid var(--border);
@@ -994,7 +996,7 @@
       border-left: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
     }
-    .wk-day-head.is-today { background: var(--accent-light); }
+    .wk-day-head.is-today { background: linear-gradient(var(--accent-light), var(--accent-light)), var(--bg); }
     .wk-day-dow {
       font-size: 9px; font-weight: 700; text-transform: uppercase;
       letter-spacing: .05em; color: var(--muted);
@@ -1009,16 +1011,16 @@
       border-right: 1px solid var(--border);
       border-bottom: 2px solid var(--border);
       display: flex; align-items: center; justify-content: flex-end;
-      position: sticky; top: 47px; z-index: 2; background: var(--card);
+      position: sticky; top: 47px; z-index: 2; background: linear-gradient(var(--card), var(--card)), var(--bg);
     }
     .wk-allday-col {
       border-left: 1px solid var(--border);
       border-bottom: 2px solid var(--border);
       padding: 3px; min-height: 24px;
       display: flex; flex-direction: column; gap: 2px;
-      position: sticky; top: 47px; z-index: 2; background: var(--card);
+      position: sticky; top: 47px; z-index: 2; background: linear-gradient(var(--card), var(--card)), var(--bg);
     }
-    .wk-day-head.is-today ~ .wk-allday-col { background: var(--accent-light); }
+    .wk-day-head.is-today ~ .wk-allday-col { background: linear-gradient(var(--accent-light), var(--accent-light)), var(--bg); }
     .wk-allday-event {
       font-size: 10px; font-weight: 600; color: white;
       padding: 1px 5px; border-radius: 3px;
@@ -1556,8 +1558,8 @@ const MODULES = [
   { id: "chores",       component: "chores",       label: "Chores",       build: buildChoreBoard,  onActivate: loadChoreBoard },
   { id: "photos",       component: "photos",       label: "Photos",       build: buildPhotos,      onCard: showPhotoCard, onActivate: nextPhoto },
   // Named by their cards ("Dogs", "Houses"), since that depends on the family's pets and places.
-  { id: "pet-portraits", component: "pet-portraits", label: "Pets", labelFromCard: true, build: buildPortraits, onCard: showPortrait, onActivate: () => showPortrait(null) },
-  { id: "house-portraits", component: "house-portraits", label: "Houses", labelFromCard: true, build: buildPortraits, onCard: showHousePortrait, onActivate: () => showHousePortrait(null) },
+  { id: "pet-portraits", component: "pet-portraits", label: "Pet photos", labelFromCard: true, build: buildPortraits, onCard: showPortrait, onActivate: () => showPortrait(null) },
+  { id: "house-portraits", component: "house-portraits", label: "House photos", labelFromCard: true, build: buildPortraits, onCard: showHousePortrait, onActivate: () => showHousePortrait(null) },
   { id: "trips",        component: "trips",        label: "Trips",        build: buildTrips,       onCard: c => renderTrips(c.id, c), onActivate: () => renderTrips(null) },
   { id: "past-trips",   component: "past-trips",   label: "Past Trips",   build: buildPastTrips,   onCard: c => renderPastTrips(c.id, c), onActivate: () => renderPastTrips(null) },
   { id: "grocery",      component: "grocery",      label: "Grocery",      build: buildGroceryList, onActivate: loadGrocery },
@@ -1789,6 +1791,12 @@ function buildTabs(cards, components) {
   }
   if (!cards) MODULES.forEach(m => { if (!order.includes(m.component)) order.push(m.component); });
   ALWAYS_TABS.forEach(c => { if (!order.includes(c)) order.push(c); });
+  // What another component's tab says, before it's drawn.
+  const otherLabel = component => {
+    const m = MODULES.find(m => m.component === component && m.tab !== false);
+    if (m && !m.labelFromCard) return m.label;
+    return (cards || []).find(c => c.component === component)?.title || m?.label || "";
+  };
   order.forEach(component => {
     const i = MODULES.findIndex(m => m.component === component && m.tab !== false);
     const btn = document.createElement("button");
@@ -1804,8 +1812,11 @@ function buildTabs(cards, components) {
       return;
     }
     btn.id = `tab-${i}`;
+    // A portrait tab takes its card's title ("Dogs"), unless another tab already says
+    // that: a family with a dog and a cat has "Pets" tasks and "Pets" portraits.
     const named = MODULES[i].labelFromCard && (cards || []).find(c => c.component === component);
-    btn.innerHTML = `${named ? esc(named.title) : MODULES[i].label}<span class="tab-dot"></span>`;
+    const taken = named && order.some(other => other !== component && otherLabel(other).toLowerCase() === String(named.title).toLowerCase());
+    btn.innerHTML = `${named && !taken ? esc(named.title) : MODULES[i].label}<span class="tab-dot"></span>`;
     btn.addEventListener("click", () => showModule(i));
     row.appendChild(btn);
   });
@@ -3218,15 +3229,11 @@ function fmtTime(isoStr) {
   return d.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true });
 }
 
+// Three days from today in the family's timezone, each as local noon of that date, so
+// a tablet in another zone labels and fills the same columns.
 function getThreeDays(offset) {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  start.setDate(start.getDate() + offset);
-  return Array.from({ length: 3 }, (_, i) => {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    return d;
-  });
+  const first = addDaysStr(centralDateStr(new Date()), offset);
+  return Array.from({ length: 3 }, (_, i) => new Date(addDaysStr(first, i) + "T12:00:00"));
 }
 
 // Greedy column-assignment for overlapping events within a day column
@@ -3404,9 +3411,7 @@ function renderThreeDayCalendar() {
   gridArea.innerHTML = '';
 
   const days = getThreeDays(dayOffset);
-  const weekStartMs = days[0].getTime();
-  const weekEndDate = new Date(days[2]); weekEndDate.setHours(23, 59, 59, 999);
-  const weekEndMs   = weekEndDate.getTime();
+  const firstStr = centralDateStr(days[0]), lastStr = centralDateStr(days[2]);
 
   // Update nav
   const navTitle = document.getElementById('wk-nav-title');
@@ -3418,11 +3423,11 @@ function renderThreeDayCalendar() {
   if (prevBtn) prevBtn.disabled = dayOffset <= 0;
   if (nextBtn) nextBtn.disabled = dayOffset >= 87;
 
-  // Filter events to this week
+  // Events that touch these three days, by the family's dates
   const weekEvents = (calData.events || []).filter(e => {
-    const s = new Date(e.startAt).getTime();
-    const en = new Date(e.endAt).getTime();
-    return s < weekEndMs && en > weekStartMs;
+    const s = new Date(e.startAt), en = new Date(e.endAt);
+    if (isNaN(s) || isNaN(en)) return false;
+    return centralDateStr(s) <= lastStr && centralDateStr(new Date(en.getTime() - 1)) >= firstStr;
   });
 
   // Build grid
