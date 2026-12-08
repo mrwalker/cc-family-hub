@@ -29,12 +29,13 @@ but stay local to each phone.
 
 ## Adding a trip
 
-1. **Create the folder.** Copy an existing trip folder to `<trip>/` in your hub repo and edit it:
+1. **Create the folder.** Copy a trip folder to `<trip>/` in your hub repo and edit it. A new hub
+   repo starts with `example-trip/`, the Riveras' Beach Week, made to be copied:
    - `index.html`: title and palette
    - `manifest.webmanifest`
    - `sw.js`: give it a new version, such as `<family>-trip-<trip>-v1`
    - `trip-data.js`: a new `id`
-   - `img/`
+   - `img/`: a JPG hero photo (the TVs can't draw an SVG) and home-screen icons
 2. **Register it.** In `family.yaml`, add any new people under `hub.guests`, with an `email`
    for anyone who will sign in. Then add an entry under `hub.tripApps`:
    - `trip`: the trip's id. Add the trip on `/household/` › Trips first; its edit form shows the id.

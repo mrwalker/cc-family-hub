@@ -1,20 +1,20 @@
 /**
- * Where the family workspace lives.
+ * Where the family workspace and its secrets live.
  *
- * By default the workspace is `./workspace` inside this repo (gitignored).
- * Set HUB_WORKSPACE (in the environment or in a `.env` file at the repo root)
- * to keep it somewhere else, e.g. in your family's private instance repo:
+ * The pipeline runs from a family's hub repo, so the workspace is `./workspace` in
+ * the current directory. Set HUB_WORKSPACE (in the environment or in a `.env` file
+ * there) to point somewhere else.
  *
- *   HUB_WORKSPACE=../walker-family-hub/workspace
- *
- * Secrets (secrets.yaml, google-service-account.json) default to the workspace's
- * state/ folder. Set HUB_SECRETS_DIR to keep them outside any git repo instead.
- * Recommended when the workspace is versioned:
+ * Secrets (secrets.yaml, google-service-account.json) belong outside every repo.
+ * Set HUB_SECRETS_DIR to where they are:
  *
  *   HUB_SECRETS_DIR=~/.config/family-hub      (chmod 700)
  *
+ * Without it they are looked for in the workspace's state/ folder, which is
+ * gitignored but still inside the repo.
+ *
  * Relative paths resolve against the current working directory; a leading ~ is
- * expanded to your home directory.
+ * expanded to your home directory. Every other file resolves paths through this one.
  */
 
 import { existsSync } from "fs";

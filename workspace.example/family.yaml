@@ -84,7 +84,7 @@ hub:
 
   # Trips with a phone app (a folder in your hub repo; see docs/trip-apps.md).
   tripApps: []
-  #  - trip: "beach-jul-2027"      # the trip's id in trips.yaml
+  #  - trip: "beach-jul-2027"      # the trip's id on /household/ › Trips
   #    path: "/beach/"             # the folder, served at this path
   #    appId: "beach-2027"         # window.TRIP.id in its trip-data.js
   #    guests: [grandma]           # who can score besides the family

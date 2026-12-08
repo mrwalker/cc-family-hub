@@ -67,7 +67,7 @@ hub:
   # Both are in Cloudflare Zero Trust; neither is a secret. See getting-started.md.
   access:
     teamDomain: "rivera.cloudflareaccess.com"
-    aud: "4714c1358e65fe4b408ad6d432a5f878f08194bdb4752441fd56faefa9b2b6f2"
+    aud: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
   # Optional: the Google Calendar booked household appointments go on, shared with
   # the service account ("Make changes to events"). See getting-started.md.
@@ -101,6 +101,31 @@ default order, and leave out `outputs` for every screen with the default stream.
 `family-hub check` validates the whole workspace and reports problems as
 `<file>: <path>: <problem>`. The Worker's build runs the same checks, so an inconsistent
 workspace can't deploy.
+
+### Demo mode
+
+```yaml
+hub:
+  demo: true
+```
+
+A demo hub is one anyone can look at and nobody can change: the way to show the hub to
+people before they build their own. With `hub.demo` on, the Worker:
+
+- **Refuses every write** with a 403 that says it's the demo. Publishing from the pipeline
+  and the assistant's token-protected routes still work, so the demo can be seeded and
+  kept current.
+- **Reads the calendar from a fixture** instead of Google: `workspace/demo-events.yaml`,
+  which the pipeline publishes as the `events` kind. Each event says how many days from
+  today it falls (`day: 0`, `time: "15:20"`), so the week always looks current.
+  `workspace.example/demo-events.yaml` is the Riveras' week; copy it in. No Google
+  service account is needed for a demo hub.
+- **Shows everyone one member's view:** `DEMO_MEMBER` (a Worker variable), or the first
+  adult. A demo hub sits on a host without Cloudflare Access, so nobody signs in.
+
+The hub page wears a small Demo badge. Household records, movies, escape rooms and trips are
+seeded by turning `demo` off, entering them on `/household/`, then turning it back on and
+deploying. Keep a demo hub in its own hub repo, on its own domain, with its own KV and D1.
 
 ### Older keys
 

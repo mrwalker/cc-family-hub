@@ -5,7 +5,7 @@ after step 5, and everything after that adds to it.
 
 **You need:**
 
-- Node.js 20 or later, and Git
+- Node.js 20.12 or later, and Git
 - A Cloudflare account with a domain on it (the free plan is enough)
 - A Google account, to create the service account that reads calendars
 - Optional: [Claude Code](https://claude.com/claude-code), which can act as the planner. Without
@@ -27,8 +27,10 @@ Push it to a **private** repo. You now have:
 | `workspace/` | Your family's config and content, starting as a copy of the example family |
 | `worker.js`, `wrangler.jsonc` | Your hub Worker: three lines of code, and its Cloudflare settings |
 | `package.json` | Pins the cc-family-hub version |
-| `CLAUDE.md`, `.claude/commands/` | So Claude Code knows its way around your hub: `/daily-plan`, `/add-member`, `/add-trip` |
-| `.env.example` | Copy to `.env` and set `HUB_SECRETS_DIR` |
+| `CLAUDE.md`, `.claude/commands/` | So Claude Code knows its way around your hub: `/daily-plan`, `/add-member`, `/add-trip`, `/context`, `/weekly-summary` |
+| `example-trip/` | A trip app to copy when you plan your first trip. Not served until you register a copy. |
+| `.env.example` | Copy to `.env` and set `HUB_SECRETS_DIR`: a folder outside every repo where your secrets live |
+| `secrets.example.yaml` | What goes in `secrets.yaml` in that folder. Copy it there and fill it in as you go. |
 
 ## 2. Describe your family
 
@@ -76,7 +78,8 @@ npx family-hub sync     # should report events for each member
    openssl rand -hex 32 | npx wrangler secret put API_TOKEN
    openssl rand -hex 32 | npx wrangler secret put PUBLISH_TOKEN
    ```
-   Put the same `PUBLISH_TOKEN` value in `secrets.yaml` under `hub-api`, with your hub's URL.
+   Put the same `PUBLISH_TOKEN` value in `secrets.yaml` (in `HUB_SECRETS_DIR`; start it from
+   `secrets.example.yaml`) under `hub-api`, with your hub's URL.
 4. **Put it behind Cloudflare Access** (Zero Trust → Access → Applications → Self-hosted,
    your hub's domain):
    - An **Allow** policy listing your family's emails. Use a 30-day session, so a wall
@@ -157,7 +160,7 @@ Each of these adds a component to the stream. Details are in [inputs.md](inputs.
 |--------|-----|
 | Photos | Turn on Public Website for an iCloud shared album, and set `inputs.icloud-album.album` |
 | Trips | Add them on `/household/` › Trips |
-| A trip app | Copy a trip folder and register it. See [trip-apps.md](trip-apps.md). |
+| A trip app | Copy `example-trip/` and register it. See [trip-apps.md](trip-apps.md). |
 | Escape rooms | Add them on `/household/` › Escape rooms |
 | Movies | Picked monthly by your assistant. See [inputs.md](inputs.md). |
 | Grocery list | Nothing. It's on the hub page, and the [grocery app](grocery-app.md) is at `/grocery/`. |
@@ -173,6 +176,7 @@ deploy-on-push and a daily schedule, committing is all you do.
 | iPhone widgets | [app/widgets/README.md](../app/widgets/README.md) |
 | Mac menu bar | [app/macos/README.md](../app/macos/README.md) |
 | Roku | [app/roku/README.md](../app/roku/README.md) |
+| Samsung TV | [app/tizen/README.md](../app/tizen/README.md) |
 
 Phones, Macs, and Rokus each need their own key first. See
 [Giving a screen its key](outputs.md#giving-a-screen-its-key).
@@ -185,8 +189,8 @@ them, or give one screen a different mix, add a `stream:` section. See
 
 ## Upgrading
 
-Change the cc-family-hub tag in `package.json`, run `npm install`, and deploy. Release notes
-say when a version needs anything more. If a release changes the trip-app engine, also bump
+Change the cc-family-hub tag in `package.json`, run `npm install`, and deploy. The
+[changelog](../CHANGELOG.md) says when a version needs anything more. If a release changes the trip-app engine, also bump
 the `version` in each trip's `sw.js`, so phones fetch the new one.
 
 ## When something's wrong

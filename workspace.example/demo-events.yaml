@@ -1,0 +1,47 @@
+# A demo hub's calendar (docs/workspace.md#demo-mode). Only read when family.yaml has
+# `hub.demo: true`; `family-hub init` doesn't copy it into a new family's workspace.
+#
+# Each event is placed relative to today, so the Riveras' week always looks current:
+#   members   whose calendars it's on (several for a shared invite)
+#   day       days from today (0 is today, 1 tomorrow, -1 started yesterday)
+#   time      local time, "HH:MM"; leave it out for an all-day event
+#   minutes   how long (default 60)
+#   location  optional
+
+events:
+  # Today
+  - { title: "Standup", members: [alex], day: 0, time: "09:15", minutes: 15 }
+  - { title: "Dentist: Riley", members: [riley, jordan], day: 0, time: "10:30", minutes: 45, location: "Bright Smiles Pediatric Dentistry" }
+  - { title: "Soccer practice", members: [sam], day: 0, time: "15:20", minutes: 70, location: "Field 4, Riverside Park" }
+  - { title: "Swim team", members: [riley], day: 0, time: "17:00", minutes: 60, location: "Community pool" }
+  - { title: "Taco night", members: [alex, jordan, sam, riley], day: 0, time: "18:30", minutes: 60 }
+
+  # Tomorrow
+  - { title: "Staff meeting", members: [jordan], day: 1, time: "07:45", minutes: 45 }
+  - { title: "Kitchen contractor walkthrough", members: [alex, jordan], day: 1, time: "12:00", minutes: 60, location: "Home" }
+  - { title: "Science fair check-in with Ms. Ortiz", members: [sam], day: 1, time: "15:30", minutes: 30, location: "Lincoln Middle School, room 12" }
+  - { title: "Book club", members: [jordan], day: 1, time: "19:00", minutes: 90, location: "Priya's" }
+
+  # The rest of the week
+  - { title: "Long ride (40 mi)", members: [alex], day: 2, time: "06:00", minutes: 150 }
+  - { title: "Soccer practice", members: [sam], day: 2, time: "15:20", minutes: 70, location: "Field 4, Riverside Park" }
+  - { title: "Art class", members: [riley], day: 2, time: "16:00", minutes: 60, location: "Makers' Studio" }
+  - { title: "Date night", members: [alex, jordan], day: 2, time: "19:00", minutes: 150, location: "Casa Luna" }
+  - { title: "Early release day", members: [sam, riley], day: 3 }
+  - { title: "Swim meet", members: [riley, alex], day: 3, time: "13:00", minutes: 180, location: "Northside Aquatic Center" }
+  - { title: "Grandma's for dinner", members: [alex, jordan, sam, riley], day: 3, time: "17:30", minutes: 120 }
+  - { title: "Soccer game vs. Eastside", members: [sam, jordan], day: 4, time: "10:00", minutes: 90, location: "Eastside Fields" }
+  - { title: "Farmers market", members: [jordan, riley], day: 4, time: "09:00", minutes: 60 }
+  - { title: "Movie night", members: [alex, jordan, sam, riley], day: 4, time: "19:00", minutes: 120 }
+  - { title: "Pancakes", members: [alex, jordan, sam, riley], day: 5, time: "09:00", minutes: 60 }
+  - { title: "Yard work", members: [alex, sam], day: 5, time: "11:00", minutes: 90 }
+
+  # Next week
+  - { title: "Q2 launch review", members: [alex], day: 7, time: "10:00", minutes: 120 }
+  - { title: "Field trip: natural history museum", members: [riley], day: 8, time: "08:30", minutes: 390, location: "Natural History Museum" }
+  - { title: "Vet: Biscuit's checkup", members: [jordan], day: 8, time: "16:00", minutes: 45, location: "Riverside Veterinary" }
+  - { title: "Parent-teacher conferences", members: [jordan], day: 9, time: "15:30", minutes: 180, location: "Lincoln Elementary" }
+  - { title: "Soccer practice", members: [sam], day: 9, time: "15:20", minutes: 70, location: "Field 4, Riverside Park" }
+  - { title: "Science fair", members: [sam, alex, jordan], day: 11, time: "18:00", minutes: 120, location: "Lincoln Middle School gym" }
+  - { title: "Riley's sleepover", members: [riley], day: 12, time: "16:00", minutes: 1080, location: "Maya's house" }
+  - { title: "Teacher workday: no school", members: [sam, riley], day: 13 }

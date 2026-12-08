@@ -11,7 +11,8 @@ cc-family-hub/
 ├── workspace.example/      a complete workspace for a made-up family
 ├── scripts/, tools/        setup helpers
 ├── bin/family-hub.mjs      the family-hub command
-├── docs/
+├── test/                   the Worker's tests (node --test)
+├── docs/                   the docs, and docs/images/ the screenshots the README shows
 └── .claude/commands/       slash commands for working on this repo
 ```
 
@@ -22,13 +23,14 @@ cc-family-hub/
 | [`hub/index.ts`](../hub/index.ts) | The commands: `sync`, `render`, `plan`, `publish`, `summary` |
 | [`hub/paths.ts`](../hub/paths.ts) | Where the workspace and secrets are. All code resolves paths through this. |
 | [`hub/context/loader.ts`](../hub/context/loader.ts) | Reads the workspace: config, members, events, notes, the last plan |
-| [`hub/agent.ts`](../hub/agent.ts) | The assistant's commands: `trip`, `grocery`, `log`, `doctor` |
+| [`hub/agent.ts`](../hub/agent.ts) | The assistant's commands: `trip`, `grocery`, `task`, `chore`, `movie`, `proposal`, `inbox`, `note`, `calendar`, `log`, and `doctor` |
 | [`hub/hub-client.ts`](../hub/hub-client.ts) | Calls the hub's token-protected APIs with the `hub-api` secrets |
 | [`hub/context/builder.ts`](../hub/context/builder.ts) | Assembles the planner's context and renders it as Markdown |
 | [`hub/planner/engine.ts`](../hub/planner/engine.ts) | Calls Claude, with prompt caching on the context |
 | [`hub/planner/prompts/`](../hub/planner/prompts/) | The planning and summary prompts |
-| [`hub/games.ts`](../hub/games.ts) | `family-hub games publish`: hands the hub the games' cards ([games.md](games.md)) |
-| [`hub/published-data.ts`](../hub/published-data.ts) | Gathers workspace content (trips, escape rooms, movies) for publishing |
+| [`hub/games.ts`](../hub/games.ts) | `family-hub games publish` and `games uploads` ([games.md](games.md)) |
+| [`hub/movies.ts`](../hub/movies.ts) | `family-hub movies history` and `movies publish`: the month's picks |
+| [`hub/published-data.ts`](../hub/published-data.ts) | Gathers what's still in workspace YAML (legacy trips, escape rooms, movies lists) for publishing |
 | [`hub/integrations/registry.ts`](../hub/integrations/registry.ts) | Loads the family's active inputs and outputs |
 
 ## Inputs and pushes (`integrations/`)
@@ -58,6 +60,7 @@ cc-family-hub/
 | [`app/worker/household-calendar.js`](../app/worker/household-calendar.js) | Keeps the household calendar in step with the records, both ways |
 | [`app/worker/google.js`](../app/worker/google.js) | Google access through the service account |
 | [`app/worker/access.js`](../app/worker/access.js) | Checks a Cloudflare Access sign-in and finds the member behind it |
+| [`app/worker/demo.js`](../app/worker/demo.js) | Demo mode: refuses writes, serves a fixture calendar ([workspace.md](workspace.md#demo-mode)) |
 | [`app/worker/db/migrations.js`](../app/worker/db/migrations.js) | The household database's schema, which the Worker applies itself |
 | [`app/public/index.html`](../app/public/index.html) | The hub page |
 | [`app/public/household/`](../app/public/household/index.html) | The page where the family edits household records |
@@ -65,10 +68,11 @@ cc-family-hub/
 | `app/public/grocery/` | The [grocery app](grocery-app.md), at `/grocery/` |
 | `app/public/icons/` | The hub's home-screen icons (`hub.svg` is the source) |
 | [`app/build.mjs`](../app/build.mjs) | Validates a workspace and assembles a family's site. Runs as the `wrangler` build command. |
-| `app/template/` | What `family-hub init` copies into a new hub repo, with its `CLAUDE.md` and slash commands |
+| `app/template/` | What `family-hub init` copies into a new hub repo: its `CLAUDE.md`, slash commands, and `example-trip/` |
 | `app/widgets/` | iPhone widgets (Scriptable) |
 | `app/macos/` | Mac menu bar app (SwiftUI) |
 | `app/roku/` | Roku channel and screensaver (BrightScript) |
+| `app/tizen/` | Samsung TV app (Tizen web app) |
 | `app/extras/` | Grocery email (Google Apps Script) |
 
 ## Commands
@@ -87,6 +91,10 @@ In a hub repo, `npx family-hub <command>`:
 | `summary` | Print a readable summary of the week |
 | `build` | Validate the workspace and assemble the Worker's site |
 | `setup calendars`, `setup strava` | Guided setup for those inputs |
+| `doctor` | Checks the live hub: reachable, tokens accepted, what's published and when |
+| `movies history`, `movies publish <file>` | The month's movie picks ([inputs.md](inputs.md#escape-rooms-and-movies)) |
+| `games publish <file>`, `games uploads` | A game's cards, and the screenshots its app sent ([games.md](games.md)) |
+| `trip`, `grocery`, `task`, `chore`, `movie`, `proposal`, `inbox`, `note`, `calendar`, `log` | The assistant's verbs ([assistant.md](assistant.md)) |
 
 In this repo, the same commands are npm scripts (`npm run sync`, `npm run plan`, …), and
 `npm run typecheck` checks the TypeScript.

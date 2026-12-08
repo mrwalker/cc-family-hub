@@ -1,0 +1,21 @@
+name: Help setting up
+description: Stuck somewhere in getting-started
+labels: [setup]
+body:
+  - type: markdown
+    attributes:
+      value: Setup questions are also welcome in [Discussions](https://github.com/mrwalker/cc-family-hub/discussions), where other families can answer.
+  - type: input
+    id: step
+    attributes:
+      label: Which step of docs/getting-started.md
+      placeholder: "4. Deploy the hub"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What `npx family-hub check` says, and the error you hit
+      description: Paste in a code block. Remove names, emails, calendar ids and tokens first.
+    validations:
+      required: true

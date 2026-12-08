@@ -1,8 +1,6 @@
 # Family workspace — contains PII, never commit
 workspace/
 
-# Generated portal output — family-specific, never commit
-outputs/web-portal/public/
 
 # Node
 node_modules/
@@ -33,3 +31,6 @@ logs/
 
 # npm pack output
 *.tgz
+
+# Retired web-portal output: generated, family-specific, never commit
+outputs/

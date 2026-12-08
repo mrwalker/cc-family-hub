@@ -208,6 +208,11 @@
     const opts = { credentials: "same-origin", cache: "no-store", redirect: "manual", headers: {} };
     if (body) { opts.method = "POST"; opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
     const r = await fetch(API, opts);
+    // A demo hub refuses every write and says so; show its message, not "sign in".
+    if (r.status === 403 && (r.headers.get("content-type") || "").includes("json")) {
+      const j = await r.json().catch(() => null);
+      if (j && j.demo) throw Object.assign(new Error(j.error), { demo: true });
+    }
     // Cloudflare Access redirects to its sign-in page when the session has lapsed.
     if (r.type === "opaqueredirect" || r.status === 401 || r.status === 403) throw Object.assign(new Error("auth"), { auth: true });
     if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) throw new Error(`HTTP ${r.status}`);
@@ -233,7 +238,8 @@
       if (!state.members.length) loadMembers();
       if (pendingCount()) sync.again = true;
     } catch (e) {
-      sync.status = e.auth ? "auth" : (navigator.onLine ? "error" : "offline");
+      sync.status = e.demo ? "demo" : e.auth ? "auth" : (navigator.onLine ? "error" : "offline");
+      if (e.demo) { state.pend = {}; state.gone = {}; save(); toast(e.message); }
     } finally {
       sync.busy = false;
       render();
@@ -261,6 +267,7 @@
       case "syncing": txt = "Syncing"; break;
       case "ok":      txt = p ? `${p} to send` : (ui.offlineReady ? "Offline ready" : "Synced"); break;
       case "auth":    txt = "Sign in"; st = "warn"; break;
+      case "demo":    txt = "Demo: read-only"; st = "warn"; break;
       case "offline": txt = p ? `${p} waiting` : "Offline"; st = p ? "warn" : "ok"; break;
       case "error":   txt = p ? `${p} waiting` : "Can't reach hub"; st = "warn"; break;
       default:        txt = p ? `${p} to send` : "";

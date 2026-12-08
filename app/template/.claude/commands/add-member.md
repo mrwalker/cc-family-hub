@@ -25,15 +25,14 @@ Ask the user for the following:
 - Hobbies (comma-separated is fine)
 - Current primary focuses or ongoing projects
 - Calendar IDs (Google Calendar IDs, school calendar addresses, etc.)
-- Notification preferences: which channels, advance warning, quiet hours
 
 Then:
 
 1. Generate a kebab-case `id` from the display name (e.g. "Alex Smith" → `alex-smith`)
 2. Create `workspace/members/<id>.yaml`, using an existing profile in `workspace/members/` as the schema reference
 3. Add the member to `workspace/family.yaml` under the `members` list, with a `color` (`#rrggbb`) that no one else has
-5. Run `npx family-hub check`. Commit and push: the new member shows on the hub after the deploy
 4. Show the created file and confirm with the user
+5. Run `npx family-hub check`. Commit and push: the new member shows on the hub after the deploy
 
 ---
 
@@ -46,7 +45,6 @@ Common update scenarios:
 - **New job or schedule** — update `work` block
 - **New project or focus** — add to `upcomingProjects` or `primaryFocuses`
 - **Completed project** — remove from `upcomingProjects`
-- **New device / notification channel** — add to `notifications.channels`
 - **Changed email** — update `email`
 
 Steps:

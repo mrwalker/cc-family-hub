@@ -15,14 +15,14 @@ export abstract class BaseIntegration {
   abstract healthCheck(): Promise<void>;
 
   /**
-   * Load this integration's secrets from workspace/state/secrets.yaml.
+   * Load this integration's secrets from secrets.yaml in HUB_SECRETS_DIR.
    * Returns the object at the key matching this integration's ID.
    */
   protected loadSecrets<T = Record<string, string>>(): T {
     if (!existsSync(SECRETS_PATH)) {
       throw new Error(
         `${SECRETS_PATH} not found. ` +
-          `Create it from workspace/state/secrets.example.yaml.`
+          `Create it from secrets.example.yaml (in your hub repo) in HUB_SECRETS_DIR; see .env.example.`
       );
     }
     const all = yaml.load(readFileSync(SECRETS_PATH, "utf8")) as Record<string, unknown>;

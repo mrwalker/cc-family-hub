@@ -38,6 +38,16 @@ export function buildFamilyData(): FamilyData {
   };
 }
 
+/**
+ * Fixture calendar events for a demo hub (workspace/demo-events.yaml; the shape is in
+ * app/worker/demo.js), or null without the file. A hub without hub.demo ignores them.
+ */
+export function loadDemoEvents(): unknown | null {
+  const p = ws("demo-events.yaml");
+  if (!existsSync(p)) return null;
+  return yaml.load(readFileSync(p, "utf8")) ?? null;
+}
+
 /** Strava activities from the last sync, or null if Strava has never synced. */
 export function loadStravaData(): StravaData | null {
   const p = join(STATE_DIR, "strava-activities.yaml");

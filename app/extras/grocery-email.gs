@@ -3,7 +3,7 @@
  *
  * Setup: script.google.com → New project → paste this file → Deploy → New
  * deployment → Web app (Execute as: Me, Who has access: Anyone). Put the web
- * app URL in your family.yaml as hub.groceryEmailUrl. Mail is sent from the
+ * app URL in your family.yaml as outputs.grocery-email.url. Mail is sent from the
  * Google account that deployed it.
  *
  * Anyone with the URL can make it send mail, so keep it private (it's served

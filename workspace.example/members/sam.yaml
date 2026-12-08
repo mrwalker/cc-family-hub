@@ -2,7 +2,7 @@
 # Note: email is optional for all roles but recommended — kids often have their
 # own Google accounts with calendars, school email, etc.
 id: "sam"
-name: "Sam Walker"
+name: "Sam Rivera"
 displayName: "Sam"
 email: "sam@example.com"   # optional — include if they have a Google/school account
 role: "child"
@@ -23,16 +23,10 @@ primaryFocuses:
   - "8th grade science fair project (volcanoes)"
 
 calendarIds:
-  - "sam-school@gmail.com"
-
-notifications:
-  channels:
-    - type: "mobile-push"
-      deviceToken: "PLACEHOLDER_SAM_DEVICE_TOKEN"
-  advanceWarningMinutes: 20
+  - "sam-school@example.com"
 
 upcomingProjects:
   - title: "Science Fair"
     description: "Volcano eruption model demonstrating chemical reactions."
-    dueDate: "2026-04-28"
+    dueDate: "2027-04-28"
     tags: ["school", "science"]

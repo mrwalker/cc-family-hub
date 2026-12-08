@@ -1,5 +1,5 @@
 /**
- * Published hub data (plan, family, strava, games), stored in the HUB_DATA KV namespace.
+ * Published hub data (plan, family, strava, games, events), stored in the HUB_DATA KV namespace.
  *
  * The pipeline publishes each kind with an authenticated PUT. The Worker validates
  * it before storing, so a malformed plan can never reach the page. The page loads
@@ -30,6 +30,8 @@ export const DATA_KINDS = {
   // Games publish their own cards (components/games.js); not on the page's data.js, since a
   // game's app data can be large. Pages read it from GET /api/data/games.
   games:  { global: null,          validate: validateGames },
+  // Fixture calendar events for a demo hub (demo.js). Read only when hub.demo is on.
+  events: { global: null,          validate: validateEvents },
 };
 
 const key = kind => `data:${kind}`;
@@ -222,6 +224,21 @@ function validateFamily(d, path, errors) {
   }, { optional: false });
   eachObj(errors, d.escapeRooms, `${path}.escapeRooms`, () => {});
   eachObj(errors, d.movies, `${path}.movies`, () => {});
+}
+
+function validateEvents(d, path, errors) {
+  if (!isObj(d)) return errors.push(`${path}: expected object, got ${typeName(d)}`);
+  if (!need(errors, d.events, `${path}.events`, "array")) return;
+  d.events.forEach((e, i) => {
+    const at = `${path}.events[${i}]`;
+    if (!isObj(e)) return errors.push(`${at}: expected object, got ${typeName(e)}`);
+    if (typeof e.title !== "string" || !e.title.trim()) errors.push(`${at}.title: required`);
+    if (!Array.isArray(e.members) || !e.members.length || e.members.some(m => typeof m !== "string")) errors.push(`${at}.members: expected a list of member ids`);
+    if (!Number.isInteger(e.day) || e.day < -30 || e.day > 90) errors.push(`${at}.day: expected a whole number of days from today, -30 to 90, got ${JSON.stringify(e.day)}`);
+    if (e.time != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.time))) errors.push(`${at}.time: expected "HH:MM" (24-hour), got ${JSON.stringify(e.time)}`);
+    if (e.minutes != null && (!Number.isInteger(e.minutes) || e.minutes < 1 || e.minutes > 1440)) errors.push(`${at}.minutes: expected 1 to 1440, got ${JSON.stringify(e.minutes)}`);
+    if (e.location != null && typeof e.location !== "string") errors.push(`${at}.location: expected text`);
+  });
 }
 
 function validateStrava(d, path, errors) {

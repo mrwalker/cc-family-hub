@@ -15,6 +15,7 @@
  *
  * For `wrangler dev`, where there's no Access, set DEV_MEMBER=<member id> in
  * .dev.vars. It's ignored for any request that came through Cloudflare's edge.
+ * A demo hub (hub.demo) shows everyone the same member's view; see demo.js.
  */
 
 const CERTS_TTL_MS = 60 * 60_000;
@@ -81,6 +82,12 @@ export async function identify(request, env, hub, opts = {}) {
   // Cloudflare's edge always carry CF-Ray, so this can't be used on a live hub.
   if (env.DEV_MEMBER && !request.headers.get("CF-Ray")) {
     return { viewer: viewerFor(hub, String(env.DEV_MEMBER)), problem: null };
+  }
+  // A demo hub has no sign-in in front of it and refuses every write (demo.js), so
+  // every visitor looks like one member: DEMO_MEMBER, or the first adult.
+  if (hub.demo) {
+    const id = env.DEMO_MEMBER || (hub.members.find(m => m.role !== "child") ?? hub.members[0])?.id;
+    return { viewer: viewerFor(hub, String(id)), problem: null };
   }
   if (!hub.access?.teamDomain || !hub.access?.aud) {
     return { viewer: null, problem: "Set hub.access (teamDomain and aud) in family.yaml so the hub can check who is signed in. See docs/workspace.md" };

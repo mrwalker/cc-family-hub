@@ -263,6 +263,10 @@
     .grocery-item .mdot { margin: 0 8px; }
     .grocery-meta { font-size: 12px; color: var(--muted); margin-left: 6px; }
     .grocery-status { color: var(--warn); font-size: 13px; min-height: 18px; margin: 4px 0; }
+    /* A demo hub says so (demo.js). Fixed, so it rides over the rotating cards. */
+    .demo-badge { position: fixed; left: 12px; bottom: 12px; z-index: 60; max-width: calc(100% - 24px); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(17,24,39,0.88); color: #f9fafb; font-size: 13px; line-height: 1.3; padding: 8px 12px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); text-decoration: none; }
+    .demo-badge b { font-weight: 600; margin-right: 6px; }
+    .demo-badge:hover { background: rgba(17,24,39,0.98); }
     .grocery-app-link { display: inline-block; margin: -4px 0 14px; font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; }
     .grocery-clear {
       margin-top: 10px; background: none; border: 1.5px solid var(--border); border-radius: 16px;
@@ -977,9 +981,11 @@
       min-width: 280px;
     }
     /* Sticky header row */
+    /* Sticky rows sit on an opaque base: --card is translucent in the dark theme, and
+       events scrolled under them would show through. */
     .wk-corner, .wk-day-head {
       position: sticky; top: 0; z-index: 3;
-      background: var(--card);
+      background: linear-gradient(var(--card), var(--card)), var(--bg);
     }
     .wk-corner {
       border-right: 1px solid var(--border);
@@ -990,7 +996,7 @@
       border-left: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
     }
-    .wk-day-head.is-today { background: var(--accent-light); }
+    .wk-day-head.is-today { background: linear-gradient(var(--accent-light), var(--accent-light)), var(--bg); }
     .wk-day-dow {
       font-size: 9px; font-weight: 700; text-transform: uppercase;
       letter-spacing: .05em; color: var(--muted);
@@ -1005,16 +1011,16 @@
       border-right: 1px solid var(--border);
       border-bottom: 2px solid var(--border);
       display: flex; align-items: center; justify-content: flex-end;
-      position: sticky; top: 47px; z-index: 2; background: var(--card);
+      position: sticky; top: 47px; z-index: 2; background: linear-gradient(var(--card), var(--card)), var(--bg);
     }
     .wk-allday-col {
       border-left: 1px solid var(--border);
       border-bottom: 2px solid var(--border);
       padding: 3px; min-height: 24px;
       display: flex; flex-direction: column; gap: 2px;
-      position: sticky; top: 47px; z-index: 2; background: var(--card);
+      position: sticky; top: 47px; z-index: 2; background: linear-gradient(var(--card), var(--card)), var(--bg);
     }
-    .wk-day-head.is-today ~ .wk-allday-col { background: var(--accent-light); }
+    .wk-day-head.is-today ~ .wk-allday-col { background: linear-gradient(var(--accent-light), var(--accent-light)), var(--bg); }
     .wk-allday-event {
       font-size: 10px; font-weight: 600; color: white;
       padding: 1px 5px; border-radius: 3px;
@@ -1480,9 +1486,18 @@ const MEMBER_NAMES  = Object.fromEntries(HUB_CONFIG.members.map(m => [m.id, m.na
 // trip id → app path. Declared up here because buildModules() runs
 // before the trip helpers below.
 const TRIP_APPS = HUB_CONFIG.tripApps;
-const GROCERY_NOT_SET_UP = "Grocery email isn't set up: add hub.groceryEmailUrl to family.yaml (see app/extras/grocery-email.gs).";
+const GROCERY_NOT_SET_UP = "Grocery email isn't set up: set outputs.grocery-email.url in family.yaml (see app/extras/grocery-email.gs).";
 document.title = HUB_CONFIG.title;
 document.getElementById("hub-title").textContent = HUB_CONFIG.title;
+if (HUB_CONFIG.demo) {
+  const badge = document.createElement("a");
+  badge.className = "demo-badge";
+  badge.href = "https://github.com/mrwalker/cc-family-hub";
+  badge.target = "_blank"; badge.rel = "noopener";
+  badge.innerHTML = "<b>Demo</b>A made-up family. Make your own \u2192";
+  document.body.appendChild(badge);
+  document.body.style.paddingBottom = "56px";   // room to scroll past it
+}
 // Household records (pets, and more to come) are edited on their own page.
 if (HUB_CONFIG.household) document.getElementById("household-link").classList.add("shown");
 if (HUB_CONFIG.assistant) {
@@ -1543,8 +1558,8 @@ const MODULES = [
   { id: "chores",       component: "chores",       label: "Chores",       build: buildChoreBoard,  onActivate: loadChoreBoard },
   { id: "photos",       component: "photos",       label: "Photos",       build: buildPhotos,      onCard: showPhotoCard, onActivate: nextPhoto },
   // Named by their cards ("Dogs", "Houses"), since that depends on the family's pets and places.
-  { id: "pet-portraits", component: "pet-portraits", label: "Pets", labelFromCard: true, build: buildPortraits, onCard: showPortrait, onActivate: () => showPortrait(null) },
-  { id: "house-portraits", component: "house-portraits", label: "Houses", labelFromCard: true, build: buildPortraits, onCard: showHousePortrait, onActivate: () => showHousePortrait(null) },
+  { id: "pet-portraits", component: "pet-portraits", label: "Pet photos", labelFromCard: true, build: buildPortraits, onCard: showPortrait, onActivate: () => showPortrait(null) },
+  { id: "house-portraits", component: "house-portraits", label: "House photos", labelFromCard: true, build: buildPortraits, onCard: showHousePortrait, onActivate: () => showHousePortrait(null) },
   { id: "trips",        component: "trips",        label: "Trips",        build: buildTrips,       onCard: c => renderTrips(c.id, c), onActivate: () => renderTrips(null) },
   { id: "past-trips",   component: "past-trips",   label: "Past Trips",   build: buildPastTrips,   onCard: c => renderPastTrips(c.id, c), onActivate: () => renderPastTrips(null) },
   { id: "grocery",      component: "grocery",      label: "Grocery",      build: buildGroceryList, onActivate: loadGrocery },
@@ -1625,7 +1640,7 @@ function activityDate(isoUtc) {
 
 // ── Bootstrap ─────────────────────────────────────────────────────
 document.getElementById("generated-at").textContent =
-  plan.generatedAt ? "Updated " + new Date(plan.generatedAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+  plan.generatedAt ? "Updated " + new Date(plan.generatedAt).toLocaleString("en-US",{timeZone:TZ,month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
 document.getElementById("summary-text").textContent = plan.summary;
 
 // ── Clock ────────────────────────────────────────────────────────
@@ -1776,6 +1791,12 @@ function buildTabs(cards, components) {
   }
   if (!cards) MODULES.forEach(m => { if (!order.includes(m.component)) order.push(m.component); });
   ALWAYS_TABS.forEach(c => { if (!order.includes(c)) order.push(c); });
+  // What another component's tab says, before it's drawn.
+  const otherLabel = component => {
+    const m = MODULES.find(m => m.component === component && m.tab !== false);
+    if (m && !m.labelFromCard) return m.label;
+    return (cards || []).find(c => c.component === component)?.title || m?.label || "";
+  };
   order.forEach(component => {
     const i = MODULES.findIndex(m => m.component === component && m.tab !== false);
     const btn = document.createElement("button");
@@ -1791,8 +1812,11 @@ function buildTabs(cards, components) {
       return;
     }
     btn.id = `tab-${i}`;
+    // A portrait tab takes its card's title ("Dogs"), unless another tab already says
+    // that: a family with a dog and a cat has "Pets" tasks and "Pets" portraits.
     const named = MODULES[i].labelFromCard && (cards || []).find(c => c.component === component);
-    btn.innerHTML = `${named ? esc(named.title) : MODULES[i].label}<span class="tab-dot"></span>`;
+    const taken = named && order.some(other => other !== component && otherLabel(other).toLowerCase() === String(named.title).toLowerCase());
+    btn.innerHTML = `${named && !taken ? esc(named.title) : MODULES[i].label}<span class="tab-dot"></span>`;
     btn.addEventListener("click", () => showModule(i));
     row.appendChild(btn);
   });
@@ -1932,7 +1956,7 @@ function loadChoreBoard() {
 function choreTileWhen(c) {
   const when = c.when ? c.when.charAt(0).toUpperCase() + c.when.slice(1) : "";
   if (c.cadence === "as-needed") return c.count ? `Done ${c.count === 1 ? "once" : c.count + " times"} today · tap again` : "When it's needed";
-  if (c.status === "done") return `Done ${c.doneAt ? new Date(c.doneAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""}`;
+  if (c.status === "done") return `Done ${c.doneAt ? new Date(c.doneAt).toLocaleTimeString([], { timeZone: TZ, hour: "numeric", minute: "2-digit" }) : ""}`;
   if (c.status === "missed") return "Missed";
   if (c.status === "tomorrow") return "Tomorrow" + (when ? " " + when : "");
   if (c.status === "late") return (when ? when + " · " : "") + "Late";
@@ -3004,10 +3028,10 @@ function groceryRequest(body) {
   const opts = body
     ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
     : { credentials: 'same-origin' };
-  return fetch('/api/grocery', opts).then(r => {
-    if (!r.ok) throw new Error(`/api/grocery returned ${r.status}`);
-    return r.json();
-  }).then(d => d.items || []);
+  return fetch('/api/grocery', opts).then(r => r.json().catch(() => ({})).then(d => {
+    if (!r.ok) throw Object.assign(new Error(d.error || `/api/grocery returned ${r.status}`), { demo: !!d.demo });
+    return d;
+  })).then(d => d.items || []);
 }
 
 function setGroceryStatus(text) { if (grocery.statusEl) grocery.statusEl.textContent = text; }
@@ -3036,7 +3060,7 @@ function loadGrocery() {
 function saveGrocery(body) {
   return groceryRequest(body)
     .then(items => { grocery.items = items; setGroceryStatus(''); renderGrocery(); })
-    .catch(e => { console.warn(e.message); setGroceryStatus("Couldn't save that. Check the connection and try again."); });
+    .catch(e => { console.warn(e.message); setGroceryStatus(e.demo ? e.message : "Couldn't save that. Check the connection and try again."); });
 }
 
 function changeItem(item, fields) {
@@ -3197,21 +3221,19 @@ function timeToMinutes(isoStr) {
   return hour * 60 + minute;
 }
 
+// In the family's timezone, like everything else on the page: a phone in another zone
+// (or a visitor to a demo hub) sees the same times the wall tablet does.
 function fmtTime(isoStr) {
   const d = new Date(isoStr);
   if (isNaN(d)) return '';
-  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  return d.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true });
 }
 
+// Three days from today in the family's timezone, each as local noon of that date, so
+// a tablet in another zone labels and fills the same columns.
 function getThreeDays(offset) {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  start.setDate(start.getDate() + offset);
-  return Array.from({ length: 3 }, (_, i) => {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    return d;
-  });
+  const first = addDaysStr(centralDateStr(new Date()), offset);
+  return Array.from({ length: 3 }, (_, i) => new Date(addDaysStr(first, i) + "T12:00:00"));
 }
 
 // Greedy column-assignment for overlapping events within a day column
@@ -3389,9 +3411,7 @@ function renderThreeDayCalendar() {
   gridArea.innerHTML = '';
 
   const days = getThreeDays(dayOffset);
-  const weekStartMs = days[0].getTime();
-  const weekEndDate = new Date(days[2]); weekEndDate.setHours(23, 59, 59, 999);
-  const weekEndMs   = weekEndDate.getTime();
+  const firstStr = centralDateStr(days[0]), lastStr = centralDateStr(days[2]);
 
   // Update nav
   const navTitle = document.getElementById('wk-nav-title');
@@ -3403,11 +3423,11 @@ function renderThreeDayCalendar() {
   if (prevBtn) prevBtn.disabled = dayOffset <= 0;
   if (nextBtn) nextBtn.disabled = dayOffset >= 87;
 
-  // Filter events to this week
+  // Events that touch these three days, by the family's dates
   const weekEvents = (calData.events || []).filter(e => {
-    const s = new Date(e.startAt).getTime();
-    const en = new Date(e.endAt).getTime();
-    return s < weekEndMs && en > weekStartMs;
+    const s = new Date(e.startAt), en = new Date(e.endAt);
+    if (isNaN(s) || isNaN(en)) return false;
+    return centralDateStr(s) <= lastStr && centralDateStr(new Date(en.getTime() - 1)) >= firstStr;
   });
 
   // Build grid
