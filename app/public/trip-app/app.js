@@ -24,6 +24,10 @@
   const MEMBER = Object.fromEntries(T.members.map(m => [m.id, m]));
   const CAT    = Object.fromEntries(T.categories.map(c => [c.id, c]));
   const QUEST  = Object.fromEntries(T.quests.map(q => [q.id, q]));
+  // Groups ("kids", "the Smiths"): a plan item's `who` names members or groups.
+  const GROUP  = Object.fromEntries((T.groups || []).map(g => [g.id, g]));
+  const whoIds = who => [...new Set((who || []).flatMap(w => GROUP[w] ? GROUP[w].members : [w]))];
+  const whoLabel = who => (who || []).map(w => GROUP[w] ? GROUP[w].name : MEMBER[w] ? MEMBER[w].name : w).join(" + ");
 
   // ── State ──────────────────────────────────────────────────────────────
   const blank = () => ({
@@ -510,11 +514,17 @@
     let nowIdx = -1;
     if (isToday) d.items.forEach((it, i) => { const m = toMin(it.time); if (m != null && m <= now) nowIdx = i; });
     return `<ol class="tl">${d.items.map((it, i) => {
-      const cls = isToday ? (i === nowIdx ? "now" : i < nowIdx ? "past" : "") : "";
+      // An item for some people only says whom; anyone else sees it dimmed.
+      const other = it.who && state.me && !whoIds(it.who).includes(state.me);
+      const cls = [isToday ? (i === nowIdx ? "now" : i < nowIdx ? "past" : "") : "", other ? "other" : ""].filter(Boolean).join(" ");
       const tags = (it.tags || []).map(t => `<span class="tag ${t.startsWith("!") ? "warn" : ""}">${h(t.replace(/^!/, ""))}</span>`).join("");
+      const links = (it.links || []).filter(l => /^(https?:|tel:|mailto:)/.test(l.url || ""))
+        .map(l => `<a class="lnk" href="${h(l.url)}"${/^https?:/.test(l.url) ? ' target="_blank" rel="noopener"' : ""}>${h(l.label || "Link")}</a>`).join("");
       return `<li class="${cls}"><time>${i === nowIdx ? "Now" : h(it.when || fmtTime(it.time))}</time><div>
+        ${it.who ? `<div class="who">${h(whoLabel(it.who))}</div>` : ""}
         <div class="h">${h(it.title)}${tags}</div>
-        ${it.detail ? `<div class="d">${h(it.detail)}</div>` : ""}</div></li>`;
+        ${it.detail ? `<div class="d">${h(it.detail)}</div>` : ""}
+        ${links ? `<div class="lnks">${links}</div>` : ""}</div></li>`;
     }).join("")}</ol>`;
   }
 

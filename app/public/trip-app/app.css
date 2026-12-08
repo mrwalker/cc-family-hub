@@ -188,6 +188,13 @@ b { font-weight: 600; color: var(--text); }
 .tl .d { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
 .tl li.past { opacity: .42; }
 .tl li.now time { color: var(--accent); }
+.tl li.other { opacity: .5; }
+.tl .who { font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.tl .lnks { margin-top: 6px; }
+.tl .lnk {
+  display: inline-block; margin: 0 6px 6px 0; padding: 4px 10px; border: 1px solid var(--hair); border-radius: 999px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); text-decoration: none;
+}
 .tl li.now::before { content: ""; position: absolute; left: -18px; top: 8px; bottom: 8px; width: 2px; background: var(--accent); }
 
 .tag {
