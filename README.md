@@ -7,7 +7,7 @@ different places (calendars, a shared photo album, trip plans, the grocery list)
 make sense of the week, and shows the result as one rotating stream on every screen you own:
 a wall tablet, phones, the Mac menu bar, and the TV (Roku or Samsung).
 
-[![The stream in 46 seconds: the hub page on a wall tablet steps through today, the weekly plan, chores, the dog, the next trip, groceries, escape rooms and a chess puzzle; then the same cards rotate on the TV, and appear in a trip app, the Mac menu bar and the grocery app](https://homestream.dev/img/stream.gif)](https://homestream.dev/img/stream.mp4)
+[![The stream in 41 seconds: the TV shows three family photos, then today's card with the day's events; the hub page on a wall tablet steps through today, the weekly plan, chores, the pets, the next trip, groceries and escape rooms; then the same cards appear in a trip app, the Mac menu bar and the grocery app](https://homestream.dev/img/stream.gif)](https://homestream.dev/img/stream.mp4)
 
 | Chores on the wall | Claude's weekly plan | A trip app's quests | The grocery app |
 |---|---|---|---|
