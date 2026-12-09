@@ -5,6 +5,12 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.27.1: photos fill the screen
+
+**A photo on the hub page fills the screen below the tabs, the way a pet's card does.** It
+shows whole, over a blurred copy of itself, instead of on black. Before, on a short screen
+such as a wall tablet in landscape, the bottom of each photo was cut off.
+
 ## v2.27.0: Games on your phone
 
 **Games is an app for each person's phone, and it tells you when it's your move.** Open
