@@ -55,6 +55,7 @@ homestream/
 | `app/worker/components/` | One file per stream component |
 | [`app/worker/data-api.js`](../app/worker/data-api.js) | Validates and stores what the pipeline publishes |
 | [`app/worker/photos.js`](../app/worker/photos.js) | Reads the iCloud shared album |
+| [`app/worker/birds.js`](../app/worker/birds.js) | Reads the Bird Buddy feeder's birds and passes their photos through |
 | [`app/worker/household.js`](../app/worker/household.js) | Household records: the API, validation, and who may change what |
 | [`app/worker/agent.js`](../app/worker/agent.js) | The assistant's API: scope by channel, reads, the log and undo |
 | [`app/worker/agent-ops.js`](../app/worker/agent-ops.js) | Each change the assistant can make, and what undoes it |

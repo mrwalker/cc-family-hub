@@ -1581,6 +1581,8 @@ const MODULES = [
   // Cards a family's games publish (docs/games.md), drawn like a portrait: picture, headline, lines.
   { id: "games",        component: "games",        label: "Games",        build: buildPortraits,   onCard: showGameCard, onActivate: () => showGameCard(null) },
   { id: "workouts",     component: "workouts",     label: "Workouts",     build: buildStrava },
+  // The Bird Buddy feeder's visitors this week, drawn like a portrait: photo, species, when.
+  { id: "birds",        component: "birds",        label: "Birds",        build: buildPortraits,   onCard: showBirdCard, onActivate: () => showBirdCard(null) },
   // Any component without a view above is drawn from its cards' glance, so a
   // new component shows here the day it's added (docs/stream.md).
   { id: "glance",       component: null,           label: "",             build: buildGlance, tab: false },
@@ -1914,13 +1916,15 @@ function portraitShower(component) {
     const $p = cls => frame.querySelector(`.portrait-${cls}`);
     const d = card.data || {};
     if (d.game) return showGame(frame, $p, card, d);
-    const who = d.pet || d.place || {}, photo = d.photo;
+    const who = d.pet || d.place || d.bird || {}, photo = d.photo;
     setTimeout(fitPortrait, 30);
     frame.classList.remove("is-art");
     frame.classList.toggle("no-photo", !photo);
     if (photo) { $p("blur").src = photo.url; $p("photo").src = photo.url; }
     $p("name").textContent = who.name || card.glance.headline;
-    $p("age").textContent = d.pet ? [who.species, who.age].filter(Boolean).join(" · ") : (who.address || "");
+    $p("age").textContent = d.pet ? [who.species, who.age].filter(Boolean).join(" · ")
+      : d.bird ? [who.newSpecies ? "New to the feeder" : null, who.seen, who.visits > 1 ? `${who.visits} visits this week` : null].filter(Boolean).join(" · ")
+      : (who.address || "");
     $p("next").innerHTML = (d.next || []).map(n =>
       `<div class="portrait-item${n.overdue ? " overdue" : ""}">${esc(n.emoji)} ${esc(n.title)} <span class="when">· ${esc(n.when)}${n.note ? ` · ${esc(n.note)}` : ""}</span></div>`).join("")
       || (d.place ? `<div class="portrait-item"><span class="when">Nothing due soon</span></div>` : "");
@@ -1930,6 +1934,7 @@ function portraitShower(component) {
 function showPortrait(card) { portraitShower("pet-portraits")(card); }
 function showHousePortrait(card) { portraitShower("house-portraits")(card); }
 function showGameCard(card) { portraitShower("games")(card); }
+function showBirdCard(card) { portraitShower("birds")(card); }
 
 /** A game's card: its picture (artwork drawn whole on the game's backdrop), headline, and lines. */
 function showGame(frame, $p, card, d) {

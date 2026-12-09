@@ -17,6 +17,7 @@ workspace file they read. Each input feeds one or more [stream components](strea
 | [`notes`](#notes) | `workspace/context/` | Workspace | `plan` |
 | [`apple-reminders`](#apple-reminders) | Apple Reminders (macOS) | Synced | `plan` |
 | [`strava`](#strava) | Strava | Synced | `workouts` |
+| [`bird-buddy`](#bird-buddy) | A Bird Buddy smart feeder | Live | `birds` |
 
 The modes are explained in [architecture.md](architecture.md#inputs). In short: *synced*
 inputs are pulled by the pipeline, *workspace* inputs are files you edit, *live* inputs are
@@ -204,6 +205,37 @@ when the pipeline runs on macOS. See
 Reads each member's recent activities. Run `npx family-hub setup strava` to connect
 accounts. Strava's API terms and pricing have changed more than once, so check that your
 account still has API access before relying on it.
+
+## bird-buddy
+
+Shows the birds at a Bird Buddy feeder: a card for each species that visited this week,
+over its newest photo, saying when it last came, how often it came this week, and whether
+it's new to the feeder.
+
+- **Set up:** set two Worker secrets in your hub repo, the account's email and password:
+
+  ```sh
+  npx wrangler secret put BIRD_BUDDY_EMAIL
+  npx wrangler secret put BIRD_BUDDY_PASSWORD
+  ```
+
+  Then add `bird-buddy: {}` under `inputs:` in `family.yaml`, and `birds` to
+  `stream.components` if you list them.
+- **The account needs a password.** An account that signs in to Bird Buddy with Google or
+  Apple can't be read. If the feeder's owner signs in that way, make an account with an email
+  and password, and have the owner add it in the Bird Buddy app (the feeder's settings ›
+  Manage Members). A member gets every postcard.
+- **It only reads.** The hub reads the account's feed of postcards, and the birds Bird Buddy
+  recognized on each, which it names before anyone opens one. It never opens, collects or
+  shares a postcard, and a visitor Bird Buddy couldn't name is left out.
+- **Read on a schedule.** The cron trigger (`triggers` in `wrangler.jsonc`) reads the feeder
+  every half hour and keeps the list in `HUB_DATA`, so screens never wait on Bird Buddy.
+  Bird Buddy's photo links expire, so screens get photos through the hub, which reads the
+  list again when a link has run out.
+- `family-hub doctor` reports when Bird Buddy was last read, and why the last read failed.
+- Bird Buddy has no public API. The Worker reads the one its app uses, as the community
+  [pybirdbuddy](https://github.com/jhansche/pybirdbuddy) library does, so it may need
+  updating if Bird Buddy changes it.
 
 ## Adding an input
 

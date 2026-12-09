@@ -57,6 +57,7 @@ import { listMovies } from "./movies.js";
 import { OPS, UNDO, OpError } from "./agent-ops.js";
 import { agentInbox, claimInbox, replyInbox, postNote } from "./inbox.js";
 import { ymd, addDays, daysBetween, json } from "./util.js";
+import { birdsHealth } from "./birds.js";
 
 const CHANNEL_RE = /^[A-Z0-9]{6,20}$/;
 const PERSON_RE = /^[A-Z0-9]{6,20}$/;
@@ -416,6 +417,8 @@ async function health(env, hub, now) {
     bindings: { HUB_DATA: !!env.HUB_DATA, TRIP_KV: !!env.TRIP_KV, HUB_DB: !!env.HUB_DB },
     secrets: { PUBLISH_TOKEN: !!env.PUBLISH_TOKEN, AGENT_TOKEN: !!env.AGENT_TOKEN },
     agent: { configured: !!hub.agent, channels: hub.agent ? Object.keys(hub.agent.channels).length : 0, lastWriteAt, pending },
+    // The Bird Buddy feeder (birds.js), when its account is set up.
+    birds: await birdsHealth(env),
     // A trip app names its trip by id; the hub only knows whether that trip exists once it runs.
     tripApps: hub.tripApps.map(a => ({ trip: a.trip, path: a.path, known: knownTrips ? knownTrips.has(a.trip) : null })),
   };
