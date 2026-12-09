@@ -224,7 +224,9 @@ it's new to the feeder.
 - **The account needs a password.** An account that signs in to Bird Buddy with Google or
   Apple can't be read. If the feeder's owner signs in that way, make an account with an email
   and password, and have the owner add it in the Bird Buddy app (the feeder's settings ›
-  Manage Members). A member gets every postcard.
+  Manage Members). A member gets every postcard from the day it joins, but none from
+  before, so a new member's hub shows birds from their next visit. An account that's a
+  member of several feeders shows the birds at all of them.
 - **It only reads.** The hub reads the account's feed of postcards, and the birds Bird Buddy
   recognized on each, which it names before anyone opens one. It never opens, collects or
   shares a postcard, and a visitor Bird Buddy couldn't name is left out.
