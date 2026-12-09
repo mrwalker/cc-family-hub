@@ -8,7 +8,8 @@
  */
 self.TRIP_SW = {
   version: "hub-play-v0",
-  assets: ["./", "games/index.js", "games/four-in-a-row.js", "games/dots-and-boxes.js", "icon-180.png", "icon-192.png"],
+  assets: ["./", "games/index.js", "games/four-in-a-row.js", "games/dots-and-boxes.js",
+    "games/checkers.js", "games/reversi.js", "games/chess.js", "games/go.js", "icon-180.png", "icon-192.png"],
 };
 importScripts("../trip-app/sw-core.js");
 

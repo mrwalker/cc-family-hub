@@ -60,7 +60,7 @@ inputs:
   - id: games
     name: Games
     mode: interactive
-    summary: Four in a row and dots and boxes, a move at a time from any screen, and cards from anything else you play.
+    summary: Chess, checkers, Go, Reversi, four in a row and dots and boxes, a move at a time from any screen, and cards from anything else you play.
     docs: docs/games.md
     status: core
   - id: notes

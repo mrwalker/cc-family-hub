@@ -5,6 +5,19 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.28.0: chess, checkers, Go and Reversi
+
+**Four more games to play on the hub: chess, checkers, Go and Reversi.** Start one from
+Games (`/play/`) as before. They play by the full rules: in chess, castling, en passant,
+promotion, and every way a game is drawn; in checkers, jumps you have to take and double
+jumps; in Go, captures, ko and scoring once both players pass. The hub checks every move.
+[docs/games.md](docs/games.md#playing-on-the-hub) has each game's rules.
+
+**A move can take two taps.** In chess and checkers, tap a piece and the board shows where
+it can go; tap the square to put it there, then **Move**. Go has **Pass** and **Resign**
+buttons, and chess has **Resign**. The board is square for these games, so it's bigger on a
+phone, and each player's chip says which side they play (White, Black, Red).
+
 ## v2.27.2: the publish step works again
 
 **A hub that installs Homestream from GitHub could fail to publish.** The package left out
