@@ -113,7 +113,7 @@ if (outputs["grocery-email"] && outputs["grocery-email"].url == null) fail("fami
 if (groceryEmailUrl != null && !/^https:\/\//.test(String(groceryEmailUrl))) fail("family.yaml", groceryAt, "expected an https:// URL");
 
 // Inputs: the built-in ones, or a family's own module in integrations/inputs/<id>/.
-const KNOWN_INPUTS = ["google-calendar", "icloud-album", "trips", "trip-apps", "grocery", "escape-rooms", "movies", "notes", "apple-reminders", "strava"];
+const KNOWN_INPUTS = ["google-calendar", "icloud-album", "trips", "trip-apps", "grocery", "escape-rooms", "movies", "notes", "apple-reminders", "strava", "bird-buddy"];
 for (const id of Object.keys(inputs)) {
   if (!KNOWN_INPUTS.includes(id) && !existsSync(join(root, "integrations", "inputs", id))) {
     fail("family.yaml", `inputs.${id}`, `unknown input. Known: ${KNOWN_INPUTS.join(", ")}`);

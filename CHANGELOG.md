@@ -5,6 +5,26 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.29.0: birds at the feeder
+
+**A new input, `bird-buddy`, and a new component, `birds`.** If you have a Bird Buddy smart
+feeder, the stream shows each bird that visited this week over its newest photo, with when
+it last came, how often it came this week, and whether it's new to the feeder. The hub page
+has a **Birds** tab, drawn full screen like the pet portraits, and every other screen draws
+the card from its glance.
+
+The Worker reads the feeder itself every half hour, so a bird shows up within about half an
+hour of its postcard, not after the next morning's plan. It reads the account's feed of
+postcards, and the birds Bird Buddy recognized on each, before anyone opens them. It never
+opens, collects or shares a postcard. `family-hub doctor` reports when the feeder was last
+read and why a read failed.
+
+To turn it on, set the `BIRD_BUDDY_EMAIL` and `BIRD_BUDDY_PASSWORD` Worker secrets, add
+`bird-buddy: {}` under `inputs:`, and add `birds` to `stream.components` if you list them.
+An account that signs in with Google or Apple can't be read: make one with an email and
+password and add it to the feeder as a member. [docs/inputs.md](docs/inputs.md#bird-buddy)
+has the details.
+
 ## v2.28.1: notifications clear when you open the game
 
 **Opening a game clears its "your move" notification**, whether or not you move. **The

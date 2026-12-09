@@ -6,7 +6,7 @@
  *   components in the answer is the configured order, whatever leads the cards.
  *   components= narrows the stream to those components (in that order); all=1 returns
  *   every card, without taking turns or photos between.
- *   GET /api/stream/image/<card id>   → the card's photo (album photo, uploaded photo or trip hero)
+ *   GET /api/stream/image/<card id>   → the card's photo (album photo, uploaded photo, feeder photo or trip hero)
  *
  * The hub page asks at /api/page/stream instead (see index.js); its image links
  * then point under /api/page/stream too.
@@ -31,6 +31,7 @@ import { loadTrips, tripAlbumLink } from "./trip-records.js";
 import { ensureSchema } from "./db/migrations.js";
 import { loadChoresToday } from "./chores.js";
 import { ymd, addDays, json } from "./util.js";
+import { birdBuddyConfigured, birdPhoto, keptBirds, refreshBirds } from "./birds.js";
 
 export const DEFAULT_MAX = 3;
 export const DEFAULT_DWELL = 15;
@@ -159,6 +160,14 @@ export function makeContext({ request, env, hub, loadEvents, now = new Date(), v
     tripRecords: once(async () => { if (!env.HUB_DB) return null; await ensureSchema(env.HUB_DB); return loadTrips(env); }),
     // Games being played on the hub, and those finished lately (play.js).
     matches: once(async () => { if (!env.HUB_DB) return []; await ensureSchema(env.HUB_DB); return loadMatches(env, hub, now.getTime()); }),
+    // The birds at the Bird Buddy feeder this week (birds.js); null without the account.
+    // Never waits on Bird Buddy: before the first list, one is read for a later request.
+    birds: once(async () => {
+      if (!birdBuddyConfigured(env)) return null;
+      const kept = await keptBirds(env);
+      if (!kept && waitUntil) waitUntil(refreshBirds(env).catch(err => console.log(`Birds: ${err.message}`)));
+      return kept;
+    }),
     // A trip's own shared album (its album link), by link.
     album: link => (albums[link] ??= albumSoon(env, link, { waitUntil })),
     image: cardId => `${url.origin}${base}/image/${encodeURIComponent(cardId)}`,
@@ -236,6 +245,8 @@ async function streamImage(env, hub, cardId, origin, version = null) {
     return photo ? photoResponse(env, photo.id) : json({ error: `No photo of "${id}"` }, 404);
   }
   if (component === "photos" && id) return photoById(hub, id, env);
+  // birds:<species>?v=<photo id> — a photo from the Bird Buddy feeder.
+  if (component === "birds" && version) return birdPhoto(env, version);
   // escape-rooms:<room id> — the room's picture, from its site.
   if (component === "escape-rooms" && id) return roomImage(env, id);
   // movies:<movie id> — its poster, from its site.

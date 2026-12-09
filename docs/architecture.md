@@ -137,7 +137,7 @@ Secrets live in three places, none of them a repo:
 | Secret | Lives in |
 |--------|----------|
 | Google service account key, publish token, pipeline service token | `secrets.yaml` and `google-service-account.json` in `HUB_SECRETS_DIR` |
-| `SA_CLIENT_EMAIL`, `SA_PRIVATE_KEY`, `API_TOKEN`, `PUBLISH_TOKEN` | Worker secrets (`wrangler secret put`) |
+| `SA_CLIENT_EMAIL`, `SA_PRIVATE_KEY`, `API_TOKEN`, `PUBLISH_TOKEN`, and `BIRD_BUDDY_EMAIL` and `BIRD_BUDDY_PASSWORD` for the feeder | Worker secrets (`wrangler secret put`) |
 | Each screen's service token | That device's keychain, or `roku.env` outside the repo |
 
 ## State

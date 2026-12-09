@@ -81,6 +81,12 @@ inputs:
     summary: Each person's recent workouts.
     docs: docs/inputs.md#strava
     status: core
+  - id: bird-buddy
+    name: Bird Buddy
+    mode: live
+    summary: The birds at your smart feeder, with their photos.
+    docs: docs/inputs.md#bird-buddy
+    status: core
 
 # Each kind of card in the stream. `sample` is a glance the landing page can draw when the
 # demo hub has no card of this kind.
@@ -155,6 +161,11 @@ components:
     from: [strava]
     summary: Everyone's recent runs and rides.
     sample: { emoji: "🏃", headline: "12 miles this week", detail: "Alex 3 runs · Jordan 2 rides" }
+  - id: birds
+    name: Birds
+    from: [bird-buddy]
+    summary: Each bird at the feeder this week, over its newest photo.
+    sample: { emoji: "🐦", headline: "Northern Cardinal", detail: "Today, 7:42 AM · 6 visits this week" }
 
 outputs:
   - id: hub-page

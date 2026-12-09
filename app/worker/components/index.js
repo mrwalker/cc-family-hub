@@ -14,8 +14,9 @@ import * as escapeRooms from "./escape-rooms.js";
 import * as movies from "./movies.js";
 import * as games from "./games.js";
 import * as workouts from "./workouts.js";
+import * as birds from "./birds.js";
 
-export const COMPONENTS = [today, week, plan, chores, petPortraits, housePortraits, photos, trips, pastTrips, grocery, escapeRooms, movies, games, workouts];
+export const COMPONENTS = [today, week, plan, chores, petPortraits, housePortraits, photos, trips, pastTrips, grocery, escapeRooms, movies, games, workouts, birds];
 export const COMPONENT_IDS = COMPONENTS.map(c => c.id);
 export const byId = Object.fromEntries(COMPONENTS.map(c => [c.id, c]));
 

@@ -46,6 +46,7 @@ import { identify } from "./access.js";
 import { ensureSchema } from "./db/migrations.js";
 import { isDemoWrite, demoRefusal, demoEvents } from "./demo.js";
 import { albumSoon, photoFromAlbum, warmAlbums } from "./photos.js";
+import { warmBirds } from "./birds.js";
 import { tripAlbumLink, tripAlbumLinks } from "./trip-records.js";
 import { serviceAccountToken, SCOPES } from "./google.js";
 
@@ -105,8 +106,12 @@ export function createHub(config) {
   return {
     fetch: (request, env, ectx) => route(request, env, hub, ectx),
     // The cron trigger (wrangler.jsonc "triggers"): loads the photo albums that take
-    // iCloud too long to list while a screen waits (photos.js warmAlbums).
-    scheduled: (event, env, ectx) => ectx.waitUntil(warmPhotoAlbums(env, hub)),
+    // iCloud too long to list while a screen waits (photos.js warmAlbums), and keeps
+    // the Bird Buddy feeder's birds fresh (birds.js warmBirds).
+    scheduled: (event, env, ectx) => ectx.waitUntil(Promise.all([
+      warmPhotoAlbums(env, hub),
+      warmBirds(env).then(line => line && console.log(line)),
+    ])),
   };
 }
 

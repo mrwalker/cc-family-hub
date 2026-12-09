@@ -31,6 +31,7 @@ test("every card has a complete envelope and glance", async () => {
       people: [{ id: "sam", name: "Sam", color: "#db2777", jobs: ["Dishes"], chores: [{ id: "dish01", title: "Dishes", cadence: "daily", status: "todo", when: "", time: null }] }] } },
     pets: [{ id: "pet-biscuit", name: "Biscuit", species: "Dog", birthday: "2023-01-10", photos: [] }],
     places: [{ id: "place-home1", name: "Home", address: null, photos: [] }],
+    birds: { fetchedAt: 1, birds: [{ id: "c1", name: "Blue Jay", visits: 3, lastVisit: "2027-06-21T15:00:00Z", photos: [{ id: "p1", url: "https://media.example/p1.jpg" }] }] },
   });
   for (const [id, c] of Object.entries(byId)) {
     const cards = await c.cards(ctx);
