@@ -52,46 +52,33 @@ Open questions for the design:
 - Whether the voice assistant's display can hold a card for long, or only answers and returns
   to its home screen. A short spike decides how much of v3.1 is voice and how much is cards.
 
-### Managing the household
+Activities, planned before v3 (filling a practice's missing address, phone number or
+link, and asking when the hub can't), is part of v3.0: the assistant writes what it finds
+into the event itself, so it shows in every calendar app and not only on the hub.
 
-So far the hub shows what the family already keeps elsewhere. Next it helps run the house,
-which means writing as well as reading:
+### A grandparent's screen
 
-- **Pets:** vet visits, vaccinations, medications, grooming.
-- **Kids:** chores, activities and their schedules.
-- **The house:** services (lawn, cleaning, pest control), maintenance (filters, gutters,
-  smoke detectors), and routine fixes.
+A screen in someone else's home, kept by the family from afar: a grandparent's TV or frame.
+It shows their own view of the stream: the family's photos as they're added, what the
+grandkids are up to (a trip's countdown, a game, a recital), and their own day (a visit,
+an appointment, a reminder to take a pill). Nobody at that end sets anything up: the
+screen shows a code, and someone in the family enters it on their phone. The family adds
+the visits and reminders on `/household/`.
 
-Each is a component, so it shows on every screen as cards ("Rabies shot due in 9 days",
-"Dishes: Sam, tonight", "HVAC filter overdue"), and the planner reads it when it plans
-the week. What's new is a place to write: small edit views on the hub page and phones, and
-storage that suits records several people edit. That's Cloudflare D1 (SQLite) rather than
-KV, which suits data that's written rarely and read constantly.
+To work out: a member who isn't in the household (their own calendar, their own view,
+nothing private from the family's), reminders that help without claiming to be medical, and
+a store app for the TV so it needs no developer mode (Fire TV first).
 
-The design is in [architecture.md](architecture.md#household-records). In short:
+### Second homes and rentals
 
-- **Tasks.** A task is something due on a date that waits until it's done. It may repeat,
-  and it keeps a history. A vaccination and a filter change are tasks.
-- **Chores are different.** A chore comes round on a schedule (every evening at 4:30, every
-  other Tuesday) and doesn't pile up: a feed nobody did on Tuesday is missed, not owed twice
-  on Wednesday. Who does it comes from a weekly rotation of jobs among the kids, as on a
-  fridge whiteboard. So chores have their own small model, beside tasks.
-- **Who can write.** Adults manage everything. Anyone in the family can tick a chore done,
-  for anyone, which suits a shared wall tablet: the hub records whose chore it was and who
-  ticked it. Guests and screens can't write. The Worker checks the Access sign-in itself
-  before any write.
-- **Where you write.** One small page, `/household/`, made for phones and safe for the wall
-  tablet. Cards on the hub page link to it.
-- **Nothing to turn off.** A hub without a D1 database gets no cards and no changes.
+A house the family uses some weekends, or lets out. Houses already have their services,
+upkeep and portraits. This adds:
 
-What's built, release by release, is in the [changelog](../CHANGELOG.md): the base and
-pets (v2.0), the house (v2.2), chores (v2.6), escape rooms and movies (v2.7, v2.8), trips
-kept by the hub (v2.9), the phone app (v2.10), portraits (v2.11), the assistant (v2.12 to
-v2.15), the grocery app (v2.17) and games (v2.18 to v2.21).
-
-Activities, the next step planned here (filling a practice's missing address, phone number
-or link, and asking when the hub can't), is now part of v3.0: the assistant writes what it
-finds into the event itself, so it shows in every calendar app and not only on the hub.
+- **For the family:** opening and closing checklists, and the weekend there on the calendar.
+- **For guests:** a guest view on the house's TV: welcome, wifi, house rules, checkout steps
+  and local picks, changing with each stay.
+- **For the host:** stays from the booking calendar (an ICS link), each with its turnover
+  as a house task.
 
 ### Samsung TVs
 
@@ -106,9 +93,18 @@ Ideas, not commitments:
   turned into events and tasks.
 - Tasks for people as well as pets and houses: checkups, refills, and renewals (passports,
   registrations, insurance).
-- A second house that's let out: a guidebook view for guests, and turnovers as house tasks.
+- Store apps for the TVs, each paired by a code, so no screen needs developer mode.
 - "One year ago" photos and past trips on the day.
 - More outputs: a morning summary by email or text, an Apple TV screensaver, an e-ink frame.
 - A family's own components, loaded from its hub repo the way its own inputs are.
 - Photos from Google Photos or a folder, for families that aren't on iCloud.
 - Trip check-ins in D1 or a Durable Object, so phones on a trip never contend over KV.
+
+## Built
+
+What's built, release by release, is in the [changelog](../CHANGELOG.md): household records
+and pets (v2.0), the house (v2.2), chores (v2.6), escape rooms and movies (v2.7, v2.8), trips
+kept by the hub (v2.9), the phone app (v2.10), portraits (v2.11), the assistant (v2.12 to
+v2.15), the grocery app (v2.17), games that publish cards (v2.18 to v2.21), the rename to Homestream
+(v2.23) and games played on the hub (v2.26, v2.27). The designs are in
+[architecture.md](architecture.md).
