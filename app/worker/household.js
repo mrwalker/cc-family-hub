@@ -663,7 +663,7 @@ export async function handleHousehold(request, env, hub, path, opts = {}) {
   const sent = await handlePageUploads(request, env, hub, db, who, path, now);
   if (sent) return sent;
   // Games played on the hub (play.js): a board's picture has its own content type too.
-  const played = await handlePlay(request, env, hub, db, who, path, now);
+  const played = await handlePlay(request, env, hub, db, who, path, now, opts);
   if (played) return played;
 
   const origin = new URL(request.url).origin;

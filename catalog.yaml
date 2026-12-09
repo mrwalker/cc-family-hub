@@ -208,7 +208,7 @@ outputs:
   - id: game-apps
     name: Game apps
     kind: app
-    summary: Play games on the hub, a move at a time, or add your own game's page.
+    summary: Play games a move at a time on any screen, with a phone app that says when it's your move.
     docs: docs/games.md#playing-on-the-hub
     status: core
   - id: google-calendar

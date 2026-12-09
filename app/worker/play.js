@@ -13,6 +13,13 @@
  *                                              someone moved first
  *   POST /api/household/play/:id/picture       the board as image/png or image/jpeg, X-Hub-Upload: 1
  *   POST /api/household/play/:id/stop          → { match }: ends a match nobody's finishing
+ *   GET  /api/household/play/push              → { publicKey, phones }: the hub's VAPID key, and how many
+ *                                              of your phones hear when it's your move
+ *   POST /api/household/play/push              { subscription } from PushManager.subscribe: this phone hears
+ *   POST /api/household/play/push/off          { endpoint }: it doesn't any more
+ *
+ * Notifications (webpush.js) go to the player whose move it is, to everyone asked into a
+ * new game, and to every player when a game ends: never to whoever just played.
  *
  * Who may play: anyone in the family moves for whoever's turn it is (a wall tablet is one
  * sign-in for everyone, as with chores); the match keeps who made each move. Guests watch.
@@ -23,6 +30,7 @@
  */
 
 import { json } from "./util.js";
+import { sendPush, vapidKeys } from "./webpush.js";
 import { GAMES, gameById } from "../public/play/games/index.js";
 
 const ID_RE = /^m-[a-z0-9]{8,40}$/;
@@ -102,8 +110,81 @@ export async function matchPicture(env, id) {
 
 const isFamily = v => v && (v.role === "adult" || v.role === "child");
 
+const andList = a => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] || "");
+
+/**
+ * What each player's phones should hear about a match that just changed, or nothing:
+ * [{ member, title, body }]. `was` is the match before (null for a new one); `by`, who acted.
+ */
+export function notices(was, match, by) {
+  const name = id => (match.players.find(p => p.id === id) || { name: id }).name;
+  const others = id => match.players.filter(p => p.id !== id).map(p => p.name);
+  const out = [];
+  if (!was) {
+    for (const p of match.players) {
+      if (p.id === by) continue;
+      out.push({ member: p.id, title: `${name(by)} started ${match.name}`,
+        body: match.turn === p.id ? `You're playing ${andList(others(p.id))}. Your move` : `You're playing ${andList(others(p.id))}. ${name(match.turn)} goes first` });
+    }
+  } else if (match.status === "playing") {
+    if (match.turn && match.turn !== by && match.turn !== was.turn) {
+      out.push({ member: match.turn, title: "Your move", body: `${match.name} with ${andList(others(match.turn))}` });
+    }
+  } else if (match.status === "won" || match.status === "draw") {
+    const how = match.status === "won" ? `${andList(match.winners.map(name))} won ${match.name}` : `${match.name} ended in a draw`;
+    for (const p of match.players) if (p.id !== by) out.push({ member: p.id, title: match.winners.includes(p.id) ? "You won!" : how, body: match.winners.includes(p.id) ? how : `With ${andList(others(p.id))}` });
+  }
+  return out;
+}
+
+/** Sends a match's notices to the phones that asked, forgetting phones that have gone. */
+async function notify(env, db, origin, was, match, by, opts) {
+  const list = notices(was, match, by);
+  if (!list.length) return;
+  const run = async () => {
+    for (const n of list) {
+      const { results } = await db.prepare("SELECT endpoint, p256dh, auth FROM play_push WHERE member = ?").bind(n.member).all();
+      const gone = await sendPush(db, results, { title: n.title, body: n.body, url: `${origin}/play/?match=${match.id}`, tag: match.id },
+        { subject: origin, fetchFn: opts.pushFetch || fetch });
+      for (const e of gone) await db.prepare("DELETE FROM play_push WHERE endpoint = ?").bind(e).run();
+    }
+  };
+  // After the answer when the Worker can wait for it; otherwise before.
+  const done = run().catch(err => console.log(`Notifications failed: ${err.message}`));
+  if (opts.waitUntil) opts.waitUntil(done); else await done;
+}
+
+async function handlePush(request, db, viewer, action) {
+  if (request.method === "GET" && !action) {
+    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM play_push WHERE member = ?").bind(viewer.id).first();
+    return json({ publicKey: (await vapidKeys(db)).publicKey, phones: n });
+  }
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (!isFamily(viewer)) return json({ error: "Only the family's players hear about their moves" }, 403);
+  const body = await request.json().catch(() => null);
+  if (!body) return json({ error: "Body is not valid JSON" }, 400);
+  if (action === "off") {
+    await db.prepare("DELETE FROM play_push WHERE endpoint = ? AND member = ?").bind(String(body.endpoint || ""), viewer.id).run();
+    return json({ ok: true });
+  }
+  const s = body.subscription || {};
+  const keys = s.keys || {};
+  if (typeof s.endpoint !== "string" || !/^https:\/\//.test(s.endpoint) || s.endpoint.length > 1000) return json({ error: "subscription.endpoint: the push service's https:// address" }, 400);
+  if (typeof keys.p256dh !== "string" || typeof keys.auth !== "string" || keys.p256dh.length > 200 || keys.auth.length > 100) return json({ error: "subscription.keys: p256dh and auth" }, 400);
+  await db.prepare(`INSERT INTO play_push (endpoint, member, p256dh, auth, created_at) VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(endpoint) DO UPDATE SET member = excluded.member, p256dh = excluded.p256dh, auth = excluded.auth`)
+    .bind(s.endpoint, viewer.id, keys.p256dh, keys.auth, Date.now()).run();
+  return json({ ok: true });
+}
+
 /** Routes under /api/household/play. Returns a Response, or null when the path isn't ours. */
-export async function handlePlay(request, env, hub, db, who, path, now) {
+export async function handlePlay(request, env, hub, db, who, path, now, opts = {}) {
+  const push = path.match(/^\/play\/push(?:\/(off))?$/);
+  if (push) {
+    if (!who.viewer) return json({ error: who.problem }, hub.access ? 403 : 503);
+    return handlePush(request, db, who.viewer, push[1] || null);
+  }
+  const origin = new URL(request.url).origin;
   const m = path.match(/^\/play(?:\/([^/]+)(?:\/(move|picture|stop))?)?$/);
   if (!m) return null;
   const [, id, action] = m;
@@ -143,7 +224,9 @@ export async function handlePlay(request, env, hub, db, who, path, now) {
     await db.prepare(`INSERT INTO play_matches (id, game, players, state, status, turn, winners, version, moves, picture, created_at, created_by, updated_at, updated_by)
                       VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, NULL, ?, ?, ?, ?)`)
       .bind(matchId, game.id, JSON.stringify(ids), JSON.stringify(state), s.status, s.turn, JSON.stringify(s.winners), now, viewer.id, now, viewer.id).run();
-    return json({ match: matchFromRow(hub, await db.prepare("SELECT * FROM play_matches WHERE id = ?").bind(matchId).first()) });
+    const created = matchFromRow(hub, await db.prepare("SELECT * FROM play_matches WHERE id = ?").bind(matchId).first());
+    await notify(env, db, origin, null, created, viewer.id, opts);
+    return json({ match: created });
   }
 
   if (!ID_RE.test(id)) return json({ error: "No such game" }, 404);
@@ -199,5 +282,6 @@ export async function handlePlay(request, env, hub, db, who, path, now) {
     .bind(JSON.stringify(state), s.status, s.turn, JSON.stringify(s.winners), now, viewer.id, id, match.version).run();
   const after = matchFromRow(hub, await db.prepare("SELECT * FROM play_matches WHERE id = ?").bind(id).first());
   if (!done.meta?.changes) return json({ error: "Someone moved first. Here's the board now", match: after }, 409);
+  await notify(env, db, origin, match, after, viewer.id, opts);
   return json({ match: after });
 }

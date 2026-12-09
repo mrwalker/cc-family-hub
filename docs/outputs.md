@@ -129,7 +129,8 @@ on a phone and from the hub page's Household button. See
 ## game-apps
 
 `/play/` is where the family plays games on the hub, a move at a time, from the hub page's
-**Games** button; see [games.md](games.md#playing-on-the-hub). A game you publish can also
+**Games** button. It's also an app for each person's phone, which can tell them when it's
+their move; see [games.md](games.md#playing-on-the-hub). A game you publish can also
 have its own page in your hub repo (`public/<game>/`), reading everything the game
 published. The game's cards link to it. See [games.md](games.md#a-games-app).
 

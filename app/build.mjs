@@ -236,7 +236,7 @@ const tripApps = (Array.isArray(hub.tripApps) ? hub.tripApps : []).map((t, i) =>
   const at = `hub.tripApps[${i}]`;
   if (typeof t?.trip !== "string") fail("family.yaml", `${at}.trip`, "required (the trip's id: on /household/ › Trips, or in trips.yaml)");
   if (!/^\/[a-z0-9-]+\/$/.test(t?.path ?? "")) fail("family.yaml", `${at}.path`, `expected "/<dir>/", got ${JSON.stringify(t?.path)}`);
-  if (["/trip-app/", "/api/", "/household/", "/grocery/", "/icons/"].includes(t?.path)) fail("family.yaml", `${at}.path`, `${t.path} is reserved by the hub`);
+  if (["/trip-app/", "/api/", "/household/", "/grocery/", "/play/", "/icons/"].includes(t?.path)) fail("family.yaml", `${at}.path`, `${t.path} is reserved by the hub`);
   if (!ID_RE.test(t?.appId ?? "")) fail("family.yaml", `${at}.appId`, "expected a lowercase id");
   else if (t.appId.length > 40) fail("family.yaml", `${at}.appId`, "longer than 40 characters");
   const extra = strings(t?.guests);
@@ -407,6 +407,7 @@ for (const t of tripApps) cpSync(join(root, t.path), join(SITE, t.path), { recur
 if (existsSync(join(root, "public"))) cpSync(join(root, "public"), SITE, { recursive: true });
 writeHomeScreen();
 writeGroceryApp();
+writePlayApp();
 console.log(`Hub site: hub page + ${tripApps.length} trip apps → .generated/site/`);
 
 /**
@@ -443,6 +444,31 @@ function writeHomeScreen() {
       .replace(/(<meta name="apple-mobile-web-app-title" content=")Family Hub(")/, `$1${attr(shortName)}$2`);
     writeFileSync(p, html);
   }
+}
+
+/**
+ * The Games app (/play/, docs/games.md#on-your-phone): the same for every family, like the
+ * grocery app. Its own home-screen icon, and a service worker named for this build.
+ */
+function writePlayApp() {
+  const dir = join(SITE, "play");
+  if (!existsSync(join(dir, "index.html"))) return;
+  writeFileSync(join(dir, "manifest.webmanifest"), JSON.stringify({
+    name: "Games",
+    short_name: "Games",
+    start_url: "/play/",
+    scope: "/play/",
+    display: "standalone",
+    background_color: "#0b0c10",
+    theme_color: "#0b0c10",
+    icons: [
+      { src: "/play/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/play/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/play/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  }, null, 2) + "\n");
+  const sw = join(dir, "sw.js");
+  if (existsSync(sw)) writeFileSync(sw, readFileSync(sw, "utf8").replace('"hub-play-v0"', `"hub-play-v${Date.now()}"`));
 }
 
 /**
