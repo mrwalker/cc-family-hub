@@ -139,7 +139,7 @@ pipeline reports each output on its own line and carries on with the others.
 ## Adding a game to play on the hub
 
 A game is one file in `app/public/play/games/` and a line in its `index.js`
-([games.md](games.md#adding-a-game)), with a test of its rules in `test/play.test.js`.
+([games.md](games.md#adding-a-game)), with a test of its rules in `test/play.test.js` or `test/board-games.test.js`.
 
 Add only games nobody owns or games of your own design. Rules can't be copyrighted, but a
 game's name, artwork, board and rulebook can be, and many names are trademarks. A classic

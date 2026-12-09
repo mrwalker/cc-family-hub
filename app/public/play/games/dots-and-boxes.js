@@ -17,6 +17,7 @@ export const name = "Dots and boxes";
 export const emoji = "🔲";
 export const players = { min: 2, max: 4 };
 export const howTo = "Tap between two dots, then Draw. Close a box to take it and go again. Most boxes wins.";
+export const verb = "Draw";
 
 const SIZE = { 2: [5, 4], 3: [6, 5], 4: [7, 5] };   // boxes across, down
 

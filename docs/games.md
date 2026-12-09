@@ -2,7 +2,8 @@
 
 The `games` component shows two kinds of game:
 
-- **Games you play on the hub**, one move at a time: four in a row and dots and boxes.
+- **Games you play on the hub**, one move at a time: four in a row, dots and boxes,
+  checkers, Reversi, chess and Go.
   Whose move it is shows on every screen, over a picture of the board. See
   [Playing on the hub](#playing-on-the-hub).
 - **Games you publish**: an event that's on, a goal, a highlight. Anything that can write a
@@ -22,10 +23,18 @@ start. The order you pick people in is the order they play.
 |------|---------|-------------|
 | Four in a row | 2 | Drop a disc in a column. Four in a line wins: across, down or diagonally |
 | Dots and boxes | 2 to 4 | Draw a line between two dots. Close a box to take it and go again. Most boxes wins |
+| Checkers | 2 | English draughts on the dark squares. Jumping is a must, and a jump goes on while it can. The far row crowns a king. Take every piece, or leave the other side no move, to win |
+| Reversi | 2 | Place a disc that traps a line of the other color: the line flips. No move, and you pass by yourself. Most discs wins |
+| Chess | 2 | The full rules, with castling, en passant and promotion (to a queen). Checkmate wins; stalemate, fifty quiet moves, a position three times, or too little left to mate is a draw. **Resign** gives up |
+| Go | 2 | A 9 × 9 board. Captures, no suicide, and ko. **Pass** when there's nothing worth playing; two passes in a row score the board as it stands (stones plus surrounded points, and 6.5 to White), so capture the stones that can't live first |
+
+The first player picked plays the first side: White in chess, Black in checkers, Reversi and Go.
 
 Moves are made from any screen that shows the hub page: the wall tablet, a phone, a laptop.
-Tap where you want to go, and the move is shown before it's made: **Drop** or **Draw** makes
-it, **Cancel** doesn't. Anyone in the family can move for whoever's turn it is, since a wall
+Tap where you want to go, and the move is shown before it's made: **Drop**, **Draw**, **Move**
+or **Play** makes it, **Cancel** doesn't. In chess and checkers, tap the piece first: the
+board shows where it can go, and the next tap puts it there (each landing of a jump in
+turn). Anyone in the family can move for whoever's turn it is, since a wall
 tablet is one sign-in for everybody, as with chores. The hub keeps who made each move.
 Guests can watch but not play.
 
@@ -65,8 +74,12 @@ which can't read it. **Turn off** on the app stops them for that phone.
 Each game is one file in [`app/public/play/games/`](../app/public/play/games/), listed in
 its `index.js`. The file has the rules (`setup`, `turn`, `check`, `apply`, `result`,
 `summary`), which the Worker runs to check each move, and the drawing (`draw`, `hit`),
-which the page uses. Games here are classics nobody owns or designs of our own: see
-[contributing.md](contributing.md) before adding one.
+which the page uses. A game can also give its button's word (`verb`), its sides' names and
+colors (`sides`, for White and Black), a square board (`aspect`), buttons for moves made off
+the board (`actions`: Pass, Resign), and moves of more than one tap (`hit` returns
+`partial: true` until the move is whole). `index.js` lists them all. Games here are
+classics nobody owns or designs of our own: see [contributing.md](contributing.md) before
+adding one.
 
 ## Publishing
 

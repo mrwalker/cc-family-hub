@@ -75,10 +75,10 @@ function setup() {
 test("a game on the hub: start it, take turns from any screen, and it ends", D1, async () => {
   const { call } = setup();
   const home = await call("sam", "/play");
-  assert.deepEqual(home.body.games.map(g => g.id), ["four-in-a-row", "dots-and-boxes"]);
+  assert.deepEqual(home.body.games.map(g => g.id), ["four-in-a-row", "dots-and-boxes", "checkers", "reversi", "chess", "go"]);
   assert.deepEqual(home.body.matches, []);
 
-  assert.equal((await call("sam", "/play", { body: { game: "chess", players: ["sam", "alex"] } })).body.error, "game: one of four-in-a-row, dots-and-boxes");
+  assert.equal((await call("sam", "/play", { body: { game: "backgammon", players: ["sam", "alex"] } })).body.error, "game: one of four-in-a-row, dots-and-boxes, checkers, reversi, chess, go");
   assert.equal((await call("sam", "/play", { body: { game: "four-in-a-row", players: ["sam"] } })).body.error, "players: Four in a row is for 2 players");
   assert.equal((await call("sam", "/play", { body: { game: "four-in-a-row", players: ["sam", "pat"] } })).body.error, 'players: "pat" isn\'t in the family');
   assert.equal((await call("pat", "/play", { body: { game: "four-in-a-row", players: ["sam", "alex"] } })).status, 403, "a guest watches");

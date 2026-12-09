@@ -79,7 +79,8 @@ const params = new URLSearchParams(location.search);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let home = null;      // GET /api/household/play
 let match = null;     // the match on screen
-let hint = null;      // the move picked but not yet made
+let hint = null;      // the move picked but not yet made, or a piece picked up (hint.partial)
+let hintLabel = null; // the button for it, when it came from one of the game's actions (Pass)
 let busy = false;
 let pollTimer = null;
 let picking = false;  // choosing a game to start: the list doesn't refresh under you
@@ -232,7 +233,7 @@ function showMatch() {
   const turnIndex = m.players.findIndex(p => p.id === m.turn);
   const scores = m.state && m.state.scores;
   $main.innerHTML = `<h1>${g.emoji} ${esc(m.name)}</h1>
-    <div class="players">${m.players.map((p, i) => `<span class="${i === turnIndex ? "up" : ""}"><i style="background:${esc(colorsOf(m)[i])}"></i>${esc(p.name)}${scores ? " · " + scores[i] : ""}</span>`).join("")}</div>
+    <div class="players">${m.players.map((p, i) => `<span class="${i === turnIndex ? "up" : ""}"><i style="background:${esc(g.sides ? g.sides[i].color : colorsOf(m)[i])}${g.sides ? ";box-shadow:0 0 0 1px #9a9aa6" : ""}"></i>${esc(p.name)}${g.sides ? ` <small class="muted">${esc(g.sides[i].name)}</small>` : ""}${scores ? " · " + scores[i] : ""}</span>`).join("")}</div>
     <div class="status">${esc(headline(m))}</div>
     <div id="note" class="note"></div>
     <div class="board"><canvas id="board"></canvas></div>
@@ -242,7 +243,7 @@ function showMatch() {
   const canvas = document.getElementById("board");
   const size = () => {
     const w = canvas.parentNode.clientWidth;
-    const h = Math.min(Math.round(w * 0.62), Math.max(260, window.innerHeight - 300));
+    const h = Math.min(Math.round(w * (g.aspect || 0.62)), Math.max(260, window.innerHeight - 300));
     const dpr = window.devicePixelRatio || 1;
     canvas.style.height = h + "px";
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
@@ -254,8 +255,11 @@ function showMatch() {
     if (m.status !== "playing" || busy) return;
     const r = canvas.getBoundingClientRect();
     const dpr = canvas.width / r.width;
-    const move = g.hit(m.state, (ev.clientX - r.left) * dpr, (ev.clientY - r.top) * dpr, canvas.width, canvas.height);
-    hint = move && !g.check(m.state, move) ? move : null;
+    // A game whose move takes two taps or more (chess, checkers) returns { …, partial: true }
+    // for a piece picked up; the board shows where it can go and the next tap finishes it.
+    const move = g.hit(m.state, (ev.clientX - r.left) * dpr, (ev.clientY - r.top) * dpr, canvas.width, canvas.height, hint);
+    hint = move && (move.partial || !g.check(m.state, move)) ? move : null;
+    hintLabel = null;
     g.draw(canvas, m.state, colorsOf(m), hint);
     drawActions();
   };
@@ -280,10 +284,24 @@ function drawActions() {
     };
     return;
   }
-  if (!hint) { act.innerHTML = `<span class="muted">${esc(nameOf(m, m.turn))}, tap the board</span>`; return; }
-  const verb = m.game === "four-in-a-row" ? "Drop" : "Draw";
-  act.innerHTML = `<button class="go" id="make">${verb} for ${esc(nameOf(m, m.turn))}</button><button class="ghost" id="undo">Cancel</button>`;
-  document.getElementById("undo").onclick = () => { hint = null; showMatch(); };
+  const extra = g.actions ? g.actions(m.state) : [];
+  if (!hint) {
+    act.innerHTML = `<span class="muted">${esc(nameOf(m, m.turn))}, tap the board</span>` + extra.map((a, i) => `<button class="ghost" data-a="${i}">${esc(a.label)}</button>`).join("");
+    for (const b of act.querySelectorAll("[data-a]")) b.onclick = () => {
+      const a = extra[Number(b.getAttribute("data-a"))];
+      hint = a.move; hintLabel = a.label;
+      drawActions();
+    };
+    return;
+  }
+  if (hint.partial) {
+    act.innerHTML = `<span class="muted">${esc(nameOf(m, m.turn))}, tap where it goes</span><button class="ghost" id="undo">Cancel</button>`;
+    document.getElementById("undo").onclick = () => { hint = null; showMatch(); };
+    return;
+  }
+  const verb = hintLabel || g.verb || "Play";
+  act.innerHTML = `<button class="go" id="make">${esc(verb)} for ${esc(nameOf(m, m.turn))}</button><button class="ghost" id="undo">Cancel</button>`;
+  document.getElementById("undo").onclick = () => { hint = null; hintLabel = null; showMatch(); };
   document.getElementById("make").onclick = () => makeMove(hint);
 }
 
@@ -291,8 +309,8 @@ function makeMove(move) {
   if (busy) return;
   busy = true;
   api(`/${match.id}/move`, { move, version: match.version })
-    .then(d => { match = d.match; hint = null; busy = false; showMatch(); return sendPicture(match); })
-    .catch(e => { busy = false; hint = null; if (e.match) { match = e.match; showMatch(); } note(e.message); });
+    .then(d => { match = d.match; hint = null; hintLabel = null; busy = false; showMatch(); return sendPicture(match); })
+    .catch(e => { busy = false; hint = null; hintLabel = null; if (e.match) { match = e.match; showMatch(); } note(e.message); });
 }
 
 /** A picture of the board for every screen's card: the board alone, on a clear background. */

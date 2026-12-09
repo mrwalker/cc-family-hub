@@ -14,6 +14,7 @@ export const name = "Four in a row";
 export const emoji = "🔴";
 export const players = { min: 2, max: 2 };
 export const howTo = "Tap a column to drop a disc, then Drop. Four in a line wins: across, down or diagonally.";
+export const verb = "Drop";
 
 const COLS = 7, ROWS = 6;
 
