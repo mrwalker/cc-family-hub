@@ -75,6 +75,8 @@ export function createHub(config) {
     // The Google Calendar that booked household appointments go on (household-calendar.js).
     householdCalendar: config.householdCalendar ?? null,
     photosAlbum: config.photos?.icloudAlbum ?? null,
+    // Which house each Bird Buddy feeder is at: feeder name → house name (birds.js placeFor).
+    birdFeeders: config.birdBuddy?.feeders ?? null,
     // The family's assistant: which channel may touch what, and who's who there (agent.js).
     agent: config.agent ?? null,
     // A public, read-only showcase: fixture calendar, one viewer, no writes (demo.js).

@@ -345,7 +345,7 @@ interface Health {
   serverTime: string; build: { toolkit: string; builtAt: string } | null; schema: { code: number; db: number | null };
   data: Record<string, { publishedAt: string | null } | null>; bindings: Record<string, boolean>; secrets: Record<string, boolean>;
   agent: { configured: boolean; channels: number; lastWriteAt: string | null };
-  birds?: { fetchedAt: string | null; species: number; error: string | null } | null; tripApps: { trip: string; path: string; known: boolean | null }[];
+  birds?: { fetchedAt: string | null; species: number; error: string | null; feeders?: { name: string; house: string | null }[]; unmatched?: string[] } | null; tripApps: { trip: string; path: string; known: boolean | null }[];
 }
 
 /** Checks the live hub without an assistant's judgment. Returns the number of problems. */
@@ -375,6 +375,8 @@ async function doctor(flags: Flags): Promise<number> {
     const hours = h.birds.fetchedAt ? (now - Date.parse(h.birds.fetchedAt)) / 3_600_000 : null;
     check(hours != null && hours <= 2, `Bird Buddy read ${hours?.toFixed(1)} hours ago (${plural(h.birds.species, "species", "species")} this week)`,
       `Bird Buddy ${hours == null ? "hasn't been read yet" : `was last read ${hours.toFixed(0)} hours ago`}${h.birds.error ? `: ${h.birds.error}` : ". The Worker's cron trigger reads it every half hour; check wrangler.jsonc triggers and the Worker's logs"}`);
+    for (const f of h.birds.feeders ?? []) if (f.house) note(`Bird Buddy feeder "${f.name}" is at ${f.house}`);
+    for (const u of h.birds.unmatched ?? []) check(false, "", `inputs.bird-buddy.feeders in family.yaml: ${u}`);
   }
   for (const a of h.tripApps) check(a.known !== false, `trip app ${a.path} belongs to trip "${a.trip}"`, `trip app ${a.path} names trip "${a.trip}", which the hub doesn't have. Fix hub.tripApps in family.yaml or add the trip on /household/ › Trips`);
   return problems;

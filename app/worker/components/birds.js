@@ -1,17 +1,22 @@
 /**
  * birds: one card per species at the family's Bird Buddy feeder this week, newest visit
- * first, over its newest photo (a different one each turn when there are several).
+ * first (one per feeder it visited), over its newest photo (a different one each turn when there are several).
  * Fed by the bird-buddy input (birds.js). No account set up, or no visits this week:
  * no cards.
  *
- *   data: { bird: { id, name, visits, lastVisit, seen, newSpecies },
+ *   data: { bird: { id, name, visits, lastVisit, seen, newSpecies, feeder: { id, name } | null,
+ *                   place: { id, name } | null, where },
  *           photo: { url } | null, next: [] }
  *
+ * A species at two feeders has a card for each. `place` is the feeder's house, from
+ * family.yaml's inputs.bird-buddy.feeders. `where` is what the card says: the house's name,
+ * else the feeder's; null when the account has only one feeder.
  * `seen` is when it last visited, for people: "Today, 2:14 PM", "Yesterday", "Mon, Dec 7".
  * `visits` counts its postcards this week, or null.
  */
 
 import { ymd, addDays, dateLabel, timeLabel } from "../util.js";
+import { placeFor } from "../birds.js";
 
 export const id = "birds";
 
@@ -29,17 +34,31 @@ export function seenLabel(iso, ctx) {
   return dateLabel(day, ctx.locale, { weekday: "short", month: "short", day: "numeric" });
 }
 
+/**
+ * Where a bird was, for people: its feeder's house (family.yaml inputs.bird-buddy.feeders),
+ * else the feeder's own name. Null when there's only one feeder, where it goes without saying.
+ */
+function whereOf(b, list, ctx, places) {
+  if (!b.feeder) return { where: null, place: null };
+  const place = placeFor(b.feeder, ctx.hub.birdFeeders, places);
+  const several = new Set([...(list.feeders ?? []).map(f => f.id), ...list.birds.map(x => x.feeder?.id).filter(Boolean)]).size > 1;
+  return { where: several ? (place?.name ?? b.feeder.name) : null, place: place ? { id: place.id, name: place.name } : null };
+}
+
 export async function cards(ctx) {
   const list = await ctx.birds();
   const birds = (list?.birds ?? []).filter(b => b?.id && b.name);
+  if (!birds.length) return [];
+  const places = ctx.hub.birdFeeders ? await ctx.places() : null;
   return birds.map(b => {
     const cardId = `birds:${b.id}`;
     const photo = b.photos?.length ? b.photos[ctx.turn % b.photos.length] : null;
     const url = photo ? `${ctx.image(cardId)}?v=${encodeURIComponent(photo.id)}` : null;
     const seen = b.lastVisit ? seenLabel(b.lastVisit, ctx) : "";
     const visits = Number.isFinite(b.visits) ? b.visits : null;
-    const detail = b.newSpecies ? `New to the feeder · ${seen}`
-      : [seen, visits > 1 ? `${visits} visits this week` : null].filter(Boolean).join(" · ");
+    const { where, place } = whereOf(b, list, ctx, places);
+    const detail = [b.newSpecies ? "New to the feeder" : null, where, seen, !b.newSpecies && visits > 1 ? `${visits} visits this week` : null]
+      .filter(Boolean).join(" · ");
     return {
       id: cardId,
       title: "At the feeder",
@@ -51,7 +70,8 @@ export async function cards(ctx) {
         ...(url ? { image: url } : {}),
       },
       data: {
-        bird: { id: b.id, name: b.name, visits, lastVisit: b.lastVisit ?? null, seen, newSpecies: b.newSpecies === true },
+        bird: { id: b.id, name: b.name, visits, lastVisit: b.lastVisit ?? null, seen, newSpecies: b.newSpecies === true,
+                feeder: b.feeder ?? null, place, where },
         photo: url ? { url } : null,
         next: [],
       },

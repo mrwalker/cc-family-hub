@@ -1923,7 +1923,7 @@ function portraitShower(component) {
     if (photo) { $p("blur").src = photo.url; $p("photo").src = photo.url; }
     $p("name").textContent = who.name || card.glance.headline;
     $p("age").textContent = d.pet ? [who.species, who.age].filter(Boolean).join(" · ")
-      : d.bird ? [who.newSpecies ? "New to the feeder" : null, who.seen, who.visits > 1 ? `${who.visits} visits this week` : null].filter(Boolean).join(" · ")
+      : d.bird ? [who.newSpecies ? "New to the feeder" : null, who.where, who.seen, !who.newSpecies && who.visits > 1 ? `${who.visits} visits this week` : null].filter(Boolean).join(" · ")
       : (who.address || "");
     $p("next").innerHTML = (d.next || []).map(n =>
       `<div class="portrait-item${n.overdue ? " overdue" : ""}">${esc(n.emoji)} ${esc(n.title)} <span class="when">· ${esc(n.when)}${n.note ? ` · ${esc(n.note)}` : ""}</span></div>`).join("")

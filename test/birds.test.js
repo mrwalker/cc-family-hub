@@ -1,23 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { birdsFromFeed, visitOf, photoOf, refreshBirds, warmBirds, birdPhoto, birdsHealth, linkExpires, REFRESH_MS } from "../app/worker/birds.js";
+import { birdsFromFeed, visitOf, photoOf, placeFor, refreshBirds, warmBirds, birdPhoto, birdsHealth, linkExpires, REFRESH_MS } from "../app/worker/birds.js";
 import { cards, seenLabel } from "../app/worker/components/birds.js";
-import { memoryKV, ctxWith } from "./helpers.js";
+import { memoryKV, ctxWith, HUB } from "./helpers.js";
 
 const NOW = Date.parse("2027-06-21T19:00:00Z");           // noon Pacific
 const exp = ms => Math.floor(ms / 1000);
 const img = (id, at, expires = NOW + 3_600_000) =>
   ({ __typename: "MediaImage", id, createdAt: at, thumbnailUrl: `https://media.example/${id}-t.jpg`, contentUrl: `https://media.example/${id}.jpg?Expires=${exp(expires)}&Signature=x` });
 const sp = name => ({ __typename: "SpeciesBird", id: `s-${name}`, name });
-const postcard = (id, at, names, medias, { unlocked = [] } = {}) => ({
-  __typename: "FeedItemNewPostcard", id, createdAt: at, medias,
+const postcard = (id, at, names, medias, { unlocked = [], feeder = null } = {}) => ({
+  __typename: "FeedItemNewPostcard", id, createdAt: at, medias, feeder,
   sightingReportPreview: { sightings: [
     ...names.map(n => ({ __typename: unlocked.includes(n) ? "SightingRecognizedBirdUnlocked" : "SightingRecognizedBird", species: sp(n) })),
     { __typename: "SightingCantDecideWhichBird" },
   ] },
 });
 /** A Bird Buddy that answers sign-in, collections and each collection's media; counts calls. */
-function fakeBirdBuddy({ feed = [], pageSize = 50, password = "pw", expireTokens = false, social = false } = {}) {
+function fakeBirdBuddy({ feed = [], feeders = [], pageSize = 50, password = "pw", expireTokens = false, social = false } = {}) {
   const calls = [];
   let tokenN = 0;
   const fetchImpl = async (url, init = {}) => {
@@ -42,7 +42,7 @@ function fakeBirdBuddy({ feed = [], pageSize = 50, password = "pw", expireTokens
       const from = variables.after ? Number(variables.after) : 0;
       const page = feed.slice(from, from + pageSize);
       const more = from + pageSize < feed.length;
-      return answer({ me: { feed: { edges: page.map(node => ({ node })), pageInfo: { hasNextPage: more, endCursor: more ? String(from + pageSize) : null } } } });
+      return answer({ me: { feeders, feed: { edges: page.map(node => ({ node })), pageInfo: { hasNextPage: more, endCursor: more ? String(from + pageSize) : null } } } });
     }
     throw new Error(`unexpected ${op}`);
   };
@@ -160,4 +160,83 @@ test("a card per species this week, over its photo, saying when it came", async 
   assert.deepEqual(await cards(ctxWith({ birds: null })), [], "no account: no cards");
   assert.deepEqual(await cards(ctxWith({ birds: { fetchedAt: NOW, birds: [] } })), []);
   assert.equal(seenLabel("2027-06-15T16:00:00.000Z", ctx), "Tue, Jun 15");
+});
+
+const BACKYARD = { __typename: "FeederForOwner", id: "aaaaaaaa-1111-4000-8000-000000000001", name: "Backyard Bird Buddy" };
+const CABIN = { __typename: "FeederForMember", id: "bbbbbbbb-2222-4000-8000-000000000002", name: "Cabin Bird Buddy" };
+
+test("a species at two feeders is a bird at each, and the list keeps the account's feeders", async () => {
+  const bb = fakeBirdBuddy({ feeders: [BACKYARD, CABIN, { __typename: "FeederForMemberPending" }], feed: [
+    postcard("f1", "2027-06-21T15:00:00.000Z", ["Blue Jay"], [img("p1", "2027-06-21T15:00:00.000Z")], { feeder: BACKYARD }),
+    postcard("f2", "2027-06-21T16:00:00.000Z", ["Blue Jay"], [img("p2", "2027-06-21T16:00:00.000Z")], { feeder: CABIN }),
+    postcard("f3", "2027-06-20T16:00:00.000Z", ["Blue Jay"], [img("p3", "2027-06-20T16:00:00.000Z")], { feeder: CABIN }),
+  ] });
+  const list = await refreshBirds(envWith(), { now: NOW, fetchImpl: bb.fetchImpl });
+  assert.deepEqual(list.feeders.map(f => f.name), ["Backyard Bird Buddy", "Cabin Bird Buddy"], "a pending invitation isn't a feeder");
+  assert.deepEqual(list.birds.map(b => [b.id, b.feeder.name, b.visits]), [["blue-jay-bbbbbbbb", "Cabin Bird Buddy", 2], ["blue-jay-aaaaaaaa", "Backyard Bird Buddy", 1]]);
+});
+
+test("a feeder's house is found by name, either way round, or by id", () => {
+  const places = [{ id: "place-home1", name: "Home" }, { id: "place-cabin", name: "The Cabin" }];
+  const feeder = { id: CABIN.id, name: CABIN.name };
+  assert.equal(placeFor(feeder, { "Cabin Bird Buddy": "the cabin" }, places).id, "place-cabin");
+  assert.equal(placeFor(feeder, { [CABIN.id]: "place-cabin" }, places).id, "place-cabin");
+  assert.equal(placeFor(feeder, { "Cabin Bird Buddy": "Lake House" }, places), null);
+  assert.equal(placeFor(feeder, null, places), null);
+});
+
+test("with two feeders, each card says which house; with one, it goes without saying", async () => {
+  const birds = [
+    { id: "blue-jay-bbbbbbbb", name: "Blue Jay", feeder: { id: CABIN.id, name: CABIN.name }, visits: 2, lastVisit: "2027-06-21T16:00:00.000Z", newSpecies: false, photos: [] },
+    { id: "blue-jay-aaaaaaaa", name: "Blue Jay", feeder: { id: BACKYARD.id, name: BACKYARD.name }, visits: 1, lastVisit: "2027-06-21T15:00:00.000Z", newSpecies: true, photos: [] },
+  ];
+  const feeders = [{ id: CABIN.id, name: CABIN.name }, { id: BACKYARD.id, name: BACKYARD.name }];
+  const ctx = ctxWith({ birds: { fetchedAt: NOW, feeders, birds }, places: [{ id: "place-cabin", name: "The Cabin" }],
+    hub: { ...HUB, birdFeeders: { "Cabin Bird Buddy": "The Cabin" } } });
+  const got = await cards(ctx);
+  assert.deepEqual(got.map(c => c.glance.detail), [
+    "The Cabin · Today, 9:00 AM · 2 visits this week",
+    "New to the feeder · Backyard Bird Buddy · Today, 8:00 AM",
+  ], "a feeder without a house says its own name");
+  assert.deepEqual(got[0].data.bird.place, { id: "place-cabin", name: "The Cabin" });
+  assert.equal(got[1].data.bird.place, null);
+  const one = await cards(ctxWith({ birds: { fetchedAt: NOW, feeders: [feeders[0]], birds: [birds[0]] } }));
+  assert.equal(one[0].glance.detail, "Today, 9:00 AM · 2 visits this week");
+  assert.equal(one[0].data.bird.where, null);
+});
+
+test("the health check gives each feeder's house and the names in family.yaml that match nothing", async () => {
+  const kv = memoryKV({ "birds:list": { fetchedAt: NOW, feeders: [{ id: CABIN.id, name: CABIN.name }, { id: BACKYARD.id, name: BACKYARD.name }], birds: [] } });
+  const h = await birdsHealth(envWith(kv), {
+    houses: { "Cabin Bird Buddy": "The Cabin", "Backyard Bird Buddy": "Main House", "Porch Bird Buddy": "Home" },
+    places: [{ id: "place-cabin", name: "The Cabin" }, { id: "place-home1", name: "Home" }],
+  });
+  assert.deepEqual(h.feeders, [{ name: "Cabin Bird Buddy", house: "The Cabin" }, { name: "Backyard Bird Buddy", house: null }]);
+  assert.deepEqual(h.unmatched, [
+    'house "Main House" (for feeder "Backyard Bird Buddy") isn\'t one of the hub\'s houses ("The Cabin", "Home")',
+    'feeder "Porch Bird Buddy" isn\'t on this Bird Buddy account (it has "Cabin Bird Buddy", "Backyard Bird Buddy")',
+  ]);
+});
+
+test("the build takes inputs.bird-buddy.feeders, and says what's wrong with it", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { cpSync, mkdtempSync, readFileSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const build = inputs => {
+    const root = mkdtempSync(join(tmpdir(), "hub-birds-"));
+    cpSync(join(repo, "workspace.example"), join(root, "workspace"), { recursive: true });
+    const fy = join(root, "workspace", "family.yaml");
+    writeFileSync(fy, readFileSync(fy, "utf8").replace(/^inputs:\n/m, `inputs:\n${inputs}`));
+    execFileSync(process.execPath, [join(repo, "app", "build.mjs")], { cwd: root, stdio: "pipe" });
+    return JSON.parse(readFileSync(join(root, ".generated", "hub-config.json"), "utf8"));
+  };
+  assert.deepEqual(build('  bird-buddy:\n    feeders:\n      "Cabin Bird Buddy": "The Cabin"\n').birdBuddy, { feeders: { "Cabin Bird Buddy": "The Cabin" } });
+  assert.equal(build("  bird-buddy: {}\n").birdBuddy, null);
+  assert.throws(() => build('  bird-buddy:\n    feeders:\n      "Cabin Bird Buddy": 3\n'),
+    e => String(e.stderr).includes("family.yaml: inputs.bird-buddy.feeders.Cabin Bird Buddy: expected a house's name on /household/"));
+  assert.throws(() => build("  bird-buddy:\n    feeder: {}\n"),
+    e => String(e.stderr).includes("family.yaml: inputs.bird-buddy.feeder: unknown setting. Expected feeders"));
 });
