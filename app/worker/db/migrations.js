@@ -424,6 +424,30 @@ export const MIGRATIONS = [
       `CREATE INDEX IF NOT EXISTS trip_photos_trip ON trip_photos (trip_id, created_at)`,
     ],
   },
+  {
+    // v2.26: games played on the hub, one move at a time (play.js). The board's picture
+    // waits in HUB_DATA under play-picture:<id>.
+    version: 15,
+    statements: [
+      `CREATE TABLE IF NOT EXISTS play_matches (
+         id TEXT PRIMARY KEY,
+         game TEXT NOT NULL,
+         players TEXT NOT NULL,
+         state TEXT NOT NULL,
+         status TEXT NOT NULL,
+         turn TEXT,
+         winners TEXT,
+         version INTEGER NOT NULL,
+         moves INTEGER NOT NULL DEFAULT 0,
+         picture TEXT,
+         created_at INTEGER NOT NULL,
+         created_by TEXT,
+         updated_at INTEGER NOT NULL,
+         updated_by TEXT
+       )`,
+      `CREATE INDEX IF NOT EXISTS play_matches_status ON play_matches (status, updated_at)`,
+    ],
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

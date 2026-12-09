@@ -136,6 +136,17 @@ install, troubleshooting, developing. List it in [outputs.md](outputs.md).
 `publishEvents`, `publishShoppingList`, or `sendNotification`). Throw on failure. The
 pipeline reports each output on its own line and carries on with the others.
 
+## Adding a game to play on the hub
+
+A game is one file in `app/public/play/games/` and a line in its `index.js`
+([games.md](games.md#adding-a-game)), with a test of its rules in `test/play.test.js`.
+
+Add only games nobody owns or games of your own design. Rules can't be copyrighted, but a
+game's name, artwork, board and rulebook can be, and many names are trademarks. A classic
+like dots and boxes or Go is fine. A published game under its own name (or renamed, with
+its look and board) isn't, and neither is a game built on someone else's characters. Give a
+classic with a trademarked name its generic one: Reversi, not the brand.
+
 ## The hub page and trip apps
 
 - Plain HTML, CSS, and JS, with no build step.

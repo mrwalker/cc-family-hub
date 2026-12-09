@@ -1,11 +1,54 @@
 # Games
 
-The `games` component shows what a family's games publish: an event that's on, a goal,
-a highlight. Anything that can write a JSON file can feed it: a script, the family's
-assistant, a game's own tools. The hub doesn't know any game. It shows the cards it's handed.
+The `games` component shows two kinds of game:
 
-A game can also have its own app: a page in the family's hub repo (`public/<game>/`), which
-reads everything the game published, including data meant only for that app.
+- **Games you play on the hub**, one move at a time: four in a row and dots and boxes.
+  Whose move it is shows on every screen, over a picture of the board. See
+  [Playing on the hub](#playing-on-the-hub).
+- **Games you publish**: an event that's on, a goal, a highlight. Anything that can write a
+  JSON file can feed it: a script, the family's assistant, a game's own tools. The hub
+  doesn't know these games. It shows the cards it's handed.
+
+A published game can also have its own app: a page in the family's hub repo
+(`public/<game>/`), which reads everything the game published, including data meant only
+for that app.
+
+## Playing on the hub
+
+Open **Games** at the top of the hub page (or `/play/`), pick a game and who's playing, and
+start. The order you pick people in is the order they play.
+
+| Game | Players | How it goes |
+|------|---------|-------------|
+| Four in a row | 2 | Drop a disc in a column. Four in a line wins: across, down or diagonally |
+| Dots and boxes | 2 to 4 | Draw a line between two dots. Close a box to take it and go again. Most boxes wins |
+
+Moves are made from any screen that shows the hub page: the wall tablet, a phone, a laptop.
+Tap where you want to go, and the move is shown before it's made: **Drop** or **Draw** makes
+it, **Cancel** doesn't. Anyone in the family can move for whoever's turn it is, since a wall
+tablet is one sign-in for everybody, as with chores. The hub keeps who made each move.
+Guests can watch but not play.
+
+The hub checks every move against the game's rules and keeps the match in the household
+database, so a game can go on for days. A board open on two screens stays in step: a move
+made on one shows on the other within a few seconds, and a move made on a board that's out
+of date is refused with the board as it is now.
+
+Every screen shows each game being played as a card: "Sam's move" over the board, with the
+score. A TV can't run the game, so after each move the page that made it sends the hub a
+picture of the board, and that's what the screens show. When a game ends, its card says who
+won for a day and a half. **Stop this game** ends one nobody's finishing; it has no card.
+
+Up to 20 games can be going at once. There's nothing to set up beyond the household
+database ([getting-started.md](getting-started.md)), which chores and household records use too.
+
+### Adding a game
+
+Each game is one file in [`app/public/play/games/`](../app/public/play/games/), listed in
+its `index.js`. The file has the rules (`setup`, `turn`, `check`, `apply`, `result`,
+`summary`), which the Worker runs to check each move, and the drawing (`draw`, `hit`),
+which the page uses. Games here are classics nobody owns or designs of our own: see
+[contributing.md](contributing.md) before adding one.
 
 ## Publishing
 
@@ -79,7 +122,9 @@ Limits: 20 games, 100 cards a game, and 1 MB for the whole file.
 
 ## In the stream
 
-Each card is one stream card with the id `games:<game>:<card>`. Every card of every game
+Each published card is one stream card with the id `games:<game>:<card>`, and each game
+being played on the hub is one with the id `games:<game>:<match>`, ahead of the published
+ones. Every card of every game
 takes its turn, one each pass: the games alternate, and within a game its groups alternate
 (the first of each group, then the second of each). So a game with twenty featured cards and
 two events doesn't show a run of featured ones, and two games share the time. The stream's
@@ -93,7 +138,7 @@ stream:
 ```
 
 The hub page has a **Games** tab while there are cards. It draws each card over its
-picture, with its lines and a link to the game's app. Tap the tab again for the next card:
+picture, with its lines and a link to the game's app (**Play** for a game on the hub). Tap the tab again for the next card:
 it goes through every card of every game, not just the ones in this pass.
 
 ## A game's app
