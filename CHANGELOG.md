@@ -5,6 +5,15 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.28.1: notifications clear when you open the game
+
+**Opening a game clears its "your move" notification**, whether or not you move. **The
+Games icon's badge** still counts the games waiting on you: it now updates with every
+notification, when you open a game and after you move, not only on the games list.
+**After a deploy, the Games app loads the new version** as soon as it has it, instead of
+showing the old page until the next time it's opened. A new game then works without closing
+the app first.
+
 ## v2.28.0: chess, checkers, Go and Reversi
 
 **Four more games to play on the hub: chess, checkers, Go and Reversi.** Start one from

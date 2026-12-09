@@ -138,13 +138,21 @@ export function notices(was, match, by) {
 }
 
 /** Sends a match's notices to the phones that asked, forgetting phones that have gone. */
+/** How many games are waiting on `member`: the number on the Games app's icon. */
+async function waitingOn(db, member) {
+  const r = await db.prepare("SELECT COUNT(*) AS n FROM play_matches WHERE status = 'playing' AND turn = ?").bind(member).first();
+  return r ? r.n : 0;
+}
+
 async function notify(env, db, origin, was, match, by, opts) {
   const list = notices(was, match, by);
   if (!list.length) return;
   const run = async () => {
     for (const n of list) {
       const { results } = await db.prepare("SELECT endpoint, p256dh, auth FROM play_push WHERE member = ?").bind(n.member).all();
-      const gone = await sendPush(db, results, { title: n.title, body: n.body, url: `${origin}/play/?match=${match.id}`, tag: match.id },
+      if (!results.length) continue;
+      const badge = await waitingOn(db, n.member);
+      const gone = await sendPush(db, results, { title: n.title, body: n.body, url: `${origin}/play/?match=${match.id}`, tag: match.id, badge },
         { subject: origin, fetchFn: opts.pushFetch || fetch });
       for (const e of gone) await db.prepare("DELETE FROM play_push WHERE endpoint = ?").bind(e).run();
     }
@@ -236,7 +244,7 @@ export async function handlePlay(request, env, hub, db, who, path, now, opts = {
 
   if (!action) {
     if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
-    return json({ match });
+    return json({ match, yours: await waitingOn(db, viewer.id) });
   }
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!isFamily(viewer)) return json({ error: "Only the family can play" }, 403);
@@ -263,7 +271,7 @@ export async function handlePlay(request, env, hub, db, who, path, now, opts = {
   if (action === "stop") {
     await db.prepare("UPDATE play_matches SET status = 'stopped', turn = NULL, version = version + 1, updated_at = ?, updated_by = ? WHERE id = ?")
       .bind(now, viewer.id, id).run();
-    return json({ match: matchFromRow(hub, await db.prepare("SELECT * FROM play_matches WHERE id = ?").bind(id).first()) });
+    return json({ match: matchFromRow(hub, await db.prepare("SELECT * FROM play_matches WHERE id = ?").bind(id).first()), yours: await waitingOn(db, viewer.id) });
   }
 
   // action === "move"
@@ -283,5 +291,5 @@ export async function handlePlay(request, env, hub, db, who, path, now, opts = {
   const after = matchFromRow(hub, await db.prepare("SELECT * FROM play_matches WHERE id = ?").bind(id).first());
   if (!done.meta?.changes) return json({ error: "Someone moved first. Here's the board now", match: after }, 409);
   await notify(env, db, origin, match, after, viewer.id, opts);
-  return json({ match: after });
+  return json({ match: after, yours: await waitingOn(db, viewer.id) });
 }
