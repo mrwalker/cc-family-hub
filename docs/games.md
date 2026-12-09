@@ -42,6 +42,24 @@ won for a day and a half. **Stop this game** ends one nobody's finishing; it has
 Up to 20 games can be going at once. There's nothing to set up beyond the household
 database ([getting-started.md](getting-started.md)), which chores and household records use too.
 
+### On your phone
+
+Games is also an app for each person's phone. Open `/play/` on the phone, signed in as
+yourself, and add it to the home screen (on an iPhone: **Share**, then **Add to Home
+Screen**). It opens to **Your move**: the games waiting on you, then the ones waiting on
+the others. Starting a game from your phone puts you first.
+
+Tap **Tell me when it's my move** and the phone gets a notification when it's your turn,
+when someone starts a game with you, and when a game you're in ends. Nobody hears about a
+move they made themselves. The app's icon shows how many games are waiting on you, where
+the phone supports badges. On an iPhone, notifications work from the home screen app
+(iOS 16.4 or later), so add it first.
+
+There's nothing to set up. The hub makes its own key for sending notifications the first
+time a phone asks, and keeps it in the household database. Each notification is encrypted
+for the phone it's for and goes through that phone's push service (Apple's or Google's),
+which can't read it. **Turn off** on the app stops them for that phone.
+
 ### Adding a game
 
 Each game is one file in [`app/public/play/games/`](../app/public/play/games/), listed in

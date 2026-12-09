@@ -448,6 +448,21 @@ export const MIGRATIONS = [
       `CREATE INDEX IF NOT EXISTS play_matches_status ON play_matches (status, updated_at)`,
     ],
   },
+  {
+    // v2.27: phones that asked to hear when it's their move (play.js, webpush.js). The
+    // hub's own VAPID keys are in household_meta under play_vapid.
+    version: 16,
+    statements: [
+      `CREATE TABLE IF NOT EXISTS play_push (
+         endpoint TEXT PRIMARY KEY,
+         member TEXT NOT NULL,
+         p256dh TEXT NOT NULL,
+         auth TEXT NOT NULL,
+         created_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS play_push_member ON play_push (member)`,
+    ],
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

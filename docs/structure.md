@@ -61,14 +61,15 @@ homestream/
 | [`app/worker/household-calendar.js`](../app/worker/household-calendar.js) | Keeps the household calendar in step with the records, both ways |
 | [`app/worker/google.js`](../app/worker/google.js) | Google access through the service account |
 | [`app/worker/access.js`](../app/worker/access.js) | Checks a Cloudflare Access sign-in and finds the member behind it |
-| [`app/worker/play.js`](../app/worker/play.js) | Games played on the hub: matches, moves checked against the rules, the board's picture |
+| [`app/worker/play.js`](../app/worker/play.js) | Games played on the hub: matches, moves checked against the rules, the board's picture, who hears about a move |
+| [`app/worker/webpush.js`](../app/worker/webpush.js) | Web Push from the Worker: the hub's own VAPID key, each message encrypted for its phone |
 | [`app/worker/demo.js`](../app/worker/demo.js) | Demo mode: refuses writes, serves a fixture calendar ([workspace.md](workspace.md#demo-mode)) |
 | [`app/worker/db/migrations.js`](../app/worker/db/migrations.js) | The household database's schema, which the Worker applies itself |
 | [`app/public/index.html`](../app/public/index.html) | The hub page |
 | [`app/public/household/`](../app/public/household/index.html) | The page where the family edits household records |
 | `app/public/trip-app/` | The trip-app engine that every trip shares |
 | `app/public/grocery/` | The [grocery app](grocery-app.md), at `/grocery/` |
-| `app/public/play/` | [Games played on the hub](games.md#playing-on-the-hub), at `/play/`; `games/` has each game's rules and drawing |
+| `app/public/play/` | [Games played on the hub](games.md#playing-on-the-hub), at `/play/`, and the phone app it installs as (`sw.js` shows its notifications); `games/` has each game's rules and drawing |
 | `app/public/icons/` | The hub's home-screen icons (`hub.svg` is the source) |
 | [`app/build.mjs`](../app/build.mjs) | Validates a workspace and assembles a family's site. Runs as the `wrangler` build command. |
 | `app/template/` | What `family-hub init` copies into a new hub repo: its `CLAUDE.md`, slash commands, and `example-trip/` |

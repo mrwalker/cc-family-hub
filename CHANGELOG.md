@@ -5,6 +5,17 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.27.0: Games on your phone
+
+**Games is an app for each person's phone, and it tells you when it's your move.** Open
+`/play/` signed in as yourself and add it to the home screen. It opens to the games waiting
+on you, then the ones waiting on the others; starting a game puts you first. **Tell me when
+it's my move** turns on notifications for that phone: your turn, a new game with you in it,
+and a game you're in ending. The icon's badge counts the games waiting on you. There's
+nothing to set up: the hub makes its own key for notifications and keeps it in the household
+database, which gets a table for the phones that asked. See
+[docs/games.md](docs/games.md#on-your-phone).
+
 ## v2.26.0: games you play on the hub
 
 **Play four in a row and dots and boxes, a move at a time, from any screen.** The hub page

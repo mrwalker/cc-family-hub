@@ -4,11 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Games">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Games</title>
 <!--
   Games the family plays on the hub, one move at a time (docs/games.md#playing-on-the-hub).
-  /play/ lists the games going and starts one; /play/?match=<id> is a board. Anyone in the
-  family moves for whoever's turn it is. After each move the page sends a picture of the
+  /play/ lists the games going (yours first) and starts one; /play/?match=<id> is a board.
+  It installs on a phone's home screen and can tell that phone when it's your move (sw.js).
+  Anyone in the family moves for whoever's turn it is. After each move the page sends a picture of the
   board, which every screen shows on the game's card. Plain JS, no build; runs on the wall
   tablet's old WebView (no CSS inset, no flexbox gap).
 -->
@@ -17,6 +25,11 @@
   html, body { margin: 0; background: #0b0c10; color: #f2f2f5; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   a { color: #7dd3fc; text-decoration: none; }
   button { font: inherit; color: inherit; cursor: pointer; }
+  body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .push { margin: 14px 0 4px; }
+  .push .go { margin-top: 0; }
+  .linkish { background: none; border: 0; color: #9a9aa6; text-decoration: underline; font-size: 14px; padding: 0 0 0 8px; }
+  .tip { padding: 12px 14px; border-radius: 12px; background: #14161d; border: 1px solid rgba(255,255,255,.08); color: #c9c9d3; font-size: 15px; }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
   .top a, .top span { font: 12px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
   .top span { color: #9a9aa6; }
@@ -69,6 +82,55 @@ let match = null;     // the match on screen
 let hint = null;      // the move picked but not yet made
 let busy = false;
 let pollTimer = null;
+let picking = false;  // choosing a game to start: the list doesn't refresh under you
+
+/** The list again every so often, so a move made elsewhere shows here. */
+function pollHome() {
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(() => {
+    if (picking || document.hidden) return pollHome();
+    api("").then(d => {
+      const key = x => x.matches.map(m => m.id + ":" + m.version).join(",");
+      if (key(d) !== key(home)) { home = d; showHome(); } else pollHome();
+    }).catch(() => pollHome());
+  }, 15000);
+}
+
+/** The app icon's badge: how many games are waiting on you. */
+function setBadge(n) {
+  try { if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) { /* not supported */ }
+}
+
+const keyBytes = s => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+
+/** "Tell me when it's my move": this phone's notifications, through sw.js. */
+function setupPush() {
+  const el = document.getElementById("push");
+  const v = home && home.viewer;
+  if (!el || !v || (v.role !== "adult" && v.role !== "child")) return;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const installed = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    if (ios && !installed) el.innerHTML = `<div class="tip">📲 To hear when it's your move, put Games on your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open Games from there.</div>`;
+    return;
+  }
+  navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription().then(sub => {
+    if (sub && Notification.permission === "granted") {
+      el.innerHTML = `<span class="muted">🔔 This phone hears when it's your move.</span><button class="linkish" id="push-off">Turn off</button>`;
+      document.getElementById("push-off").onclick = () => api("/push/off", { endpoint: sub.endpoint }).then(() => sub.unsubscribe()).then(setupPush).catch(e => note(e.message));
+      return;
+    }
+    if (Notification.permission === "denied") { el.innerHTML = `<span class="muted">Notifications for Games are off in this phone's settings.</span>`; return; }
+    el.innerHTML = `<button class="go" id="push-on">🔔 Tell me when it's my move</button>`;
+    document.getElementById("push-on").onclick = () => {
+      Notification.requestPermission().then(p => {
+        if (p !== "granted") return setupPush();
+        return api("/push").then(k => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(k.publicKey) }))
+          .then(s => api("/push", { subscription: s.toJSON() })).then(setupPush);
+      }).catch(e => note(e.message));
+    };
+  })).catch(() => {});
+}
 
 function api(path, body, headers) {
   const opts = { credentials: "same-origin", headers: headers || {} };
@@ -107,19 +169,30 @@ function thumb(canvas, m) {
 
 function showHome() {
   clearTimeout(pollTimer);
+  const me = home.viewer && home.viewer.id;
+  const mine = m => m.players.some(p => p.id === me);
   const playing = home.matches.filter(m => m.status === "playing");
+  const yours = playing.filter(m => m.turn === me);
+  const waiting = playing.filter(m => m.turn !== me && mine(m));
+  const others = playing.filter(m => !mine(m));
   const done = home.matches.filter(m => m.status === "won" || m.status === "draw").slice(0, 6);
-  const row = m => `<a class="match${m.status === "playing" ? " your" : ""}" href="?match=${esc(m.id)}"><canvas data-id="${esc(m.id)}"></canvas>
-    <div><b>${esc(headline(m))}</b><span class="muted">${esc(m.name)} · ${esc(m.players.map(p => p.name).join(" vs. "))}</span></div></a>`;
+  const row = m => `<a class="match${m.turn === me ? " your" : ""}" href="?match=${esc(m.id)}"><canvas data-id="${esc(m.id)}"></canvas>
+    <div><b>${esc(m.turn === me ? "Your move" : headline(m))}</b><span class="muted">${esc(m.name)} · ${esc(mine(m) ? "with " + andList(m.players.filter(p => p.id !== me).map(p => p.name)) : m.players.map(p => p.name).join(" vs. "))}</span></div></a>`;
+  const section = (title, list) => list.length ? `<h2>${title}</h2><div class="list">${list.map(row).join("")}</div>` : "";
   $main.innerHTML = `<h1>Games</h1><p class="muted">Take turns from any screen. Whose move it is shows on every screen in the house.</p>
+    <div id="push" class="push"></div>
     <div id="note" class="note"></div>
-    ${playing.length ? `<h2>Going now</h2><div class="list">${playing.map(row).join("")}</div>` : ""}
+    ${section("Your move", yours)}${section(me ? "Waiting on the others" : "Going now", waiting)}${section(me && (yours.length || waiting.length) ? "Other games" : "Going now", others)}
     <h2>Start a game</h2>
     <div class="games">${home.games.map(g => `<button data-game="${g.id}">${g.emoji} ${esc(g.name)}<small>${g.players.min === g.players.max ? g.players.min : g.players.min + " to " + g.players.max} players</small></button>`).join("")}</div>
     <div id="pick"></div>
-    ${done.length ? `<h2>Finished</h2><div class="list">${done.map(row).join("")}</div>` : ""}`;
+    ${section("Finished", done)}`;
   for (const c of $main.querySelectorAll("canvas[data-id]")) thumb(c, home.matches.find(m => m.id === c.getAttribute("data-id")));
-  let game = null, chosen = [];
+  setBadge(yours.length);
+  setupPush();
+  pollHome();
+  let game = null, chosen = home.members.some(p => p.id === me) ? [me] : [];
+  picking = false;
   const pick = document.getElementById("pick");
   const drawPick = () => {
     if (!game) { pick.innerHTML = ""; return; }
@@ -143,6 +216,7 @@ function showHome() {
   for (const b of $main.querySelectorAll("[data-game]")) b.onclick = () => {
     for (const x of $main.querySelectorAll("[data-game]")) x.className = x === b ? "on" : "";
     game = home.games.find(g => g.id === b.getAttribute("data-game"));
+    picking = true;
     chosen = chosen.slice(0, game.players.max);
     drawPick();
     pick.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -245,6 +319,8 @@ function schedulePoll() {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && match) schedulePoll(); });
 
 // ─── Start ───────────────────────────────────────────────────────────────────
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 const id = params.get("match");
 (id ? api(`/${encodeURIComponent(id)}`) : api("")).then(d => {

@@ -136,3 +136,66 @@ test("a board's picture shows on the game's card on every screen", D1, async () 
   const after = await (await handleStream(new Request("https://hub.example.com/api/stream?all=1&components=games"), env(), HUB, async () => [], "", "/api/stream")).json();
   assert.equal(after.cards.filter(c => c.id.includes(match.id)).length, 0, "a stopped game has no card");
 });
+
+test("phones hear when it's their move, and nobody hears about their own move", D1, async () => {
+  const db = memoryD1();
+  const env = member => ({ HUB_DB: db, HUB_DATA: memoryKV(), DEV_MEMBER: member });
+  const sent = [];
+  const pushFetch = async (url, init) => { sent.push({ url, auth: init.headers.Authorization }); return new Response(null, { status: url.includes("gone") ? 410 : 201 }); };
+  const call = async (member, path, body) => {
+    const res = await handleHousehold(new Request(`https://hub.example.com/api/household${path}`, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+      env(member), HUB, path, { now: NOW, pushFetch });
+    return { status: res.status, body: await res.json() };
+  };
+  const phone = async () => {
+    const ua = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+    const raw = new Uint8Array(await crypto.subtle.exportKey("raw", ua.publicKey));
+    const b64 = b => Buffer.from(b).toString("base64url");
+    return { p256dh: b64(raw), auth: b64(crypto.getRandomValues(new Uint8Array(16))) };
+  };
+
+  const key = await call("sam", "/play/push");
+  assert.equal(key.body.phones, 0);
+  assert.match(key.body.publicKey, /^[A-Za-z0-9_-]{80,90}$/);
+  assert.equal((await call("sam", "/play/push", { subscription: { endpoint: "http://x", keys: await phone() } })).status, 400);
+  assert.equal((await call("sam", "/play/push", { subscription: { endpoint: "https://push.example.net/sam", keys: await phone() } })).status, 200);
+  assert.equal((await call("alex", "/play/push", { subscription: { endpoint: "https://push.example.net/alex", keys: await phone() } })).status, 200);
+  assert.equal((await call("sam", "/play/push")).body.phones, 1);
+
+  const { match } = (await call("alex", "/play", { game: "four-in-a-row", players: ["sam", "alex"] })).body;
+  assert.deepEqual(sent.map(s => s.url), ["https://push.example.net/sam"], "Sam hears about the new game; Alex started it");
+  assert.match(sent[0].auth, /^vapid t=.+, k=/);
+
+  sent.length = 0;
+  await call("sam", `/play/${match.id}/move`, { move: { col: 0 }, version: 1 });
+  assert.deepEqual(sent.map(s => s.url), ["https://push.example.net/alex"], "Alex's move");
+
+  sent.length = 0;
+  await call("sam", `/play/${match.id}/move`, { move: { col: 1 }, version: 2 });
+  assert.deepEqual(sent.map(s => s.url), [], "Sam moved for Alex on the wall: it's Sam's move and Sam knows");
+
+  // A phone that's gone is forgotten.
+  await call("alex", "/play/push", { subscription: { endpoint: "https://push.example.net/gone", keys: await phone() } });
+  await call("sam", `/play/${match.id}/move`, { move: { col: 2 }, version: 3 });
+  assert.deepEqual(sent.map(s => s.url).sort(), ["https://push.example.net/alex", "https://push.example.net/gone"]);
+  assert.equal((await call("alex", "/play/push")).body.phones, 1);
+
+  assert.equal((await call("sam", "/play/push/off", { endpoint: "https://push.example.net/sam" })).status, 200);
+  assert.equal((await call("sam", "/play/push")).body.phones, 0);
+});
+
+test("what each player hears", async () => {
+  const { notices } = await import("../app/worker/play.js");
+  const players = [{ id: "sam", name: "Sam" }, { id: "riley", name: "Riley" }, { id: "alex", name: "Alex" }];
+  const m = (over) => ({ id: "m-1", name: "Dots and boxes", players, status: "playing", turn: "sam", winners: [], ...over });
+  assert.deepEqual(notices(null, m(), "riley"), [
+    { member: "sam", title: "Riley started Dots and boxes", body: "You're playing Riley and Alex. Your move" },
+    { member: "alex", title: "Riley started Dots and boxes", body: "You're playing Sam and Riley. Sam goes first" },
+  ]);
+  assert.deepEqual(notices(m(), m({ turn: "riley" }), "sam"), [{ member: "riley", title: "Your move", body: "Dots and boxes with Sam and Alex" }]);
+  assert.deepEqual(notices(m(), m(), "sam"), [], "Sam closed a box and goes again: nothing to say");
+  assert.deepEqual(notices(m(), m({ status: "won", turn: null, winners: ["riley"] }), "sam"), [
+    { member: "riley", title: "You won!", body: "Riley won Dots and boxes" },
+    { member: "alex", title: "Riley won Dots and boxes", body: "With Sam and Riley" },
+  ]);
+});

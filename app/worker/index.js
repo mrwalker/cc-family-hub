@@ -144,7 +144,7 @@ async function route(request, env, hub, ectx = null) {
 
   const household = url.pathname.match(/^\/api\/household(\/.*)?$/);
   if (household) {
-    return handleHousehold(request, env, hub, household[1] ?? "");
+    return handleHousehold(request, env, hub, household[1] ?? "", { waitUntil });
   }
 
   const agent = url.pathname.match(/^\/api\/agent(\/.*)?$/);
