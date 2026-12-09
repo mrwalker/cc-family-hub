@@ -117,7 +117,7 @@ test("a wrong password says which secrets to check, and the health check reports
 
 test("the cron refreshes only a list older than half an hour; nothing without the account", async () => {
   const bb = fakeBirdBuddy();
-  const env = envWith(memoryKV({ "birds:list": { fetchedAt: NOW - 60_000, birds: [] } }));
+  const env = envWith(memoryKV({ "birds:list": { fetchedAt: NOW - 60_000, feeders: [], birds: [] } }));
   assert.match(await warmBirds(env, { now: NOW, fetchImpl: bb.fetchImpl }), /kept/);
   assert.equal(bb.calls.length, 0);
   assert.match(await warmBirds(env, { now: NOW + REFRESH_MS, fetchImpl: bb.fetchImpl }), /0 species/);
@@ -239,4 +239,13 @@ test("the build takes inputs.bird-buddy.feeders, and says what's wrong with it",
     e => String(e.stderr).includes("family.yaml: inputs.bird-buddy.feeders.Cabin Bird Buddy: expected a house's name on /household/"));
   assert.throws(() => build("  bird-buddy:\n    feeder: {}\n"),
     e => String(e.stderr).includes("family.yaml: inputs.bird-buddy.feeder: unknown setting. Expected feeders"));
+});
+
+test("a list kept before v2.30 has no feeders: no false alarm, and the next cron reads it again", async () => {
+  const kv = memoryKV({ "birds:list": { fetchedAt: NOW - 60_000, birds: [] } });
+  const h = await birdsHealth(envWith(kv), { houses: { "Cabin Bird Buddy": "The Cabin" }, places: [{ id: "place-cabin", name: "The Cabin" }] });
+  assert.deepEqual(h.unmatched, []);
+  const bb = fakeBirdBuddy({ feeders: [CABIN] });
+  assert.match(await warmBirds(envWith(kv), { now: NOW, fetchImpl: bb.fetchImpl }), /0 species/);
+  assert.deepEqual((await kv.get("birds:list", "json")).feeders.map(f => f.name), ["Cabin Bird Buddy"]);
 });

@@ -5,6 +5,12 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.30.1: no false alarm after upgrading
+
+**`family-hub doctor` no longer fails right after upgrading to v2.30** because the feeder
+list the hub kept doesn't name its feeders yet. The hub now reads Bird Buddy again at once
+when its list is from before v2.30, and the doctor waits for that read.
+
 ## v2.30.0: which house's feeder
 
 **Each bird card says which house it visited** when the account has more than one feeder.
