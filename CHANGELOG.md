@@ -5,6 +5,15 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.27.2: the publish step works again
+
+**A hub that installs Homestream from GitHub could fail to publish.** The package left out
+the output integrations (`integrations/outputs/`), so `family-hub publish` failed with "No output module
+at integrations/outputs/hub-api/" and the plan and trips stopped reaching the hub. A rule in
+`.gitignore` meant for an old generated folder matched them, and npm packs a GitHub install by
+`.gitignore`. Upgrade, run `npm install`, and publish again. A test now checks that the package
+holds every integration.
+
 ## v2.27.1: photos fill the screen
 
 **A photo on the hub page fills the screen below the tabs, the way a pet's card does.** It
