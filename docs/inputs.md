@@ -219,8 +219,22 @@ it's new to the feeder.
   npx wrangler secret put BIRD_BUDDY_PASSWORD
   ```
 
-  Then add `bird-buddy: {}` under `inputs:` in `family.yaml`, and `birds` to
+  Then add `bird-buddy` under `inputs:` in `family.yaml`, and `birds` to
   `stream.components` if you list them.
+- **Feeders at more than one house.** Each card then says where the bird was. Name each
+  feeder's house, so cards say "The Cabin" rather than the feeder's name:
+
+  ```yaml
+  inputs:
+    bird-buddy:
+      feeders:
+        "Backyard Bird Buddy": "Home"        # the feeder's name in the Bird Buddy app: a house on /household/
+        "Cabin Bird Buddy": "The Cabin"
+  ```
+
+  A feeder without a house shows its own name. With one feeder, cards don't say where.
+  `family-hub doctor` lists each feeder's house, and fails when a name here matches no
+  feeder on the account or no house on the hub.
 - **The account needs a password.** An account that signs in to Bird Buddy with Google or
   Apple can't be read. If the feeder's owner signs in that way, make an account with an email
   and password, and have the owner add it in the Bird Buddy app (the feeder's settings ›

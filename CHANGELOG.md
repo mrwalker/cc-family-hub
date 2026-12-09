@@ -5,6 +5,15 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.30.0: which house's feeder
+
+**Each bird card says which house it visited** when the account has more than one feeder.
+A species seen at two feeders gets a card for each. Name each feeder's house in
+`family.yaml`, under `inputs.bird-buddy.feeders` (the feeder's name in the Bird Buddy app,
+then a house's name on `/household/`). A feeder without one shows its own name.
+`family-hub doctor` lists each feeder's house, and fails on a name that matches no feeder or
+no house. [docs/inputs.md](docs/inputs.md#bird-buddy) has an example.
+
 ## v2.29.0: birds at the feeder
 
 **A new input, `bird-buddy`, and a new component, `birds`.** If you have a Bird Buddy smart

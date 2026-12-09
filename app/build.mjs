@@ -112,6 +112,21 @@ const groceryAt = outputs["grocery-email"]?.url != null ? "outputs.grocery-email
 if (outputs["grocery-email"] && outputs["grocery-email"].url == null) fail("family.yaml", "outputs.grocery-email.url", "required (the Apps Script web app's URL)");
 if (groceryEmailUrl != null && !/^https:\/\//.test(String(groceryEmailUrl))) fail("family.yaml", groceryAt, "expected an https:// URL");
 
+// The Bird Buddy feeders' houses: feeder name (as in the app) → a house's name on /household/.
+const birdBuddy = inputs["bird-buddy"];
+const birdFeeders = {};
+if (birdBuddy != null && !isObj(birdBuddy)) fail("family.yaml", "inputs.bird-buddy", "expected a map, like {} or { feeders: { \"Backyard\": \"Home\" } }");
+else if (birdBuddy) {
+  for (const k of Object.keys(birdBuddy)) if (k !== "feeders") fail("family.yaml", `inputs.bird-buddy.${k}`, "unknown setting. Expected feeders");
+  if (birdBuddy.feeders != null) {
+    if (!isObj(birdBuddy.feeders)) fail("family.yaml", "inputs.bird-buddy.feeders", "expected a map of a feeder's name (as in the Bird Buddy app) to a house's name on /household/");
+    else for (const [f, h] of Object.entries(birdBuddy.feeders)) {
+      if (typeof h !== "string" || !h.trim()) fail("family.yaml", `inputs.bird-buddy.feeders.${f}`, "expected a house's name on /household/");
+      else birdFeeders[f] = h.trim();
+    }
+  }
+}
+
 // Inputs: the built-in ones, or a family's own module in integrations/inputs/<id>/.
 const KNOWN_INPUTS = ["google-calendar", "icloud-album", "trips", "trip-apps", "grocery", "escape-rooms", "movies", "notes", "apple-reminders", "strava", "bird-buddy"];
 for (const id of Object.keys(inputs)) {
@@ -393,6 +408,7 @@ const config = {
   },
   groceryEmailUrl: groceryEmailUrl || null,
   photos: album ? { icloudAlbum: String(album) } : null,
+  birdBuddy: Object.keys(birdFeeders).length ? { feeders: birdFeeders } : null,
   stream,
   outputs: outputStreams,
 };
