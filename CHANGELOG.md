@@ -5,6 +5,18 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.26.0: games you play on the hub
+
+**Play four in a row and dots and boxes, a move at a time, from any screen.** The hub page
+has a **Games** button (`/play/`): pick a game and who's playing, and take turns from the
+wall tablet, a phone or a laptop. Anyone in the family can move for whoever's turn it is;
+the hub checks each move against the rules and keeps the game, so it can go on for days.
+Every screen shows each game as a card, "Sam's move" over a picture of the board, and who
+won when it's over. Dots and boxes is for two to four. See
+[docs/games.md](docs/games.md#playing-on-the-hub).
+
+The hub adds a table to the household database on its own the first time it's used.
+
 ## v2.25.0: every card on its tab
 
 **A tab goes through all of its cards.** The hub page's tabs showed only the cards in the

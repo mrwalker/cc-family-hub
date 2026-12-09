@@ -59,8 +59,8 @@ inputs:
     status: core
   - id: games
     name: Games
-    mode: published
-    summary: Anything your family plays or tracks hands the hub its cards.
+    mode: interactive
+    summary: Four in a row and dots and boxes, a move at a time from any screen, and cards from anything else you play.
     docs: docs/games.md
     status: core
   - id: notes
@@ -148,7 +148,7 @@ components:
   - id: games
     name: Games
     from: [games]
-    summary: A chess puzzle, a reading race, a season's standings.
+    summary: Whose move it is, over the board; a chess puzzle, a reading race, a season's standings.
     sample: { emoji: "♟️", headline: "Mate in 2", detail: "Chess Club · puzzle of the week" }
   - id: workouts
     name: Workouts
@@ -208,8 +208,8 @@ outputs:
   - id: game-apps
     name: Game apps
     kind: app
-    summary: Your own pages for your games, reading what they publish.
-    docs: docs/games.md#a-games-app
+    summary: Play games on the hub, a move at a time, or add your own game's page.
+    docs: docs/games.md#playing-on-the-hub
     status: core
   - id: google-calendar
     name: Calendar notes

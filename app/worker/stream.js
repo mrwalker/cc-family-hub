@@ -26,6 +26,7 @@ import { loadRooms } from "./rooms.js";
 import { loadMovies } from "./movies.js";
 import { gameImageUrl } from "./components/games.js";
 import { imageResponse } from "./link-image.js";
+import { loadMatches, matchPicture } from "./play.js";
 import { loadTrips, tripAlbumLink } from "./trip-records.js";
 import { ensureSchema } from "./db/migrations.js";
 import { loadChoresToday } from "./chores.js";
@@ -156,6 +157,8 @@ export function makeContext({ request, env, hub, loadEvents, now = new Date(), v
     movies: once(async () => { if (!env.HUB_DB) return null; await ensureSchema(env.HUB_DB); return loadMovies(env); }),
     // The trips the hub keeps (v2.9); null without a database or before it has any.
     tripRecords: once(async () => { if (!env.HUB_DB) return null; await ensureSchema(env.HUB_DB); return loadTrips(env); }),
+    // Games being played on the hub, and those finished lately (play.js).
+    matches: once(async () => { if (!env.HUB_DB) return []; await ensureSchema(env.HUB_DB); return loadMatches(env, hub, now.getTime()); }),
     // A trip's own shared album (its album link), by link.
     album: link => (albums[link] ??= albumSoon(env, link, { waitUntil })),
     image: cardId => `${url.origin}${base}/image/${encodeURIComponent(cardId)}`,
@@ -237,6 +240,11 @@ async function streamImage(env, hub, cardId, origin, version = null) {
   if (component === "escape-rooms" && id) return roomImage(env, id);
   // movies:<movie id> — its poster, from its site.
   if (component === "movies" && id) return movieImage(env, id);
+  // games:<game id>:<match id> — the board of a game played on the hub (play.js).
+  if (component === "games" && /:m-[a-z0-9]+$/.test(id)) {
+    const picture = await matchPicture(env, id.split(":").pop());
+    if (picture) return picture;
+  }
   // games:<game id>:<card id> — the picture that game published for the card.
   if (component === "games" && id) {
     const src = await gameImageUrl(env.HUB_DATA ? await env.HUB_DATA.get("data:games", "json") : null, id);

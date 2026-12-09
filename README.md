@@ -39,7 +39,7 @@ Every output shows the same thing: a rotating stream of **cards**. Each card com
 | `grocery` | The shopping list | The hub's shared list, the planner |
 | `escape-rooms` | Your escape record and rooms you've played | Household records, added on the hub |
 | `movies` | What you want to watch next | Picked monthly by your assistant, kept on the hub |
-| `games` | What your games are up to: events, goals, highlights | `family-hub games publish` |
+| `games` | Whose move it is in a game you're playing on the hub, and what your other games are up to | Games on the hub, `family-hub games publish` |
 | `workouts` | Recent activities | Strava |
 
 You choose which components are in the stream, in what order, and how long each card stays

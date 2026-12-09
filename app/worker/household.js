@@ -67,6 +67,7 @@ import { imageResponse } from "./link-image.js";
 import { assistantSnapshot, handleAssistantWrite } from "./agent.js";
 import { pageInbox, postInbox } from "./inbox.js";
 import { handlePageUploads } from "./game-uploads.js";
+import { handlePlay } from "./play.js";
 
 /**
  * Each area's kinds of task.
@@ -661,6 +662,9 @@ export async function handleHousehold(request, env, hub, path, opts = {}) {
   // Pictures sent from a game's app: their own content type, so before the JSON-only writes below.
   const sent = await handlePageUploads(request, env, hub, db, who, path, now);
   if (sent) return sent;
+  // Games played on the hub (play.js): a board's picture has its own content type too.
+  const played = await handlePlay(request, env, hub, db, who, path, now);
+  if (played) return played;
 
   const origin = new URL(request.url).origin;
   if (request.method === "GET") {

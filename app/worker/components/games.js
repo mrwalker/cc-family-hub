@@ -9,10 +9,16 @@
  *   published: { games: [{ id, name, emoji?, url?, app?,
  *                          cards: [{ id, group?, kicker?, headline, detail?, lines?, imageUrl?, art?, emoji?, from?, until? }] }] }
  *     group: what kind of card (events, news…); defaults to the kicker.
- *   data: { game: { id, name, url }, group, kicker, headline, detail, lines[], image, art }
+ *   data: { game: { id, name, url }, group, kicker, headline, detail, lines[], image, art, match? }
  *     image: the card's picture served under the stream, or null. art: the picture is artwork
  *     on a clear background (a sprite), to draw whole rather than fill the card with.
+ *
+ * Games played on the hub (play.js) add a card per match, ahead of the published ones: whose
+ * move it is over a picture of the board, or who won, for a day and a half after.
+ *     match: { id, status, turn, players: [member id…], winners: [member id…] }
  */
+
+import { gameById } from "../../public/play/games/index.js";
 
 export const id = "games";
 /** Cards a pass shows: the next one. The hub page's Games tab goes through them all. */
@@ -27,7 +33,7 @@ export function imageVersion(s) {
 
 export async function cards(ctx) {
   const published = await ctx.data("games");
-  const out = [];
+  const out = (ctx.matches ? await ctx.matches() : []).map(m => matchCard(ctx, m));
   for (const g of Array.isArray(published?.games) ? published.games : []) {
     if (!g?.id || !g.name) continue;
     const gameUrl = g.url ? new URL(g.url, ctx.hubUrl).href : null;
@@ -62,6 +68,45 @@ export async function cards(ctx) {
     }
   }
   return out;
+}
+
+const and = names => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] || "");
+
+/** A match's card: whose move it is, or how it ended, over a picture of the board. */
+export function matchCard(ctx, m) {
+  const cardId = `games:${m.game}:${m.id}`;
+  const names = m.players.map(p => p.name);
+  const nameOf = id => m.players.find(p => p.id === id)?.name ?? id;
+  const game = gameById(m.game);
+  const headline = m.status === "playing" ? `${nameOf(m.turn)}'s move`
+    : m.status === "won" ? `${and(m.winners.map(nameOf))} won!` : "A draw";
+  const score = game && m.state ? game.summary(m.state, names) : "";
+  const versus = names.join(" vs. ");
+  const url = new URL(`play/?match=${m.id}`, ctx.hubUrl).href;
+  const image = m.picture ? `${ctx.image(cardId)}?v=${encodeURIComponent(m.picture)}` : null;
+  const kicker = m.status === "playing" ? "Your move" : "Final";
+  return {
+    id: cardId,
+    title: `${m.name} · ${versus}`,
+    url,
+    glance: {
+      headline,
+      detail: score,
+      ...(image ? { image, art: true } : { emoji: m.emoji }),
+    },
+    data: {
+      game: { id: m.game, name: m.name, url },
+      group: "play",
+      kicker,
+      headline,
+      detail: score || null,
+      lines: [versus, m.status === "playing" ? "Tap to play" : `${m.moves} moves`],
+      image,
+      art: !!image,
+      emoji: m.emoji,
+      match: { id: m.id, status: m.status, turn: m.turn, players: m.players.map(p => p.id), winners: m.winners },
+    },
+  };
 }
 
 /** A game's cards by group, groups in the order they're first published. */
