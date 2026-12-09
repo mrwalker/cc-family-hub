@@ -118,11 +118,11 @@
     return (need ? image(need) : Promise.resolve(null)).then(function (src) {
       var back = document.getElementById(state.front === 0 ? "slide-b" : "slide-a");
       var front = document.getElementById(state.front === 0 ? "slide-a" : "slide-b");
-      // Photos and portraits (pets, houses) are shown whole (render() draws them);
+      // Photos and portraits (pets, houses, birds) are shown whole (render() draws them);
       // other cards fill the screen with their image.
       // Artwork (glance.art: a Pokémon, a character) is drawn whole beside the text too, not cropped to fill.
       var whole = card.component === "photos" || card.component === "pet-portraits" || card.component === "house-portraits" ||
-        !!(card.glance && card.glance.art);
+        card.component === "birds" || !!(card.glance && card.glance.art);
       back.style.backgroundImage = src && !whole ? 'url("' + src + '")' : "";
       back.innerHTML = render(card, !!src, src);
       drift(back);
@@ -167,7 +167,8 @@
       case "past-trips": return trip(card, d, true, hasImage);
       case "grocery": return grocery(card, d);
       case "pet-portraits":
-      case "house-portraits": return portrait(card, d, src);
+      case "house-portraits":
+      case "birds": return portrait(card, d, src);
       default: return glance(card, hasImage, src);
     }
   }
@@ -238,18 +239,25 @@
 
   /** A pet over its whole photo, with its name, age and what's next for it along the bottom. */
   function portrait(card, d, src) {
-    var pet = d.pet || d.place || {};   // a pet, or a house
+    var pet = d.pet || d.place || d.bird || {};   // a pet, a house, or a bird at the feeder
     var pic = src ? '<div class="backdrop" style="background-image:url(&quot;' + src + '&quot;)"></div>' +
       '<div class="whole full" style="background-image:url(&quot;' + src + '&quot;)"></div>' : '<div class="no-photo"></div>';
     var html = pic + '<div class="shade pet-shade"></div><div class="pet">' +
       '<div class="pet-name">' + esc(pet.name || (card.glance && card.glance.headline)) + "</div>";
-    var about = d.pet ? [pet.species, pet.age].filter(Boolean).join(" · ") : pet.address || "";
+    var about = d.pet ? [pet.species, pet.age].filter(Boolean).join(" · ") :
+      d.bird ? birdAbout(pet) : pet.address || "";
     if (about) html += '<div class="pet-age">' + esc(about) + "</div>";
     (d.next || []).slice(0, 3).forEach(function (n) {
       html += '<div class="pet-next' + (n.overdue ? " overdue" : "") + '">' + esc(n.emoji || "") + " " + esc(n.title) +
         ' <span class="when">· ' + esc(n.when) + (n.note ? " · " + esc(n.note) : "") + "</span></div>";
     });
     return html + "</div>";
+  }
+
+  /** "New to the feeder · The Land · Today, 8:30 AM", or the visits this week for a regular. */
+  function birdAbout(b) {
+    return [b.newSpecies ? "New to the feeder" : "", b.where, b.seen,
+      !b.newSpecies && b.visits > 1 ? b.visits + " visits this week" : ""].filter(Boolean).join(" · ");
   }
 
   function grocery(card, d) {

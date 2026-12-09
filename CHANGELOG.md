@@ -5,6 +5,12 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.30.2: birds on the TVs
+
+**The Roku and Samsung TV apps show each bird over its whole photo**, like the pet
+portraits, with where and when it came. Before, a bird card was drawn as a plain card with
+its photo cropped. Reinstall the TV apps to get it (`app/roku/build.sh`, `app/tizen/build.sh`).
+
 ## v2.30.1: no false alarm after upgrading
 
 **`family-hub doctor` no longer fails right after upgrading to v2.30** because the feeder
