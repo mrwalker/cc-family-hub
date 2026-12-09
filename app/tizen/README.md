@@ -8,6 +8,7 @@ channel:
   leaderboard.
 - **grocery:** the list.
 - **pet portraits:** each pet over its whole photo, with its name, age and what's next for it.
+- **birds:** each bird at the feeder over its whole photo, with where and when it came.
 - **everything else:** its glance.
 
 By default it shows three album photos between every other card (`outputs.tizen-tv.stream`

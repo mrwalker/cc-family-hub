@@ -7,6 +7,7 @@
 '   trips, past-trips     the trip screen
 '   grocery               the shopping list
 '   pet-portraits         a pet over its photo, with its name and what's next
+'   house-portraits, birds   the same layout: a house, or a bird at the feeder
 '   anything else         the card's glance: headline, detail, colors, image
 ' Left/right on the remote switch the view (family, then each member).
 
@@ -316,7 +317,7 @@ function layerFor(card as object) as string
     if c = "photos" then return "photo"
     if c = "trips" or c = "past-trips" then return "trip"
     if c = "grocery" then return "grocery"
-    if c = "pet-portraits" or c = "house-portraits" then return "pet"
+    if c = "pet-portraits" or c = "house-portraits" or c = "birds" then return "pet"
     return "glance"
 end function
 
@@ -328,7 +329,7 @@ sub renderCard(card as object)
         renderTripScreen(card)
     else if c = "grocery" then
         renderGrocery(card)
-    else if c = "pet-portraits" or c = "house-portraits" then
+    else if c = "pet-portraits" or c = "house-portraits" or c = "birds" then
         renderPortrait(card)
     else
         renderGlance(card)
@@ -898,9 +899,10 @@ end function
 sub renderPortrait(card as object)
     d = card.data
     if d = invalid then d = {}
-    ' A pet, or a house (house-portraits): the same layout.
+    ' A pet, a house (house-portraits) or a bird at the feeder (birds): the same layout.
     pet = d.pet
     if pet = invalid then pet = d.place
+    if pet = invalid then pet = d.bird
     if pet = invalid then pet = {}
     path = imagePath(card)
     photo = m.top.findNode("petPhoto")
@@ -940,6 +942,12 @@ sub renderPortrait(card as object)
     if valueOr(pet.species, "") <> "" then about.push(pet.species)
     if valueOr(pet.age, "") <> "" then about.push(pet.age)
     if valueOr(pet.address, "") <> "" then about.push(pet.address)
+    if d.bird <> invalid then
+        if pet.newSpecies = true then about.push("New to the feeder")
+        if valueOr(pet.where, "") <> "" then about.push(pet.where)
+        if valueOr(pet.seen, "") <> "" then about.push(pet.seen)
+        if pet.newSpecies <> true and pet.visits <> invalid and pet.visits > 1 then about.push(pet.visits.ToStr() + " visits this week")
+    end if
     age.text = about.Join("  ·  ")
     ageTop = nextTop - 24
     if age.text <> "" then ageTop = nextTop - 70
