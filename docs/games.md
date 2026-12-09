@@ -60,8 +60,10 @@ the others. Starting a game from your phone puts you first.
 
 Tap **Tell me when it's my move** and the phone gets a notification when it's your turn,
 when someone starts a game with you, and when a game you're in ends. Nobody hears about a
-move they made themselves. The app's icon shows how many games are waiting on you, where
-the phone supports badges. On an iPhone, notifications work from the home screen app
+move they made themselves. Opening a game clears its notification, whether or not you
+move. The app's icon shows how many games are waiting on you, where the phone supports
+badges: it counts down when you move, not when you look. It's kept up to date by each
+notification and each game you open. On an iPhone, notifications work from the home screen app
 (iOS 16.4 or later), so add it first.
 
 There's nothing to set up. The hub makes its own key for sending notifications the first

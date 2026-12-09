@@ -90,6 +90,8 @@ test("a game on the hub: start it, take turns from any screen, and it ends", D1,
   // Alex moves for Sam from the wall tablet: anyone in the family can.
   const one = await call("alex", `/play/${m.id}/move`, { body: { move: { col: 3 }, version: 1 } });
   assert.deepEqual([one.body.match.turn, one.body.match.version, one.body.match.lastBy], ["alex", 2, "alex"]);
+  assert.equal(one.body.yours, 1, "it's Alex's move now: one game waits on the mover");
+  assert.equal((await call("sam", `/play/${m.id}`)).body.yours, 0, "and none on Sam, for the app's badge");
 
   const stale = await call("sam", `/play/${m.id}/move`, { body: { move: { col: 2 }, version: 1 } });
   assert.equal(stale.status, 409, "a move on an old board is refused");

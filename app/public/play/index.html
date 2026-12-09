@@ -102,6 +102,13 @@ function setBadge(n) {
   try { if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) { /* not supported */ }
 }
 
+/** Closes this phone's notifications about a game: opening it is enough, moving or not. */
+function clearNotices(tag) {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.ready.then(reg => (reg.getNotifications ? reg.getNotifications({ tag }) : []))
+    .then(list => { for (const n of list) n.close(); }).catch(() => {});
+}
+
 const keyBytes = s => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 
 /** "Tell me when it's my move": this phone's notifications, through sw.js. */
@@ -266,7 +273,7 @@ function showMatch() {
   const stop = document.getElementById("stop");
   if (stop) stop.onclick = () => {
     if (!confirm(`Stop this game of ${m.name}? Nobody wins.`)) return;
-    api(`/${m.id}/stop`, {}).then(d => { match = d.match; showMatch(); }).catch(e => note(e.message));
+    api(`/${m.id}/stop`, {}).then(d => { match = d.match; if (typeof d.yours === "number") setBadge(d.yours); showMatch(); }).catch(e => note(e.message));
   };
   drawActions();
   schedulePoll();
@@ -309,7 +316,7 @@ function makeMove(move) {
   if (busy) return;
   busy = true;
   api(`/${match.id}/move`, { move, version: match.version })
-    .then(d => { match = d.match; hint = null; hintLabel = null; busy = false; showMatch(); return sendPicture(match); })
+    .then(d => { match = d.match; hint = null; hintLabel = null; busy = false; if (typeof d.yours === "number") setBadge(d.yours); showMatch(); return sendPicture(match); })
     .catch(e => { busy = false; hint = null; hintLabel = null; if (e.match) { match = e.match; showMatch(); } note(e.message); });
 }
 
@@ -330,6 +337,7 @@ function schedulePoll() {
   pollTimer = setTimeout(() => {
     if (busy || hint || document.hidden) return schedulePoll();
     api(`/${match.id}`).then(d => {
+      if (typeof d.yours === "number") setBadge(d.yours);
       if (d.match.version !== match.version) { match = d.match; showMatch(); } else schedulePoll();
     }).catch(() => schedulePoll());
   }, 8000);
@@ -338,7 +346,17 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ma
 
 // ─── Start ───────────────────────────────────────────────────────────────────
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  // After a deploy the page that opened came from the old cache. When the new version takes
+  // over, load it, unless a move is half made: a new game's rules need its new page.
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!had) return;
+    const reload = () => { if (!hint && !busy) location.reload(); else setTimeout(reload, 3000); };
+    reload();
+  });
+}
 
 const id = params.get("match");
 (id ? api(`/${encodeURIComponent(id)}`) : api("")).then(d => {
@@ -346,6 +364,8 @@ const id = params.get("match");
   if (id) {
     match = d.match;
     document.title = `${match.name} · Games`;
+    clearNotices(match.id);
+    if (typeof d.yours === "number") setBadge(d.yours);
     showMatch();
     // A board that has never been pictured (a new game) gets its picture now.
     if (!match.picture) sendPicture(match);
