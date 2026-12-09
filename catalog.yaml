@@ -148,8 +148,8 @@ components:
   - id: games
     name: Games
     from: [games]
-    summary: Whose move it is, over the board; a chess puzzle, a reading race, a season's standings.
-    sample: { emoji: "♟️", headline: "Mate in 2", detail: "Chess Club · puzzle of the week" }
+    summary: Whose move it is, over the board, for every game played on the hub; cards from any other game the family publishes.
+    sample: { emoji: "🔲", headline: "Alex's move", detail: "Dots and boxes · Alex 4 · Sam 0 · Riley 2" }
   - id: workouts
     name: Workouts
     from: [strava]
