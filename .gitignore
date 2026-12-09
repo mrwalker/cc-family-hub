@@ -32,5 +32,6 @@ logs/
 # npm pack output
 *.tgz
 
-# Retired web-portal output: generated, family-specific, never commit
-outputs/
+# Retired web-portal output: generated, family-specific, never commit. Anchored to the
+# root: npm packs this repo by .gitignore, and integrations/outputs/ must ship.
+/outputs/
