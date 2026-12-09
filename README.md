@@ -9,9 +9,9 @@ a wall tablet, phones, the Mac menu bar, and the TV (Roku or Samsung).
 
 [![The stream in 44 seconds: the TV shows three family photos, then today's card with the day's events; the hub page on a wall tablet steps through today, the weekly plan, chores, the pets, the next trip, groceries, escape rooms and a game of four in a row; then the same cards appear in a trip app, the Mac menu bar and the grocery app](https://homestream.dev/img/stream.gif?v=3)](https://homestream.dev/img/stream.mp4?v=3)
 
-| Chores on the wall | Claude's weekly plan | A trip app's quests | The grocery app |
+| Chores on the wall | Each pet, full screen | A trip app's quests | The grocery app |
 |---|---|---|---|
-| ![The chore board](docs/images/chores.jpg) | ![The weekly plan](docs/images/weekly-plan.jpg) | ![Trip quests on a phone](docs/images/trip-quests.jpg) | ![The grocery list on a phone](docs/images/grocery.jpg) |
+| ![The chore board](docs/images/chores.jpg) | ![A dog full screen over his photo, with his next appointments](docs/images/pet-portrait.jpg) | ![Trip quests on a phone](docs/images/trip-quests.jpg) | ![The grocery list on a phone](docs/images/grocery.jpg) |
 
 These are the made-up Rivera family, the example every new hub starts from.
 
@@ -29,7 +29,7 @@ Every output shows the same thing: a rotating stream of **cards**. Each card com
 |-----------|--------------|--------|
 | `today` | The rest of today and tomorrow, in each person's color | Google Calendar |
 | `week` | The days ahead | Google Calendar |
-| `plan` | Claude's read on the week: summary, conflicts, things to do | The planner |
+| `plan` | Claude's read on the week: summary, clashes, things to do. v3 replaces it with questions the family answers ([roadmap](docs/roadmap.md)) | The planner |
 | `chores` | Each kid's chores for today, from jobs that rotate weekly, and who's next | Household records, kept on the hub |
 | `pet-portraits` | Each pet full screen over its photo, with what it needs next: a shot, a pill, grooming, a vet visit | Household records and their photos, kept on the hub |
 | `house-portraits` | Each house full screen over its photo, with what it needs next: a service visit, a filter, a fix | Household records and their photos, kept on the hub |

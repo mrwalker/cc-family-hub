@@ -98,7 +98,7 @@ components:
   - id: plan
     name: Weekly plan
     from: [google-calendar, notes, apple-reminders, household]
-    summary: Claude reads the week and writes up the conflicts, who drives, and what to buy.
+    summary: "Claude's read on the week: the clashes it sees and a few things to do. In v3, questions the family answers take its place."
     sample: { emoji: "🧭", headline: "Two pickups at 3:30", detail: "Jordan takes Sam; Alex gets Riley" }
   - id: chores
     name: Chores
