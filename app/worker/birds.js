@@ -253,7 +253,8 @@ export async function keptBirds(env) {
 export async function warmBirds(env, { now = Date.now(), fetchImpl = fetch } = {}) {
   if (!birdBuddyConfigured(env) || !env.HUB_DATA) return null;
   const kept = await keptBirds(env);
-  if (kept && now - kept.fetchedAt < REFRESH_MS) return `Birds: kept (${kept.birds.length} species this week)`;
+  // A list kept before v2.30 has no feeders: read it again now rather than in half an hour.
+  if (kept && Array.isArray(kept.feeders) && now - kept.fetchedAt < REFRESH_MS) return `Birds: kept (${kept.birds.length} species this week)`;
   try {
     const list = await refreshBirds(env, { now, fetchImpl });
     await env.HUB_DATA.delete(ERROR_KEY);
@@ -284,11 +285,13 @@ export function placeFor(feeder, houses, places) {
 export async function birdsHealth(env, { houses = null, places = null } = {}) {
   if (!birdBuddyConfigured(env)) return null;
   const [kept, failed] = env.HUB_DATA ? await Promise.all([keptBirds(env), env.HUB_DATA.get(ERROR_KEY, "json")]) : [null, null];
-  const feeders = kept?.feeders ?? [];
+  // A list kept before v2.30 doesn't know its feeders: say nothing until the next read.
+  const known = Array.isArray(kept?.feeders);
+  const feeders = known ? kept.feeders : [];
   const unmatched = [];
   for (const [feederName, houseName] of Object.entries(houses ?? {})) {
     const feeder = feeders.find(f => f.name === feederName || f.id === feederName);
-    if (kept && !feeder) unmatched.push(`feeder "${feederName}" isn't on this Bird Buddy account (it has ${feeders.map(f => `"${f.name}"`).join(", ") || "none"})`);
+    if (known && !feeder) unmatched.push(`feeder "${feederName}" isn't on this Bird Buddy account (it has ${feeders.map(f => `"${f.name}"`).join(", ") || "none"})`);
     else if (feeder && places && !placeFor(feeder, houses, places)) unmatched.push(`house "${houseName}" (for feeder "${feederName}") isn't one of the hub's houses (${places.map(p => `"${p.name}"`).join(", ") || "none"})`);
   }
   return {
