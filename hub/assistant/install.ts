@@ -20,7 +20,7 @@
  */
 
 import { execFileSync } from "child_process";
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "fs";
+import { copyFileSync, existsSync, readFileSync, realpathSync, writeFileSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
 import { hubSecrets } from "../hub-client.js";
@@ -54,7 +54,7 @@ export function scheduledJobs(config: AssistantConfig): Job[] {
 
 /** The command a job runs: this hub repo's family-hub, from this repo, with this Node. */
 function jobCommand(args: string[]): string {
-  return `cd ${sh(process.cwd())} && exec ${sh(process.execPath)} ${sh(jobBin())} assistant ${args.map(sh).join(" ")}`;
+  return `cd ${sh(process.cwd())} && exec ${sh(stableNode())} ${sh(jobBin())} assistant ${args.map(sh).join(" ")}`;
 }
 
 /** Names the hub knows a channel by: a trip's name, a house's. Best effort. */
@@ -155,7 +155,7 @@ export async function install(argv: string[], config: AssistantConfig, runner: R
       `cd ${sh(process.cwd())} || { echo "HUB FAILED: no hub repo at ${process.cwd()}"; exit 3; }`,
       `PATH=${sh(PATH)}; export PATH`,
       `if [ -n "$HUB_PIN_CHANNEL" ]; then set -- "$@" --channel "$HUB_PIN_CHANNEL"; fi`,
-      `exec ${sh(process.execPath)} ${sh(jobBin())} "$@"`,
+      `exec ${sh(stableNode())} ${sh(jobBin())} "$@"`,
       "",
     ].join("\n"), "wrapper");
 
@@ -254,4 +254,20 @@ export async function install(argv: string[], config: AssistantConfig, runner: R
 function jobBin(): string {
   const local = join(process.cwd(), "node_modules", ".bin", "family-hub");
   return existsSync(local) ? local : BIN;
+}
+
+/**
+ * Node, by a path that survives an upgrade. process.execPath is where this Node really is,
+ * which for Homebrew or nvm names the version (…/Cellar/node/26.7.0/bin/node), so a job
+ * written with it breaks at the next upgrade. Use the stable link to the same Node instead.
+ */
+export function stableNode(): string {
+  const real = (p: string) => { try { return realpathSync(p); } catch { return null; } };
+  const here = real(process.execPath);
+  let onPath: string | null = null;
+  try { onPath = execFileSync("/bin/sh", ["-c", "command -v node"], { encoding: "utf8", env: { ...process.env, PATH } }).trim() || null; } catch { /* none */ }
+  for (const p of ["/opt/homebrew/bin/node", "/usr/local/bin/node", onPath]) {
+    if (p && p.startsWith("/") && real(p) === here) return p;
+  }
+  return process.execPath;
 }
