@@ -18,8 +18,8 @@ shows where it fits.
 - **A scheduler**, for the jobs it runs unattended: answering Ask panels, and picking the
   month's movies (which also needs web search).
 
-Nothing here depends on which agent or which chat. It's built and tested with OpenClaw in
-Slack. Keep the agent's setup (its instructions, wrappers and scheduled jobs) in your hub
+Nothing here depends on which agent or which chat ([The agent and the chat](#the-agent-and-the-chat)).
+It's built and tested with OpenClaw in Slack. Keep the agent's setup (its instructions, wrappers and scheduled jobs) in your hub
 repo and install it on the host from there, so the host holds nothing you can't rebuild.
 
 ## How it's kept safe
@@ -98,24 +98,92 @@ with your other secrets.
    | `ops` | everything, any trip by `--trip`; approve and turn down waiting changes |
 
 4. Tell the hub who's who in the chat, so the log can name them. In each member's
-   `members/<id>.yaml`, and for trip guests under `hub.guests`:
+   `members/<id>.yaml`, and for trip guests under `hub.guests`, give their id in the chat
+   app (`chat:`; before v2.32 this was `slack:`, which is still read):
 
    ```yaml
    # members/sam.yaml
-   slack: "U0EXAMPLE01"
+   chat: "U0EXAMPLE01"
    ```
 
    ```yaml
    # family.yaml
    hub:
      guests:
-       grandma: { email: "grandma@example.com", slack: "U0EXAMPLE09" }
+       grandma: { email: "grandma@example.com", chat: "U0EXAMPLE09" }
    ```
+
+   The examples are Slack's. For another chat app, set `hub.agent.chat` (below) and use
+   its ids: Discord's are long numbers, WhatsApp's look like `1203…@g.us`.
 
    Anyone in a trip's channel can add to that trip, known to the hub or not. Only family
    members can change the grocery list.
 
 5. Push, so the hub deploys, then check: `npx family-hub doctor`.
+
+## Its jobs
+
+Most of what the assistant does unprompted is a scheduled job: the week's plan, a trip's
+briefing, answering what was asked on the hub, the month's movies. Each job is a
+`family-hub assistant` command that does every step in code (reading the hub, checking,
+publishing) and wakes the agent only to write. The agent never edits files or runs the
+pipeline, so a low-cost model does these well.
+
+| Command | Does | Run it |
+|---------|------|--------|
+| `family-hub assistant daily [--post C \| --no-post]` | Syncs, renders the planner prompt, has the agent write the plan, publishes it (giving the agent the exact problems, at most twice, if it doesn't validate), then has the agent post a short summary in the household channel | Daily, early |
+| `family-hub assistant briefing --channel C [--force] [--dry-run] [--to C]` | A trip's briefing, written by that channel's agent from the hub's facts and an Open-Meteo forecast, when one is due: monthly when far off, then weekly, twice a week, daily in the last week and during the trip, and once after | Daily, for each trip channel |
+| `family-hub assistant inbox [--to C]` | Questions asked on the hub's Ask panels: posts each in its channel, has the agent answer, posts the answer under it and hands it back | Every 2 minutes |
+| `family-hub assistant movies [--post C \| --no-post]` | The month's picks: the history from the hub, the agent picks with web search, publish (with the same retries), and a post in the movies channel. Describe who the picks are for in `workspace/context/movies.md`. | Monthly |
+| `family-hub assistant doctor` | `family-hub doctor`, reporting only a failure | Hourly |
+
+A job prints nothing a scheduler would post when all went well, and what went wrong (with
+the end of its log) when it didn't, exiting 1. Pull and install in the scheduled command
+itself, before the job:
+
+```
+cd ~/our-hub && git pull --ff-only -q && npm install --silent && npx family-hub assistant daily
+```
+
+### The agent and the chat
+
+The jobs reach the agent through a **runner**, set in `family.yaml`:
+
+```yaml
+hub:
+  agent:
+    name: "Pip"                    # what the hub's Ask button says
+    runner: openclaw               # openclaw (the default) or command
+    chat: slack                    # the chat app: slack (the default), discord, whatsapp, telegram, …
+    defaultAgent: main             # the agent that answers where a channel names none
+    channels:
+      C0EXAMPLE01: { trip: "beach-jul-2027", agent: "beach-planner" }   # this trip's own agent
+      C0EXAMPLE02: { scope: household }
+      C0EXAMPLE04: { scope: ops }
+```
+
+- **`openclaw`** runs each turn with `openclaw agent` and posts with `openclaw message
+  send`, through whichever chat `chat` names. OpenClaw speaks Slack, Discord, WhatsApp,
+  Telegram, Signal and more, so changing chat apps is one line. A channel without `agent:`
+  goes to the agent OpenClaw binds to it, else `defaultAgent`, else `main`.
+- **`command`** works with any agent. Name two programs, and the jobs call them:
+
+  ```yaml
+  hub:
+    agent:
+      runner: command
+      commands:
+        ask:  ["node", "ops/agent.mjs", "ask"]     # --agent A --session S --prompt-file F [--deliver CHANNEL]
+        post: ["node", "ops/agent.mjs", "post"]    # --channel C --text-file F [--reply-to ID]
+  ```
+
+  `ask` prints the agent's reply, and with `--deliver` also posts it in that channel. `post`
+  posts the text and prints the message's id, if the chat app gives one, so an answer can
+  go under its question.
+
+`chat` decides how posts are formatted (Slack's `*bold*`, Discord's `**bold**`) and how ids
+are checked. With a runner set, `hub.agent.channels` needs an `ops` channel: jobs work the
+hub's inbox from it.
 
 ## Commands
 

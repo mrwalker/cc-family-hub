@@ -25,6 +25,7 @@ homestream/
 | [`hub/paths.ts`](../hub/paths.ts) | Where the workspace and secrets are. All code resolves paths through this. |
 | [`hub/context/loader.ts`](../hub/context/loader.ts) | Reads the workspace: config, members, events, notes, the last plan |
 | [`hub/agent.ts`](../hub/agent.ts) | The assistant's commands: `trip`, `grocery`, `task`, `chore`, `movie`, `proposal`, `inbox`, `note`, `calendar`, `log`, and `doctor` |
+| [`hub/assistant/`](../hub/assistant/) | The assistant's scheduled jobs (`family-hub assistant daily`, `movies`, `briefing`, `inbox`, `doctor`), and the runner that reaches the agent and the chat (`runner.ts`) |
 | [`hub/hub-client.ts`](../hub/hub-client.ts) | Calls the hub's token-protected APIs with the `hub-api` secrets |
 | [`hub/context/builder.ts`](../hub/context/builder.ts) | Assembles the planner's context and renders it as Markdown |
 | [`hub/planner/engine.ts`](../hub/planner/engine.ts) | Calls Claude, with prompt caching on the context |

@@ -78,9 +78,12 @@ hub:
   # A family assistant in your chat (docs/assistant.md): each channel it works in, by
   # its id, and what it may touch there.
   # agent:
+  #   runner: openclaw             # how the host runs its jobs (docs/assistant.md#its-jobs)
+  #   chat: slack                  # or discord, whatsapp, telegram, …
   #   channels:
   #     C0EXAMPLE01: { trip: "beach-jul-2027" }
   #     C0EXAMPLE02: { scope: household }
+  #     C0EXAMPLE04: { scope: ops }
 
   # Trips with a phone app (a folder in your hub repo; see docs/trip-apps.md).
   tripApps: []

@@ -59,9 +59,12 @@ function load(file) {
 const ID_RE = /^[a-z0-9-]+$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const strings = v => (Array.isArray(v) ? v.filter(x => typeof x === "string") : []);
-// Chat ids, as Slack writes them: a channel is C… (or G…), a person U… (or W…).
-const CHAT_CHANNEL_RE = /^[CG][A-Z0-9]{5,19}$/;
-const CHAT_PERSON_RE = /^[UW][A-Z0-9]{5,19}$/;
+// Chat ids. Slack's have a known shape: a channel is C… (or G…), a person U… (or W…).
+// Other chat apps (hub.agent.chat) write theirs differently: Discord's are long numbers,
+// WhatsApp's look like 1203…@g.us, Telegram's can start with a minus.
+const CHAT_ID_RE = /^[A-Za-z0-9@._:+-]{3,128}$/;
+let CHAT_CHANNEL_RE = /^[CG][A-Z0-9]{5,19}$/;
+let CHAT_PERSON_RE = /^[UW][A-Z0-9]{5,19}$/;
 // Chat id → who that is, for the assistant's log (hub.agent); and the same by name,
 // for an assistant that only knows what someone is called.
 const chatPeople = {};
@@ -71,13 +74,17 @@ const chatName = (who, ...names) => {
 };
 function chatId(file, at, v, who) {
   if (v == null) return;
-  if (typeof v !== "string" || !CHAT_PERSON_RE.test(v)) return fail(file, at, `expected the person's chat member id, like "U0123ABCD", got ${JSON.stringify(v)}`);
+  if (typeof v !== "string" || !CHAT_PERSON_RE.test(v)) return fail(file, at, `expected the person's chat member id (${chatExample.person}), got ${JSON.stringify(v)}`);
   if (chatPeople[v]) return fail(file, at, `${v} is also ${chatPeople[v].id}'s`);
   chatPeople[v] = who;
 }
 
 const family = load("family.yaml");
 const hub = family.hub ?? {};
+// hub.agent.chat: the chat app the assistant is in (docs/assistant.md). Slack unless it says.
+const CHAT = typeof hub.agent?.chat === "string" && hub.agent.chat.trim() ? hub.agent.chat.trim().toLowerCase() : "slack";
+if (CHAT !== "slack") CHAT_CHANNEL_RE = CHAT_PERSON_RE = CHAT_ID_RE;
+const chatExample = CHAT === "slack" ? { person: "U0123ABCD", channel: "C0123ABCD" } : { person: "their id in the chat app", channel: "the channel's id in the chat app" };
 const memberIds = new Set();
 
 const members = (Array.isArray(family.members) ? family.members : []).map((m, i) => {
@@ -92,7 +99,8 @@ const members = (Array.isArray(family.members) ? family.members : []).map((m, i)
   // Anyone not marked a child is an adult: adults manage household records.
   const role = m.role === "child" ? "child" : "adult";
   const who = { id: m.id, role, name: m.shortName || m.name };
-  chatId(`members/${m.id}.yaml`, "slack", profile.slack, who);
+  // chat: their id in the family's chat app. slack: is its older name, still read.
+  chatId(`members/${m.id}.yaml`, profile.chat != null ? "chat" : "slack", profile.chat ?? profile.slack, who);
   chatName(who, m.id, m.shortName, m.name, profile.displayName, profile.name);
   return { id: m.id, name: m.shortName || m.name, color: m.color, role, calendars, emails };
 });
@@ -241,7 +249,7 @@ const guests = Object.entries(hub.guests ?? {}).map(([id, g]) => {
   if (memberIds.has(id)) fail("family.yaml", `hub.guests.${id}`, "is also a family member");
   if (g?.email != null && !String(g.email).includes("@")) fail("family.yaml", `hub.guests.${id}.email`, "not an email address");
   const who = { id, role: "guest", name: typeof g?.name === "string" ? g.name : id.replace(/(^|-)([a-z])/g, (_, s, c) => `${s ? " " : ""}${c.toUpperCase()}`) };
-  chatId("family.yaml", `hub.guests.${id}.slack`, g?.slack, who);
+  chatId("family.yaml", `hub.guests.${id}.${g?.chat != null ? "chat" : "slack"}`, g?.chat ?? g?.slack, who);
   chatName(who, id, g?.name);
   return { id, email: g?.email ? String(g.email).toLowerCase() : null };
 });
@@ -332,8 +340,10 @@ if (hub.agent != null) {
     const channels = {};
     for (const [id, c] of Object.entries(hub.agent.channels ?? {})) {
       const at = `hub.agent.channels.${id}`;
-      if (!CHAT_CHANNEL_RE.test(id)) { fail("family.yaml", at, `expected a channel id, like "C0123ABCD" (not the channel's name)`); continue; }
-      const keys = isObj(c) ? Object.keys(c) : [];
+      if (!CHAT_CHANNEL_RE.test(id)) { fail("family.yaml", at, `expected a channel id (${chatExample.channel}), not the channel's name`); continue; }
+      // agent: which of the host's agents answers in this channel (the assistant's jobs).
+      if (isObj(c) && c.agent != null && (typeof c.agent !== "string" || !c.agent.trim())) fail("family.yaml", `${at}.agent`, "expected the id of the agent that answers here");
+      const keys = isObj(c) ? Object.keys(c).filter(k => k !== "agent") : [];
       if (isObj(c) && c.game != null && keys.every(k => k === "game" || k === "name")) {
         if (typeof c.game !== "string" || !GAME_ID_RE.test(c.game)) fail("family.yaml", `${at}.game`, `expected the game's id from its published cards, like "pokemon-sleep", got ${JSON.stringify(c.game)}`);
         else if (c.name != null && (typeof c.name !== "string" || !c.name.trim())) fail("family.yaml", `${at}.name`, "expected the game's name, as the Ask box shows it");
@@ -349,6 +359,17 @@ if (hub.agent != null) {
         else channels[id] = { scope: kind, [kind]: c[kind] };
       }
     }
+    // How the host runs the assistant's jobs (hub/assistant/runner.ts). Only the host reads
+    // these; they're checked here so a mistake fails the build, not a 6 a.m. job.
+    const RUNNERS = ["openclaw", "command"];
+    if (hub.agent.runner != null && !RUNNERS.includes(hub.agent.runner)) fail("family.yaml", "hub.agent.runner", `expected one of ${RUNNERS.join(", ")}, got ${JSON.stringify(hub.agent.runner)}`);
+    if (hub.agent.chat != null && !/^[a-z-]+$/.test(CHAT)) fail("family.yaml", "hub.agent.chat", `expected the chat app's name, like "slack", "discord" or "whatsapp", got ${JSON.stringify(hub.agent.chat)}`);
+    if (hub.agent.defaultAgent != null && (typeof hub.agent.defaultAgent !== "string" || !hub.agent.defaultAgent.trim())) fail("family.yaml", "hub.agent.defaultAgent", "expected the id of the host's agent that answers where a channel names none");
+    if (hub.agent.runner === "command") {
+      const cmd = v => (typeof v === "string" && v.trim()) || (Array.isArray(v) && v.length && v.every(x => typeof x === "string"));
+      for (const k of ["ask", "post"]) if (!cmd(hub.agent.commands?.[k])) fail("family.yaml", `hub.agent.commands.${k}`, "expected the program to run (a string, or a list of its words); see docs/assistant.md");
+    }
+    if (hub.agent.runner != null && !Object.values(channels).some(c => c.scope === "ops")) fail("family.yaml", "hub.agent.channels", "needs a { scope: ops } channel: approvals happen there, and the assistant's jobs report to it");
     agent = { name: typeof hub.agent.name === "string" && hub.agent.name.trim() ? hub.agent.name.trim() : "Assistant", channels, people: chatPeople, names: chatNames };
   }
 }

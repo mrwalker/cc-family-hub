@@ -86,9 +86,10 @@ there:
 The project's own hub has two machines. The host is a Mac mini in the kitchen running
 OpenClaw, with a low-cost model as the assistant in Slack. The pipeline is an OpenClaw cron
 job, and the assistant does the planning. The dev machine is a laptop with Claude Code. The
-host's agent setup (its instructions, a `./hub` wrapper for each Slack channel, and its cron
-jobs) is kept in that family's hub repo and installed from there. It isn't part of
-Homestream yet.
+scheduled jobs are `family-hub assistant` commands ([assistant.md](assistant.md#its-jobs)).
+The rest of the host's agent setup (its instructions, a `./hub` wrapper for each channel,
+and registering the jobs) is kept in that family's hub repo and installed from there; it
+isn't part of Homestream yet.
 
 ## Two repos
 

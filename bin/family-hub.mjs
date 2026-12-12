@@ -24,6 +24,7 @@
  *   family-hub note set          The assistant: a note on the hub for a trip or home
  *   family-hub calendar          The assistant: the family's calendar (a trip's days, in its channel)
  *   family-hub log …             The assistant: what it changed, and undoing a change
+ *   family-hub assistant …       The assistant's scheduled jobs: daily, movies, briefing, inbox, doctor
  *   family-hub doctor            Check the live hub: what's deployed, how fresh its data is
  *   family-hub build             Validate the workspace and assemble the Worker's site
  *   family-hub setup calendars   Check the Google service account and calendar sharing
@@ -78,6 +79,7 @@ const COMMANDS = {
   note:    (...args) => tsx("hub/agent.ts", ["note", ...args]),
   calendar: (...args) => tsx("hub/agent.ts", ["calendar", ...args]),
   doctor:  (...args) => tsx("hub/agent.ts", ["doctor", ...args]),
+  assistant: (...args) => tsx("hub/assistant/index.ts", args),
   build:   () => node("app/build.mjs"),
   run() {
     const synced = tsx("hub/index.ts", ["sync"]);
