@@ -604,7 +604,9 @@
     .modal {
       background: var(--card); border-radius: 14px;
       max-width: 580px; width: 100%;
-      /* Use dvh if available, fall back to vh — keeps modal within visible area */
+      /* Keeps the modal on screen so it scrolls. The plain vh line is the fallback: the
+         wall tablet's old WebView doesn't know dvh and drops the whole min() line. */
+      max-height: 82vh;
       max-height: min(82vh, 82dvh);
       overflow-y: auto; -webkit-overflow-scrolling: touch;
       box-shadow: 0 24px 64px rgba(0,0,0,.4);
@@ -1172,7 +1174,7 @@
 
       /* Modal: take up more of the screen */
       .modal-overlay { padding: 16px; }
-      .modal { max-height: min(90vh, 90dvh); }
+      .modal { max-height: 90vh; max-height: min(90vh, 90dvh); }
     }
 
     /* Extra-narrow phones */
@@ -1228,6 +1230,7 @@
     }
     /* Dark cards are nearly clear glass; a pop-up over the page (a day, Ask) needs to be solid. */
     [data-theme="dark"] .modal { background: #15171c; border: 1px solid var(--border); }
+    [data-theme="dark"] .modal-head { background: #15171c; } /* sticky: what scrolls under it stays hidden */
     [data-theme="dark"] .modal-overlay { background: rgba(0, 0, 0, .7); }
     [data-theme="dark"] {
       --bg: #08090c;
@@ -3681,6 +3684,7 @@ function askFetch(body) {
     : { credentials: "same-origin" }).then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || "The hub said no"); return j; }));
 }
 function openAsk() {
+  document.getElementById("modal-card").scrollTop = 0;
   document.getElementById("modal-date").textContent = "Ask " + HUB_CONFIG.assistant;
   document.getElementById("modal-body").innerHTML = `<p style="color:var(--muted);font-size:13px">Loading…</p>`;
   document.getElementById("day-modal").classList.remove("hidden");
@@ -3713,8 +3717,10 @@ function askRender() {
     ${t.messages[t.messages.length - 1].kind === "reply" ? "" : `<div class="ask-status">Waiting for ${name}…</div>`}
     <button class="ask-more" data-reply="${esc(t.id)}">Reply</button>
   </div>`).join("");
-  const body = document.getElementById("modal-body");
+  // The poll re-renders every 20 seconds; keep the reader's place in a long conversation.
+  const body = document.getElementById("modal-body"), card = document.getElementById("modal-card"), top = card.scrollTop;
   body.innerHTML = html;
+  card.scrollTop = top;
   const scopeSel = document.getElementById("ask-scope");
   if (scopeSel) scopeSel.addEventListener("change", () => { askState.scope = scopeSel.value; });
   const fresh = document.getElementById("ask-new");

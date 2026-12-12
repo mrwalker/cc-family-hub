@@ -72,7 +72,8 @@ docs/
 
 ### The hub page and trip apps
 - Plain HTML, CSS, and JS with no build step.
-- Must run on an old Android WebView (Chrome 80 to 86): no CSS `inset`, no flexbox `gap`.
+- Must run on an old Android WebView (Chrome 80 to 86): no CSS `inset`, no flexbox `gap`,
+  and no `dvh`/`svh` units without a plain `vh` line before them.
 - A change to `app/public/trip-app/` reaches phones only after a family bumps its trips'
   `sw.js` versions. Never change a `localStorage` key or a check-in id format without a migration.
 

@@ -5,6 +5,15 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.31.1: long conversations scroll on the wall tablet
+
+**A long conversation with the assistant now scrolls on the wall tablet.** Before, the Ask
+pop-up grew taller than the screen there, and its top and bottom were cut off. The tablet's
+old WebView ignored the pop-up's height limit because it was written only in `dvh` units,
+which that WebView doesn't know; it now has a plain `vh` limit too. The same fix covers the
+day and event pop-ups. Checking for new answers no longer jumps back to the top, and in the
+dark theme the pop-up's title bar is solid, so what scrolls under it stays hidden.
+
 ## v2.31.0: the hub on an Echo Show
 
 **A new screen, `echo-show`, turns through the stream on an Echo Show**, early days. The
