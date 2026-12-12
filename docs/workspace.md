@@ -80,12 +80,17 @@ hub:
     cousin-lee: {}
 
   # Optional: the family's assistant. Each chat channel it works in, by id, and what
-  # it may touch there. See assistant.md.
+  # it may touch there; and how the host runs its jobs. See assistant.md.
   agent:
+    name: "Pip"                     # what the hub's Ask button says
+    runner: openclaw                # how its jobs reach the agent: openclaw (default) or command
+    chat: slack                     # the chat app (default slack): how ids are checked and posts formatted
+    defaultAgent: main              # the host's agent for channels that don't name one
     channels:
-      C0EXAMPLE01: { trip: "beach-jul-2027" }
+      C0EXAMPLE01: { trip: "beach-jul-2027", agent: "beach-planner" }   # agent: optional, this channel's own
       C0EXAMPLE02: { scope: household }
       C0EXAMPLE03: { game: "chess-club", name: "Chess Club" }
+      C0EXAMPLE04: { scope: ops }   # needed once a runner is set
 
   # Trips that have a phone app. See trip-apps.md.
   tripApps:
@@ -142,6 +147,7 @@ their own. Those still work:
 | `integrations.schedule` | Not used. Schedule the pipeline with cron or launchd. |
 | `pets` in `stream.components`, `dwell` or `max` (before v2.24) | `pet-portraits`: each pet's card lists its tasks |
 | `house` in `stream.components`, `dwell` or `max` (before v2.24) | `house-portraits`: each house's card lists its tasks |
+| `slack:` in `members/<id>.yaml` and `hub.guests` (before v2.32) | `chat:`, their id in whichever chat app `hub.agent.chat` names |
 
 ## members/&lt;id&gt;.yaml
 
@@ -157,7 +163,7 @@ primaryFocuses: ["Science fair project"]
 calendarIds:
   - "sam@example.com"
   - "abc123@group.calendar.google.com"   # the team calendar
-slack: "U0EXAMPLE01"                # optional: their chat id, so the assistant's log can name them
+chat: "U0EXAMPLE01"                 # optional: their id in the family's chat app, so the assistant's log can name them
 ```
 
 `calendarIds` are the calendars that are theirs on the hub. Everything else is context for

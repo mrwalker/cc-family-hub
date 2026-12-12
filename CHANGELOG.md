@@ -5,6 +5,30 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.32.0: the assistant's jobs, for any agent and any chat
+
+**The assistant's scheduled jobs are now `family-hub assistant` commands**: `daily` (the
+week's plan and a summary), `briefing` (a trip's briefing when one is due), `inbox`
+(answering the hub's Ask panels), `movies` (the month's picks) and `doctor`. Each does its
+steps in code and wakes the agent only to write, so the agent never edits files or runs the
+pipeline. A plan or picks that don't validate go back to the agent with the exact problems,
+at most twice. A job prints nothing when all went well, so a scheduler posts only problems.
+[docs/assistant.md](docs/assistant.md#its-jobs) has them, and how to schedule them with the
+pull in the same command.
+
+**They work with any agent, in any chat app.** `hub.agent.runner` says how they reach the
+agent: `openclaw` (the default), or `command`, two programs you name. `hub.agent.chat` says
+which chat app it's in (`slack` by default; `discord`, `whatsapp`, `telegram` and others),
+which decides how posts are formatted and how ids are checked. A channel can name its own
+agent with `agent:`.
+
+**`chat:` replaces `slack:`** for a member's or guest's chat id. `slack:` is still read.
+Channel and member ids from chat apps other than Slack are accepted by the hub and the
+build.
+
+Nothing changes for a hub until it uses the new commands. To move a host over, point its
+scheduled jobs at them; with a runner set, `hub.agent.channels` needs an `ops` channel.
+
 ## v2.31.1: long conversations scroll on the wall tablet
 
 **A long conversation with the assistant now scrolls on the wall tablet.** Before, the Ask

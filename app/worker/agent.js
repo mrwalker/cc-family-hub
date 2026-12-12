@@ -40,7 +40,7 @@
  *   handleAssistantWrite()                       /agent/proposals/:id/approve|reject, /agent/log/:id/undo
  *
  * The acting person is whoever asked, by their chat id (members/<id>.yaml and
- * hub.guests carry `slack:`) or, when the assistant doesn't have one, by name. One token
+ * hub.guests carry `chat:`, or its older name `slack:`) or, when the assistant doesn't have one, by name. One token
  * can't prove which person or channel a request came from: scope guards against a
  * confused assistant, not a stolen token. That's why the changes that wait for a yes can
  * be approved from an ops channel or the household page, never from where they were asked.
@@ -59,8 +59,10 @@ import { agentInbox, claimInbox, replyInbox, postNote } from "./inbox.js";
 import { ymd, addDays, daysBetween, json } from "./util.js";
 import { birdsHealth } from "./birds.js";
 
-const CHANNEL_RE = /^[A-Z0-9]{6,20}$/;
-const PERSON_RE = /^[A-Z0-9]{6,20}$/;
+// Chat ids, in any chat app's shape (Slack C0123ABCD, Discord 1234567890123, WhatsApp
+// 1203…@g.us). Each is then looked up in the family's config, which is the real check.
+const CHANNEL_RE = /^[A-Za-z0-9@._:+-]{3,128}$/;
+const PERSON_RE = /^[A-Za-z0-9@._:+-]{3,128}$/;
 const PROPOSAL_HOURS = 72;
 const LOG_COLUMNS = "id, created_at, scope, channel, op, target, summary, args_json, undo_json, actor, actor_role, actor_label, source, proposal_id, approved_by";
 
@@ -160,8 +162,9 @@ export async function handleAgent(request, env, hub, path, opts = {}) {
 
 /** The scope of the channel a request names: { kind, trip?, place?, key, channel }. */
 function channelScope(hub, channel) {
-  if (typeof channel !== "string" || !CHANNEL_RE.test(channel)) {
-    throw new OpError("channel: the id of the channel you're working in (like C0123ABCD), not its name");
+  // "#lake" or "lake" is a channel's name: ids are upper case (Slack), numbers (Discord) or have an @ (WhatsApp).
+  if (typeof channel !== "string" || !CHANNEL_RE.test(channel) || /^#|^[a-z][a-z-]*$/.test(channel)) {
+    throw new OpError("channel: the id of the channel you're working in (like C0123ABCD in Slack), not its name");
   }
   const c = hub.agent.channels[channel];
   if (!c) throw new OpError(`Channel ${channel} isn't one of this hub's: an adult adds it under hub.agent.channels in family.yaml`, 403);
@@ -198,12 +201,14 @@ const asActor = (p, label = null, fallbackId = null) => ({
  * Either way it's the assistant's word: the hub can't check it.
  */
 function whoAsked(hub, actor) {
-  const slack = typeof actor?.slack === "string" && actor.slack ? actor.slack : null;
+  // actor.chat is their id in the chat app; actor.slack is its older name.
+  const field = typeof actor?.chat === "string" && actor.chat ? "chat" : "slack";
+  const chatId = typeof actor?.[field] === "string" && actor[field] ? actor[field] : null;
   const label = typeof actor?.name === "string" ? actor.name.replace(/\s+/g, " ").trim().slice(0, 60) : "";
-  if (slack && !PERSON_RE.test(slack)) throw new OpError("actor.slack: the person's chat id, like U0123ABCD; or give their name instead");
-  if (!slack && !label) throw new OpError("actor: say who asked, by their chat id (like U0123ABCD) or their name");
-  const person = (slack && hub.agent.people[slack]) || (label && hub.agent.names?.[label.toLowerCase()]) || null;
-  return asActor(person, label || null, slack ? `slack:${slack}` : `name:${label}`);
+  if (chatId && !PERSON_RE.test(chatId)) throw new OpError(`actor.${field}: the person's id in the chat app (like U0123ABCD in Slack); or give their name instead`);
+  if (!chatId && !label) throw new OpError("actor: say who asked, by their chat id (like U0123ABCD in Slack) or their name");
+  const person = (chatId && hub.agent.people[chatId]) || (label && hub.agent.names?.[label.toLowerCase()]) || null;
+  return asActor(person, label || null, chatId ? `${field}:${chatId}` : `name:${label}`);
 }
 
 /** The trip a request is about: the channel's own, or the one it names where that's allowed. */

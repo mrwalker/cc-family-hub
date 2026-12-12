@@ -72,17 +72,22 @@ const query = (params: Record<string, string | undefined>) => {
 
 function channel(flags: Flags): string {
   const c = flags.channel ?? process.env.HUB_AGENT_CHANNEL;
-  if (!c) throw new Usage("Say where you're working: --channel <the channel's id, like C0123ABCD>");
+  if (!c) throw new Usage("Say where you're working: --channel <the channel's id, like C0123ABCD in Slack>");
   return c;
 }
 
-/** Who asked: --for takes their chat id (U0123ABCD) or, without one, their name. */
-function actor(flags: Flags): { slack?: string; name?: string } {
+/**
+ * Who asked: --for takes their chat id or, without one, their name. A Slack id (U0123ABCD)
+ * goes as `slack`, which every hub reads; another chat app's id (a long number, or one with
+ * an @) goes as `chat` (Homestream v2.32+).
+ */
+function actor(flags: Flags): { slack?: string; chat?: string; name?: string } {
   const who = flags.for ?? process.env.HUB_AGENT_FOR;
   const name = flags["for-name"];
   if (!who && !name) throw new Usage("Say who asked: --for <their chat id like U0123ABCD, or their name>");
-  const isId = !!who && /^[UW][A-Z0-9]{5,19}$/.test(who);
-  return { ...(isId ? { slack: who } : {}), ...(name || (who && !isId) ? { name: name ?? who } : {}) };
+  const slack = !!who && /^[UW][A-Z0-9]{5,19}$/.test(who);
+  const other = !!who && !slack && (/^-?\d{6,}$/.test(who) || /^[^\s@]+@[^\s@]+$/.test(who));
+  return { ...(slack ? { slack: who } : other ? { chat: who } : {}), ...(name || (who && !slack && !other) ? { name: name ?? who } : {}) };
 }
 
 function need(flags: Flags, name: string, form: string): string {
