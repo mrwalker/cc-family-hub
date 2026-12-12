@@ -5,6 +5,14 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.33.1: jobs that survive a Node upgrade
+
+**The assistant's jobs and `./hub` wrappers run Node by its stable path** (such as
+`/opt/homebrew/bin/node`), not the versioned one Homebrew or nvm installs it at, so
+upgrading Node doesn't break them. Run `npx family-hub assistant install` again to rewrite
+them. **The pipeline no longer reports `bird-buddy`, `tizen-tv` or `echo-show` as unknown**
+on every sync; the Worker and the screens handle them.
+
 ## v2.33.0: install the assistant on the host
 
 **`family-hub assistant install` sets up the host's side of the assistant from

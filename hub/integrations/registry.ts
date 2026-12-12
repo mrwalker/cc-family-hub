@@ -37,13 +37,13 @@ function modulePath(kind: "inputs" | "outputs", id: string): string | null {
   return null;
 }
 
-/** Ids in family.yaml that the hub Worker or a screen handles, not the pipeline. */
 /** Outputs the hub app replaced. Listed ones are skipped with a note, so an old family.yaml still publishes. */
 export const RETIRED = new Set(["web-portal", "github-pages", "wall-display", "mobile-app"]);
 
+/** Ids in family.yaml that the hub Worker or a screen handles, not the pipeline. */
 export const NOT_PIPELINE = new Set([
-  "icloud-album", "trips", "trip-apps", "grocery", "escape-rooms", "movies", "notes",
-  "hub-page", "phone-widget", "mac-menu-bar", "roku", "grocery-email",
+  "icloud-album", "bird-buddy", "trips", "trip-apps", "grocery", "escape-rooms", "movies", "notes",
+  "hub-page", "phone-widget", "mac-menu-bar", "roku", "tizen-tv", "echo-show", "grocery-email",
 ]);
 
 export async function loadRegisteredIntegrations(
