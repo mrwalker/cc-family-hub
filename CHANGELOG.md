@@ -5,6 +5,16 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.31.0: the hub on an Echo Show
+
+**A new screen, `echo-show`, turns through the stream on an Echo Show**, early days. The
+family makes its own private Alexa skill whose endpoint is the hub's `/api/alexa`; say
+"Alexa, open family hub skill". Shows draw every card from its glance, photos whole over a
+soft copy of themselves. Echo speakers, and the Echo Spot, read a short rundown of today
+instead. It needs a Worker secret (`ALEXA_SKILL_ID`) and a Cloudflare Access bypass for
+`/api/alexa`; [app/alexa/README.md](app/alexa/README.md) walks through the setup, including
+Shows on another Amazon account. Cards don't refresh while the skill stays open yet.
+
 ## v2.30.2: birds on the TVs
 
 **The Roku and Samsung TV apps show each bird over its whole photo**, like the pet

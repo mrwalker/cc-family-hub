@@ -198,6 +198,12 @@ outputs:
     summary: An app that rotates the stream.
     docs: docs/outputs.md#tizen-tv
     status: core
+  - id: echo-show
+    name: Echo Show
+    kind: screen
+    summary: Your own Alexa skill turns through the stream, early days.
+    docs: docs/outputs.md#echo-show
+    status: core
   - id: trip-apps
     name: Trip apps
     kind: app

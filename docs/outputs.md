@@ -11,6 +11,7 @@ of the plan to another service.
 | [`mac-menu-bar`](#mac-menu-bar) | Screen | The Mac menu bar | [`app/macos/`](../app/macos/README.md) |
 | [`roku`](#roku) | Screen | A TV: channel and screensaver | [`app/roku/`](../app/roku/README.md) |
 | [`tizen-tv`](#tizen-tv) | Screen | A Samsung TV: an app | [`app/tizen/`](../app/tizen/README.md) |
+| [`echo-show`](#echo-show) | Screen | An Alexa smart display: a private skill | [`app/alexa/`](../app/alexa/README.md) |
 | [`trip-apps`](#trip-apps) | App | Phones, offline | [trip-apps.md](trip-apps.md) |
 | [`grocery-app`](#grocery-app) | App | Phones, offline | Comes with the hub: [grocery-app.md](grocery-app.md) |
 | [`household`](#household) | App | Phones and the hub page | Comes with the hub, with the household database |
@@ -55,6 +56,8 @@ line, and photo.
 | `movies` | full: posters, tap a dot to mark who wants to see or saw it | glance, with the poster | glance | glance | – |
 | `games` | full: the picture, headline and lines, a link to the game's app | glance, with the picture | glance | glance | – |
 | `workouts` | full | glance | glance | glance | – |
+
+The Echo Show draws every component from its glance, its photo filling the screen.
 
 The smallest widgets have room for one thing, so they stay on `today` unless you point them
 at another component.
@@ -108,6 +111,18 @@ A Samsung TV app that rotates the stream the way the Roku does, with three photo
 cards by default. It's installed in the TV's developer mode with one command per TV. Tizen
 doesn't allow third-party screensavers, so it runs as an app.
 
+## echo-show
+
+An Echo Show turns through the stream when someone says "Alexa, open family hub skill", with two
+photos between cards by default, and fetches a fresh stream after each pass. It's the
+family's own Alexa skill, left in development so it never goes through certification, and
+its endpoint is the hub itself (`/api/alexa`). Alexa can't sign in to Cloudflare Access, so
+that path bypasses Access and the Worker checks Amazon's signature and the skill's id (the
+`ALEXA_SKILL_ID` secret) on every request. Photos reach the Show by links the Worker signs.
+An Echo without a screen (or an Echo Spot, which doesn't draw a skill's cards) reads today's
+rundown instead: the first card of `today`, `chores`, `trips` and `grocery`. It's a spike for
+v3.1: how long a Show keeps the screen up is still being measured.
+
 ## trip-apps
 
 Phone pages for a trip, usable offline: the schedule, quests with a family leaderboard,
@@ -150,7 +165,8 @@ can send mail as you, which is another reason your hub repo is private.
 
 ## Giving a screen its key
 
-A widget, a Mac app, or a Roku can't sign in the way a browser does. Each gets a Cloudflare
+A widget, a Mac app, or a Roku can't sign in the way a browser does. (The Echo Show can't
+carry a token either; it has [its own setup](../app/alexa/README.md#3-let-alexa-reach-the-hub).) Each gets a Cloudflare
 Access **service token** that can read the stream and nothing else:
 
 1. **Create a token per device** (Zero Trust → Access → Service credentials → Service

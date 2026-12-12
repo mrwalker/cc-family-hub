@@ -61,6 +61,7 @@ homestream/
 | [`app/worker/agent-ops.js`](../app/worker/agent-ops.js) | Each change the assistant can make, and what undoes it |
 | [`app/worker/household-calendar.js`](../app/worker/household-calendar.js) | Keeps the household calendar in step with the records, both ways |
 | [`app/worker/google.js`](../app/worker/google.js) | Google access through the service account |
+| [`app/worker/alexa.js`](../app/worker/alexa.js) | The Echo Show's Alexa skill: checks Amazon's signature, draws the stream as APL, signs photo links |
 | [`app/worker/access.js`](../app/worker/access.js) | Checks a Cloudflare Access sign-in and finds the member behind it |
 | [`app/worker/play.js`](../app/worker/play.js) | Games played on the hub: matches, moves checked against the rules, the board's picture, who hears about a move |
 | [`app/worker/webpush.js`](../app/worker/webpush.js) | Web Push from the Worker: the hub's own VAPID key, each message encrypted for its phone |
@@ -78,6 +79,7 @@ homestream/
 | `app/macos/` | Mac menu bar app (SwiftUI) |
 | `app/roku/` | Roku channel and screensaver (BrightScript) |
 | `app/tizen/` | Samsung TV app (Tizen web app) |
+| `app/alexa/` | Echo Show: the Alexa skill's interaction model and setup (the Worker is its endpoint) |
 | `app/extras/` | Grocery email (Google Apps Script) |
 
 ## Commands

@@ -45,6 +45,7 @@ export const OUTPUT_DEFAULTS = {
   "mac-menu-bar": {},
   roku: { photosBetween: 3, dwell: 10 },
   "tizen-tv": { photosBetween: 3, dwell: 10 },   // Samsung TVs (app/tizen)
+  "echo-show": { photosBetween: 2, dwell: 12 },   // Alexa smart displays (alexa.js)
 };
 
 /**
