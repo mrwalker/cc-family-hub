@@ -51,6 +51,13 @@ Open questions for the design:
   (one data path, with the log and undo it already has), or on the pipeline's machine.
 - Whether the voice assistant's display can hold a card for long, or only answers and returns
   to its home screen. A short spike decides how much of v3.1 is voice and how much is cards.
+  The spike is built: the [`echo-show`](outputs.md#echo-show) output draws the stream on an
+  Echo Show, and [its README](../app/alexa/README.md#the-spike-how-long-does-the-screen-stay-up)
+  says what to measure on each model. Findings so far: an Echo Show holds the skill's screen
+  for the 30-minute idle timeout and longer (35 to 68 minutes on an Echo Show 8), ending only
+  when someone leaves; real Shows never send the skill a request while it turns, so its cards
+  stay as they were when it opened; the Echo Spot reports no screen and reads the rundown
+  like the speakers; Alexa+ opens the skill only when the phrase ends in "skill".
 
 Activities, planned before v3 (filling a practice's missing address, phone number or
 link, and asking when the hub can't), is part of v3.0: the assistant writes what it finds

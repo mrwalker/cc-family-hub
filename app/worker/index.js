@@ -21,6 +21,8 @@
  *   /api/household…         — household records: pets and their care (household.js)
  *   /api/agent…             — the family's assistant: scoped, logged changes (agent.js)
  *   /api/trip/:id/…         — trip app check-ins and packing lists
+ *   /api/alexa…             — the family's Alexa skill and its photo links (alexa.js). Left
+ *                             out of Access: the Worker checks Alexa's signature itself.
  *   All other paths         — static assets (the hub page, trip apps)
  *
  * Worker secrets (set via `wrangler secret put`):
@@ -31,6 +33,7 @@
  *                       Cloudflare Access) even if /api/events is excluded from it.
  *   PUBLISH_TOKEN     — bearer token the pipeline uses to PUT /api/data/:kind
  *   AGENT_TOKEN       — bearer token the family's assistant uses on /api/agent (optional)
+ *   ALEXA_SKILL_ID    — the family's Alexa skill, for the Echo Show (optional; alexa.js)
  *
  * Bindings: ASSETS (static assets), HUB_DATA (KV, published data), TRIP_KV (KV, trip apps),
  *           HUB_DB (D1, household records; optional).
@@ -41,6 +44,7 @@ import { handleStream } from "./stream.js";
 import { handleGrocery } from "./grocery.js";
 import { handleHousehold } from "./household.js";
 import { handleAgent } from "./agent.js";
+import { handleAlexa } from "./alexa.js";
 import { pageInbox, postInbox } from "./inbox.js";
 import { identify } from "./access.js";
 import { ensureSchema } from "./db/migrations.js";
@@ -143,6 +147,13 @@ async function route(request, env, hub, ectx = null) {
     const out = new Response(res.body, res);
     for (const [k, v] of Object.entries(STREAM_CORS)) out.headers.set(k, v);
     return out;
+  }
+
+  const alexa = url.pathname.match(/^\/api\/alexa(\/.*)?$/);
+  if (alexa) {
+    // The Echo Show draws the same stream as every other screen.
+    const streamFor = req => handleStream(req, env, hub, days => cachedEvents(env, hub, days), new URL(req.url).pathname.replace(/^\/api\/stream/, ""), "/api/stream", waitUntil);
+    return handleAlexa(request, env, alexa[1] ?? "", streamFor);
   }
 
   if (url.pathname === "/api/grocery") {
