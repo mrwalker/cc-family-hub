@@ -4,18 +4,11 @@ What's next for the hub, roughly in order. The other docs describe what's built.
 
 ## Next
 
-### A host setup anyone can install
+### A walkthrough for the assistant
 
-v2.32 made the assistant's scheduled jobs commands that work with any agent and chat app.
-What's left of a host's setup still lives in each family's hub repo:
-
-- **`family-hub assistant install`**: from `family.yaml`, write each agent's instructions
-  for its channel (from templates, with the family's channels, names and hub address),
-  its `./hub` wrapper pinned to its channel, the restricted tools of an agent guests can
-  talk to, and the scheduled jobs. Safe to run again; `--dry-run` shows what it would
-  change. OpenClaw first, behind the same runner.
-- **A walkthrough** in [assistant.md](assistant.md): an assistant in Slack with OpenClaw,
-  start to finish, and the Rivera family's channels in the example workspace.
+v2.33 installs a host's whole assistant setup from `family.yaml`. Still to write: an
+assistant in Slack with OpenClaw, start to finish, in [assistant.md](assistant.md), and the
+Rivera family's channels in the example workspace.
 
 ### v3: the calendar is the plan
 

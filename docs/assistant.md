@@ -138,12 +138,55 @@ pipeline, so a low-cost model does these well.
 | `family-hub assistant doctor` | `family-hub doctor`, reporting only a failure | Hourly |
 
 A job prints nothing a scheduler would post when all went well, and what went wrong (with
-the end of its log) when it didn't, exiting 1. Pull and install in the scheduled command
-itself, before the job:
+the end of its log) when it didn't, exiting 1. Any job takes `--pull`: it runs `git pull`
+and `npm install` in your hub repo first, then the job with what was pulled. The daily job
+is scheduled with it, so the host keeps up with what you push.
 
+## Installing it on the host
+
+`family-hub assistant install`, run in your hub repo on the host, sets the host up from
+`family.yaml`. Run it again after any change to `hub.agent`; it rewrites only what it owns.
+`--dry-run` says what it would change.
+
+```yaml
+hub:
+  agent:
+    runner: openclaw
+    chat: slack
+    jobs:                                  # when each job runs, in the family's timezone; false turns one off
+      daily: "0 6 * * *"                   # the defaults: daily 6:00, inbox every 2 minutes,
+      movies: "0 7 1 * *"                  # doctor hourly, movies on the 1st (with a movies channel)
+    channels:
+      C0EXAMPLE01: { trip: "beach-jul-2027", agent: "beach-planner", briefing: "35 7 * * *", name: "#beach-week" }
+      C0EXAMPLE02: { scope: household, name: "#family" }
+      C0EXAMPLE04: { scope: ops, name: "#hub-ops" }
 ```
-cd ~/our-hub && git pull --ff-only -q && npm install --silent && npx family-hub assistant daily
-```
+
+`name:` is what the channel is called in the chat app, so the agent can tell which channel
+it's in. `briefing:` is when to check whether a trip's briefing is due.
+
+**With OpenClaw**, for each agent that answers in the family's channels, it writes:
+
+- a `./hub` wrapper in the agent's workspace that runs `family-hub` in your hub repo, pinned
+  to the agent's channel when it has only one, so that agent can never speak for another;
+- the hub's part of its `TOOLS.md` (between `hub:start` and `hub:end`; the rest of the file
+  is left alone): the commands it may run in its channels, with your channels' names, your
+  family's names, your houses and pets, and your hub's address;
+- for an agent that answers only in a trip's channel, where guests can talk to it: its
+  `USER.md`, tools limited to reading its own workspace, the shell (only `./hub` and
+  `printf`), web search and images, and no first-run interview.
+
+It also routes each channel that names an `agent:` to it in `openclaw.json`, and replaces
+its scheduled jobs (`Homestream: …` in `openclaw cron list`), each reporting to the ops
+channel. Other jobs are left alone, so a family's own jobs can sit beside them. It backs up
+`openclaw.json` and `exec-approvals.json` before changing them.
+
+An agent has to exist before it's installed: `openclaw agents add <id> --non-interactive
+--workspace ~/.openclaw/workspace-<id>`.
+
+**With the command runner** it prints each agent's instructions, to put wherever your agent
+reads them, and a crontab with the jobs. `family-hub assistant instructions --agent <id>`
+prints one agent's.
 
 ### The agent and the chat
 

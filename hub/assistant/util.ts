@@ -3,7 +3,7 @@
 import { spawnSync } from "child_process";
 import { fileURLToPath } from "url";
 
-const BIN = fileURLToPath(new URL("../../bin/family-hub.mjs", import.meta.url));
+export const BIN = fileURLToPath(new URL("../../bin/family-hub.mjs", import.meta.url));
 
 export interface Ran { status: number; out: string }
 

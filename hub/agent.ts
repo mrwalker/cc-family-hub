@@ -12,7 +12,7 @@
  *   family-hub grocery add --name N [--qty 2] [--store S]
  *   family-hub grocery check --name N
  *   family-hub grocery remove --name N                                                           (waits for a yes)
- *   family-hub task list [--days 30]
+ *   family-hub task list [--days 30] [--json]
  *   family-hub task add --title T [--pet P | --place P] [--kind K] [--due D] [--time HH:MM]
  *                       [--every N --unit day|week|month|year] [--assignee who] [--provider P] [--phone P] [--notes T]
  *   family-hub task done --title T [--pet P] [--place P] [--note T]
@@ -232,6 +232,7 @@ interface Task { title: string; area: string; kind: string; pet: string | null; 
 async function task(verb: string | undefined, flags: Flags): Promise<string> {
   if (verb === "list") {
     const r = await hubFetch<{ today: string; days: number; place: string | null; tasks: Task[]; recent: { title: string; doneOn: string; doneBy: string | null }[] }>(`/api/agent/tasks${query({ channel: channel(flags), days: flags.days })}`, { token: "agent" });
+    if (flags.json) { out(JSON.stringify(r)); return plural(r.tasks.length, "task"); }
     out(`due in the next ${r.days} days${r.place ? ` at ${r.place}` : ""} (today is ${r.today}):`);
     if (!r.tasks.length) out("- nothing");
     for (const t of r.tasks) {
