@@ -1,15 +1,27 @@
 # Getting Started
 
-This takes you from nothing to a hub on the wall. Do the steps in order. The hub is useful
-after step 5, and everything after that adds to it.
+This takes you from nothing to a hub on the wall. Do the steps in order. The hub is on the
+wall after step 4. Step 5 adds the weekly plan, and everything after that adds to it.
 
-**You need:**
+**What you need depends on how far you go.** A hub runs in up to three places: the
+**Worker** on Cloudflare (required), a **host** that runs the pipeline on a schedule
+(optional), and your **dev machine**, where you edit your hub repo. The host and the dev
+machine can be the same computer. [Where it runs](architecture.md#where-it-runs) explains
+each one.
 
-- Node.js 20.12 or later, and Git
-- A Cloudflare account with a domain on it (the free plan is enough)
-- A Google account, to create the service account that reads calendars
-- Optional: [Claude Code](https://claude.com/claude-code), which can act as the planner. Without
-  it you need an Anthropic API key.
+| For | You need |
+|-----|----------|
+| **A hub on the wall** (steps 1–4): live calendars, photos, chores, pets, trips, groceries, games, every screen | Node.js 20.12+ and Git on your dev machine. A Cloudflare account with a domain on it (the free plan is enough). A Google account, to create the service account that reads calendars. |
+| **The weekly plan** (step 5) | A host: any machine that's on when the plan should run, with Node and a scheduler. A planner: an Anthropic API key (a few cents a day), or an agent on the host such as Claude Code. |
+| **An assistant in your chat** ([assistant.md](assistant.md)) | An agent on the host that can run shell commands, in a chat with channels. It's built and tested with OpenClaw in Slack, but nothing depends on either. |
+
+**How much coding?** None. A hub is configured, not programmed: YAML in `workspace/`, a few
+ids in `wrangler.jsonc`, and steps in the Cloudflare and Google consoles. `worker.js` is three
+lines you don't touch. A trip app's content is a data file that `/add-trip` writes for you.
+You'll be at a terminal, and [Claude Code](https://claude.com/claude-code) makes the YAML and
+the console steps quicker, but you don't need it. Writing code is only for adding a new
+input, component or screen, and that goes in Homestream itself
+([contributing.md](contributing.md)).
 
 ## 1. Create your hub repo
 
@@ -134,7 +146,20 @@ To try it with `npm run dev`, where there's no Access, add `DEV_MEMBER=<a member
 Open your hub's address and sign in. You'll see today's calendar, live. `npm run dev` runs
 the hub locally.
 
-## 5. Run the brain
+## 5. Run the brain on a host
+
+Optional. This step adds the weekly plan, synced inputs (Strava, Apple Reminders) and
+pushes. Skip it and the rest of the hub keeps working.
+
+Choose the host: a machine that's on when the plan should run. It can be your dev machine
+if that's on in the morning. If it's another machine:
+
+1. Clone your hub repo there and run `npm install`.
+2. Copy `.env.example` to `.env`, and put your secrets in its `HUB_SECRETS_DIR`. The secrets
+   live on the host only; your dev machine doesn't need them.
+3. From then on, change things on your dev machine and push. Don't edit files on the host.
+
+Then, on the host:
 
 ```bash
 npx family-hub run
@@ -146,11 +171,14 @@ Reload the hub and the plan is in the stream.
 To use Claude Code as the planner instead of an API key, open your hub repo in Claude Code
 and run `/daily-plan`.
 
-Then schedule it. On a Mac or Linux machine that's on in the morning:
+Then schedule it, with the pull in the same command, so each run picks up what you pushed:
 
 ```
-0 6 * * *  cd ~/my-family-hub && git pull -q && npx family-hub run >> ~/family-hub.log 2>&1
+0 6 * * *  cd ~/my-family-hub && git pull --ff-only -q && npx family-hub run >> ~/family-hub.log 2>&1
 ```
+
+If an agent on the host runs the schedule instead of cron, keep the pull and the run in a
+script it calls, not in its instructions.
 
 ## 6. Add more inputs
 

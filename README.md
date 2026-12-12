@@ -67,21 +67,26 @@ worker.js         three lines: createHub(config)
 package.json      pins a Homestream version
 ```
 
-Your repo holds no app code. To upgrade, bump the version. The brain runs in two places:
+Your repo holds no app code. To upgrade, bump the version. A hub runs in up to three places:
 
-- **The pipeline** runs on a schedule on any machine with Node (a laptop, a home server).
-  It syncs inputs, has Claude write the week's plan, and publishes the results to your hub.
-- **The hub Worker** runs on Cloudflare. It stores what the pipeline publishes, reads live
-  inputs (calendars, the photo album, trip check-ins), composes the stream, and serves
-  every screen.
+- **The Worker** (required) runs on Cloudflare. It stores what's published, reads live
+  inputs (calendars, the photo album, trip check-ins), keeps the household records, composes
+  the stream, and serves every screen. With only the Worker you have a working hub.
+- **The host** (optional) is any machine that's on when the pipeline should run: a home
+  server, a Mac mini, a laptop that's on in the morning. The pipeline syncs inputs, has
+  Claude write the week's plan, and publishes it. The host can also run an
+  [assistant](docs/assistant.md): an agent in your family chat.
+- **Your dev machine** is where you edit your hub repo and push. It can be the host.
 
-See [docs/architecture.md](docs/architecture.md).
+See [Where it runs](docs/architecture.md#where-it-runs) for what each one adds.
 
 ## Get started
 
-You need Node 20.12 or later, a Cloudflare account with a domain, and a Google account for calendars.
-[Claude Code](https://claude.com/claude-code) is optional: it can act as the planner, so you
-don't need an Anthropic API key.
+For a hub on the wall you need Node 20.12 or later, a Cloudflare account with a domain, and a
+Google account for calendars. There's no code to write: you edit YAML and follow steps in the
+Cloudflare and Google consoles. The weekly plan also needs a host, and a planner: an
+Anthropic API key, or [Claude Code](https://claude.com/claude-code). An assistant in your chat
+also needs an agent on the host.
 
 ```bash
 npx github:mrwalker/homestream init my-family-hub   # scaffold your hub repo

@@ -21,16 +21,89 @@ interactive ──────────────────────�
   trip check-ins, grocery list                                         trip apps
 ```
 
+## Where it runs
+
+A hub runs in up to three places. Only the Worker is required.
+
+| Place | What it is | Required? | What it does |
+|-------|------------|-----------|--------------|
+| **The Worker** | A Cloudflare Worker on your account, deployed from your hub repo | Yes | Stores everything, reads live inputs, composes the stream, and serves every screen and app. It runs its own short jobs on a Cloudflare cron trigger. |
+| **The host** | A machine that's on when the pipeline should run: a home server, a Mac mini, a laptop that's on in the morning | No | Runs the pipeline on a schedule and, if you have one, the assistant. Holds the pipeline's secrets. |
+| **Your dev machine** | Wherever you edit your hub repo | To set up, and to change config | Edits `workspace/`, runs `family-hub check` and `npm run dev`, and deploys (or pushes, if Workers Builds deploys on push) |
+
+The host and the dev machine can be the same computer. They're two roles, not two
+purchases.
+
+### With only the Worker
+
+With only the Worker deployed you get most of the hub. The Worker handles everything a
+person changes on a screen, and everything it can read for itself:
+
+- today's calendar and the week, read live through the service account
+- the photo album
+- pets, the house and chores (household records)
+- the grocery list
+- trips and trip apps, escape rooms, and movies added by hand
+- games
+- the bird feeder
+
+Every screen works. The demo hub runs this way: it has no host at all, and its published
+data was written once by hand.
+
+### What the host adds
+
+The host adds two optional layers. The second needs the first.
+
+| Layer | It needs | It adds |
+|-------|----------|---------|
+| **The scheduled pipeline** | Node 20.12+, a scheduler (cron, launchd or an agent's scheduler), a clone of your hub repo, your secrets in `HUB_SECRETS_DIR`, and a planner: an Anthropic API key, or an assistant | The weekly `plan`. Synced inputs: Strava, and Apple Reminders (only on a macOS host). Pushes: calendar notes, the grocery email. Notes from `workspace/context/`. |
+| **The assistant** | An agent that can run shell commands on the host, in a chat with channels | Changes made from the chat. Answers to the hub's Ask panels. The month's movie picks (with web search). See [assistant.md](assistant.md). |
+
+So a scheduler is needed only for the plan and the synced inputs. An agent is needed only
+for the assistant, or to plan without an API key. A chat is needed only for the assistant.
+None of them are needed for a hub on the wall.
+
+### Getting your repo to the host
+
+Your hub repo is the only source of truth. The host runs a clone of it and changes nothing
+there:
+
+- **You push, the host pulls.** Edit on your dev machine, push, and have the scheduled
+  command pull before it runs (`git pull --ff-only && npx family-hub run`). Make the pull
+  part of the scheduled command itself. An agent told to pull in its instructions can
+  skip the step, and the pipeline then runs on old config without saying so.
+- **Nothing is edited only on the host.** Files the host needs beyond the pipeline, such as
+  your assistant's instructions or wrapper scripts, belong in your hub repo too. Install
+  them from there.
+- **Secrets stay on the host.** `HUB_SECRETS_DIR` is set in the host's `.env`. A dev machine
+  that never runs the pipeline needs no secrets. `family-hub check` there reports them
+  missing, which is expected.
+- **Publish only from the host.** `publish` sends that machine's `workspace/state/`. A dev
+  machine's copy is usually out of date, and publishing it replaces what the host published.
+
+### An example
+
+The project's own hub has two machines. The host is a Mac mini in the kitchen running
+OpenClaw, with a low-cost model as the assistant in Slack. The pipeline is an OpenClaw cron
+job, and the assistant does the planning. The dev machine is a laptop with Claude Code. The
+host's agent setup (its instructions, a `./hub` wrapper for each Slack channel, and its cron
+jobs) is kept in that family's hub repo and installed from there. It isn't part of
+Homestream yet.
+
 ## Two repos
 
 | Repo | Holds | Who has one |
 |------|-------|-------------|
 | **homestream** (this one, public) | All code: the pipeline, the Worker, the pages, the screens | Everyone shares it |
-| **Your hub repo** (private) | `workspace/`, trip folders, a three-line `worker.js`, `wrangler.jsonc`, `package.json` | One per family |
+| **Your hub repo** (private) | `workspace/`, trip folders, a three-line `worker.js`, `wrangler.jsonc`, `package.json`, and anything your host needs | One per family |
 
 Your hub repo depends on Homestream, pinned to a release tag. Everything runs from your
 repo: the `family-hub` command runs the pipeline against `./workspace`, and `wrangler deploy`
 builds the Worker from `createHub(config)`. You only clone Homestream to contribute to it.
+
+Everything specific to your family lives in your hub repo, except two things that never go
+in a repo: secrets, and runtime state (`workspace/state/`, `workspace/calendars/`, both
+gitignored).
 
 ## Inputs
 
@@ -455,8 +528,9 @@ into the event.
 
 ## Scheduling
 
-The pipeline has no scheduler of its own. Use whatever the machine has: cron, launchd, or a
-scheduled assistant session. It runs one of:
+The pipeline has no scheduler of its own. It runs on [the host](#where-it-runs), with
+whatever scheduler the host has: cron, launchd, or an agent's scheduled jobs. Pull your hub
+repo first in the same command. It runs one of:
 
 - `family-hub run`, which syncs, plans through the Claude API, and publishes.
 - An assistant running `/daily-plan`, which does the same with the assistant as the planner.
