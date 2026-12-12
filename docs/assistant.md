@@ -4,8 +4,23 @@ A family's assistant is an agent that lives outside the hub, usually in the fami
 chat, and keeps the hub's records up to date: "add Casa Luna to the beach trip", "we need
 oat milk". It works through a small API on the Worker and a few `family-hub` commands.
 
-The assistant can be any agent that runs shell commands on the machine where the pipeline
-runs. Nothing here depends on which one, or on which chat it's in.
+The assistant is optional. A hub works without it. [Where it runs](architecture.md#where-it-runs)
+shows where it fits.
+
+**What it needs:**
+
+- **A host.** The assistant runs on the same machine as the pipeline, with the same hub repo
+  and secrets.
+- **An agent that runs shell commands there.** It calls `family-hub` commands. It doesn't
+  edit files or reach the hub any other way. A low-cost model is enough, because each
+  action is one command.
+- **A chat with channels.** Each channel is mapped to what it may change (below).
+- **A scheduler**, for the jobs it runs unattended: answering Ask panels, and picking the
+  month's movies (which also needs web search).
+
+Nothing here depends on which agent or which chat. It's built and tested with OpenClaw in
+Slack. Keep the agent's setup (its instructions, wrappers and scheduled jobs) in your hub
+repo and install it on the host from there, so the host holds nothing you can't rebuild.
 
 ## How it's kept safe
 
