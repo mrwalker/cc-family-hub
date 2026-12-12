@@ -331,6 +331,7 @@ function tripSummary(path, at) {
 // hub.agent: the family's assistant (docs/assistant.md). Each chat channel it works in
 // names what it may touch there: one trip, one place, or a part of the household. A game's
 // channel ({ game: <id>, name }) only answers questions from that game's app (docs/games.md).
+const CRON_RE = /^\S+(\s+\S+){4}$/;
 const AGENT_SCOPES = ["household", "ops", "grocery", "pets", "movies"];
 const GAME_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 let agent = null;
@@ -341,9 +342,16 @@ if (hub.agent != null) {
     for (const [id, c] of Object.entries(hub.agent.channels ?? {})) {
       const at = `hub.agent.channels.${id}`;
       if (!CHAT_CHANNEL_RE.test(id)) { fail("family.yaml", at, `expected a channel id (${chatExample.channel}), not the channel's name`); continue; }
-      // agent: which of the host's agents answers in this channel (the assistant's jobs).
+      // agent: which of the host's agents answers in this channel; briefing: when a trip's
+      // briefing is checked (the assistant's jobs, docs/assistant.md). Only the host reads them.
       if (isObj(c) && c.agent != null && (typeof c.agent !== "string" || !c.agent.trim())) fail("family.yaml", `${at}.agent`, "expected the id of the agent that answers here");
-      const keys = isObj(c) ? Object.keys(c).filter(k => k !== "agent") : [];
+      if (isObj(c) && c.briefing != null) {
+        if (c.trip == null) fail("family.yaml", `${at}.briefing`, "only a trip's channel has a briefing");
+        else if (!CRON_RE.test(String(c.briefing))) fail("family.yaml", `${at}.briefing`, `expected when to check for a briefing, as cron: "35 7 * * *" is 7:35 every morning; got ${JSON.stringify(c.briefing)}`);
+      }
+      // name: what the channel is called in the chat app, for the assistant's instructions.
+      if (isObj(c) && c.name != null && (typeof c.name !== "string" || !c.name.trim())) fail("family.yaml", `${at}.name`, "expected the channel's name in the chat app, like \"#groceries\"");
+      const keys = isObj(c) ? Object.keys(c).filter(k => k !== "agent" && k !== "briefing" && !(k === "name" && c.game == null)) : [];
       if (isObj(c) && c.game != null && keys.every(k => k === "game" || k === "name")) {
         if (typeof c.game !== "string" || !GAME_ID_RE.test(c.game)) fail("family.yaml", `${at}.game`, `expected the game's id from its published cards, like "pokemon-sleep", got ${JSON.stringify(c.game)}`);
         else if (c.name != null && (typeof c.name !== "string" || !c.name.trim())) fail("family.yaml", `${at}.name`, "expected the game's name, as the Ask box shows it");
@@ -365,6 +373,13 @@ if (hub.agent != null) {
     if (hub.agent.runner != null && !RUNNERS.includes(hub.agent.runner)) fail("family.yaml", "hub.agent.runner", `expected one of ${RUNNERS.join(", ")}, got ${JSON.stringify(hub.agent.runner)}`);
     if (hub.agent.chat != null && !/^[a-z-]+$/.test(CHAT)) fail("family.yaml", "hub.agent.chat", `expected the chat app's name, like "slack", "discord" or "whatsapp", got ${JSON.stringify(hub.agent.chat)}`);
     if (hub.agent.defaultAgent != null && (typeof hub.agent.defaultAgent !== "string" || !hub.agent.defaultAgent.trim())) fail("family.yaml", "hub.agent.defaultAgent", "expected the id of the host's agent that answers where a channel names none");
+    if (hub.agent.jobs != null) {
+      if (!isObj(hub.agent.jobs)) fail("family.yaml", "hub.agent.jobs", "expected a map of job → cron expression (or false)");
+      else for (const [k, v] of Object.entries(hub.agent.jobs)) {
+        if (!["daily", "inbox", "doctor", "movies"].includes(k)) fail("family.yaml", `hub.agent.jobs.${k}`, "expected one of daily, inbox, doctor, movies");
+        else if (v !== false && !CRON_RE.test(String(v))) fail("family.yaml", `hub.agent.jobs.${k}`, `expected a cron expression like "0 6 * * *", or false to turn it off; got ${JSON.stringify(v)}`);
+      }
+    }
     if (hub.agent.runner === "command") {
       const cmd = v => (typeof v === "string" && v.trim()) || (Array.isArray(v) && v.length && v.every(x => typeof x === "string"));
       for (const k of ["ask", "post"]) if (!cmd(hub.agent.commands?.[k])) fail("family.yaml", `hub.agent.commands.${k}`, "expected the program to run (a string, or a list of its words); see docs/assistant.md");

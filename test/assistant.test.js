@@ -79,10 +79,13 @@ async function setup({ routes = {}, replies = [], agent = {} } = {}) {
   mkdirSync(secrets);
   writeFileSync(join(secrets, "secrets.yaml"), yaml.dump({ "hub-api": { url: `http://127.0.0.1:${server.address().port}`, publishToken: "p", agentToken: "a" } }));
 
-  const run = (...args) => new Promise(ok => execFile(process.execPath, [CLI, "assistant", ...args], {
-    cwd: dir, env: { ...process.env, HUB_WORKSPACE: ws, HUB_SECRETS_DIR: secrets, FAKE_REPLIES: join(dir, "replies.json"), FAKE_LOG: join(dir, "log.jsonl") },
+  const run = (...args) => {
+    const extra = typeof args[0] === "object" ? args.shift().env : {};
+    return new Promise(ok => execFile(process.execPath, [CLI, "assistant", ...args], {
+    cwd: dir, env: { ...process.env, HUB_WORKSPACE: ws, HUB_SECRETS_DIR: secrets, FAKE_REPLIES: join(dir, "replies.json"), FAKE_LOG: join(dir, "log.jsonl"), ...extra },
     timeout: 120_000,
   }, (err, stdout, stderr) => ok({ code: err ? err.code ?? 1 : 0, stdout, stderr })));
+  };
   const calls = () => readFileSync(join(dir, "log.jsonl"), "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l));
   return { dir, ws, run, calls, requests, close: () => server.close() };
 }
@@ -267,4 +270,125 @@ test("a runner's mistakes fail the build: an unknown runner, a command runner wi
   const c = buildWith(family => { family.hub.agent = { runner: "command", channels: { C0OPS00001: { scope: "ops" } } }; });
   assert.equal(c.ok, false);
   assert.match(c.out, /hub\.agent\.commands\.ask: expected the program to run/);
+});
+
+// ─── Installing on the host ───────────────────────────────────────────────────
+
+const FAKE_OPENCLAW = `#!/usr/bin/env node
+import fs from "node:fs";
+const state = process.env.FAKE_CRON;
+const jobs = JSON.parse(fs.readFileSync(state, "utf8"));
+const [area, verb, ...rest] = process.argv.slice(2);
+const get = n => rest.includes(n) ? rest[rest.indexOf(n) + 1] : null;
+if (area !== "cron") process.exit(2);
+if (verb === "list") { console.log("OpenClaw 1.0"); console.log(JSON.stringify({ jobs })); }
+if (verb === "rm") fs.writeFileSync(state, JSON.stringify(jobs.filter(j => j.id !== rest[0])));
+if (verb === "add") {
+  jobs.push({ id: "job-" + (jobs.length + 1) + "-" + Math.random().toString(36).slice(2, 6), name: get("--name"), cron: get("--cron"), tz: get("--tz"), argv: JSON.parse(get("--command-argv")), to: get("--to"), channel: get("--channel"), agent: get("--agent") });
+  fs.writeFileSync(state, JSON.stringify(jobs));
+}
+`;
+
+/** An OpenClaw home with a main agent and a trip agent, and a stand-in openclaw command. */
+function openclawHome(dir) {
+  const oc = join(dir, "openclaw");
+  for (const w of ["workspace", "workspace-lake-planner"]) mkdirSync(join(oc, w), { recursive: true });
+  writeFileSync(join(oc, "openclaw.json"), JSON.stringify({
+    agents: { defaults: { workspace: join(oc, "workspace") }, list: [{ id: "main" }, { id: "lake-planner", workspace: join(oc, "workspace-lake-planner") }] },
+    bindings: [{ type: "route", agentId: "main", match: { channel: "slack", peer: { kind: "channel", id: LAKE } } }],
+  }));
+  writeFileSync(join(oc, "exec-approvals.json"), JSON.stringify({ agents: {} }));
+  writeFileSync(join(oc, "workspace", "TOOLS.md"), "# Tools\n\nMy own notes.\n\n<!-- hub:start (old) -->\nold hub notes\n<!-- hub:end -->\n");
+  writeFileSync(join(oc, "workspace-lake-planner", "BOOTSTRAP.md"), "Interview the user.");
+  writeFileSync(join(oc, "workspace-lake-planner", "USER.md"), "Hand-written.");
+  const bin = join(dir, "openclaw-bin");
+  writeFileSync(bin, FAKE_OPENCLAW, { mode: 0o755 });
+  writeFileSync(join(dir, "cron.json"), JSON.stringify([{ id: "old-1", name: "Homestream: trip briefing (beach-2026)" }, { id: "mine-1", name: "Someone else's job" }]));
+  return { oc, env: { OPENCLAW_HOME: oc, OPENCLAW_BIN: bin, FAKE_CRON: join(dir, "cron.json") } };
+}
+
+const TRIP_ROUTES = {
+  "GET /api/agent/trip": () => [200, { trip: { id: "lake-jul-2027", name: "Lake Week", startDate: "2027-07-01", endDate: "2027-07-05" } }],
+};
+
+test("install sets up each agent's wrapper, instructions and limits, and the scheduled jobs; --dry-run changes nothing", async () => {
+  const h = await setup({ routes: TRIP_ROUTES, agent: { runner: "openclaw", channels: { [LAKE]: { trip: "lake-jul-2027", agent: "lake-planner", briefing: "35 7 * * *" }, [HOME]: { scope: "household", name: "#home" }, [OPS]: { scope: "ops" } } } });
+  const { oc, env } = openclawHome(h.dir);
+  try {
+    const dry = await h.run({ env }, "install", "--dry-run");
+    assert.equal(dry.code, 0, dry.stdout + dry.stderr);
+    assert.match(dry.stdout, /would: wrapper: .*workspace-lake-planner\/hub/);
+    assert.match(dry.stdout, /would: cron: "Homestream: trip briefing \(lake-jul-2027\)" \(35 7 \* \* \*\)/);
+    assert.match(dry.stdout, /would: cron: remove "Homestream: trip briefing \(beach-2026\)"/);
+    assert.match(dry.stdout, /INSTALL DRY RUN$/m);
+    assert.equal(existsSync(join(oc, "workspace-lake-planner", "hub")), false, "a dry run writes nothing");
+
+    const r = await h.run({ env }, "install");
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /INSTALL OK$/m);
+
+    const tripHub = readFileSync(join(oc, "workspace-lake-planner", "hub"), "utf8");
+    assert.match(tripHub, new RegExp(`HUB_PIN_CHANNEL=${LAKE}`), "the trip agent can only speak for its channel");
+    assert.doesNotMatch(readFileSync(join(oc, "workspace", "hub"), "utf8"), /HUB_PIN_CHANNEL=/, "main answers in several");
+
+    const tripTools = readFileSync(join(oc, "workspace-lake-planner", "TOOLS.md"), "utf8");
+    assert.match(tripTools, /This channel is the \*\*Lake Week\*\* trip/);
+    assert.doesNotMatch(tripTools, /--channel/, "pinned: no channel to name");
+    const mainTools = readFileSync(join(oc, "workspace", "TOOLS.md"), "utf8");
+    assert.match(mainTools, /^# Tools\n\nMy own notes\./, "the agent's own notes stay");
+    assert.doesNotMatch(mainTools, /old hub notes/);
+    assert.match(mainTools, new RegExp(`\\| #home \\| ${HOME} \\|`), "the channel's own name");
+    assert.match(mainTools, new RegExp(`\\| \\(ops\\) \\| ${OPS} \\|`), "or its scope");
+    assert.match(mainTools, /Only the family \(Alex, Jordan, Sam and Riley\)/);
+    assert.equal((mainTools.match(/<!-- hub:start/g) ?? []).length, 1);
+
+    assert.match(readFileSync(join(oc, "workspace-lake-planner", "USER.md"), "utf8"), /trip planner for \*\*Lake Week\*\*/);
+    assert.equal(readFileSync(join(oc, "workspace-lake-planner", "USER.md.bak-pre-hub"), "utf8"), "Hand-written.");
+    assert.equal(readFileSync(join(oc, "workspace-lake-planner", "BOOTSTRAP.md"), "utf8"), "");
+
+    const config = JSON.parse(readFileSync(join(oc, "openclaw.json"), "utf8"));
+    assert.deepEqual(config.agents.list[1].tools.allow, ["read", "exec", "web_search", "web_fetch", "image"]);
+    assert.equal(config.agents.list[0].tools, undefined, "main isn't limited");
+    assert.deepEqual(config.bindings.filter(b => b.match.peer.id === LAKE).map(b => b.agentId), ["lake-planner"], "the trip channel routes to its own agent, once");
+    assert.ok(existsSync(join(oc, "openclaw.json.bak-homestream")));
+    const approvals = JSON.parse(readFileSync(join(oc, "exec-approvals.json"), "utf8"));
+    assert.deepEqual(approvals.agents["lake-planner"].allowlist.map(e => e.pattern), [join(oc, "workspace-lake-planner", "hub"), "/usr/bin/printf"]);
+
+    const jobs = JSON.parse(readFileSync(env.FAKE_CRON, "utf8"));
+    assert.deepEqual(jobs.map(j => j.name).sort(), ["Homestream: daily plan", "Homestream: doctor", "Homestream: questions from the hub", "Homestream: trip briefing (lake-jul-2027)", "Someone else's job"]);
+    const daily = jobs.find(j => j.name === "Homestream: daily plan");
+    assert.equal(daily.cron, "0 6 * * *");
+    assert.equal(daily.tz, "America/Los_Angeles");
+    assert.equal(daily.to, `channel:${OPS}`);
+    assert.match(daily.argv[2], /assistant 'daily' '--pull'$/);
+    assert.match(daily.argv[2], new RegExp(`^cd '(/private)?${h.dir}'`), "run from the hub repo");
+
+    const again = await h.run({ env }, "install");
+    assert.equal(again.code, 0, again.stdout + again.stderr);
+    assert.doesNotMatch(again.stdout, /wrapper:|tools:|user:|routed|limited/, "nothing to rewrite the second time");
+    assert.equal(JSON.parse(readFileSync(env.FAKE_CRON, "utf8")).filter(j => j.name.startsWith("Homestream: ")).length, 4, "jobs replaced, not doubled");
+  } finally { h.close(); }
+});
+
+test("install with the command runner prints each agent's instructions and a crontab", async () => {
+  const h = await setup({ routes: TRIP_ROUTES, agent: { jobs: { movies: false, doctor: "5 * * * *" } } });
+  try {
+    const r = await h.run("install");
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /── Instructions for lake-planner/);
+    assert.match(r.stdout, /npx family-hub trip add-idea --text "Bring water shoes" --channel C0LAKE0001 --for "Alex"/);
+    assert.match(r.stdout, /^5 \* \* \* \*  cd '.*' && exec '.*' assistant 'doctor'   # Homestream: doctor$/m);
+    assert.match(r.stdout, /printf '%s' "Don't forget"/);
+    assert.doesNotMatch(r.stdout, /movie picks/);
+  } finally { h.close(); }
+});
+
+test("a briefing time and job schedules are checked in family.yaml", () => {
+  const r = buildWith(family => {
+    family.hub.agent = { runner: "openclaw", jobs: { daily: "6am", weekly: "0 9 * * 1" }, channels: { C0HOME0001: { scope: "household", briefing: "0 7 * * *" }, C0OPS00001: { scope: "ops" } } };
+  });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /hub\.agent\.jobs\.daily: expected a cron expression like "0 6 \* \* \*"/);
+  assert.match(r.out, /hub\.agent\.jobs\.weekly: expected one of daily, inbox, doctor, movies/);
+  assert.match(r.out, /hub\.agent\.channels\.C0HOME0001\.briefing: only a trip's channel has a briefing/);
 });

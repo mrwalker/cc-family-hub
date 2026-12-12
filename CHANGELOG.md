@@ -5,6 +5,26 @@ What each release added, newest first. A hub repo pins a tag; to upgrade, change
 that (a new binding in `wrangler.jsonc`, or a bump to each trip's `sw.js` so phones fetch
 the new trip-app engine). [docs/roadmap.md](docs/roadmap.md) has what's next.
 
+## v2.33.0: install the assistant on the host
+
+**`family-hub assistant install` sets up the host's side of the assistant from
+`family.yaml`.** With OpenClaw it writes each agent's `./hub` wrapper (pinned to its channel
+when it has one), the hub's part of its `TOOLS.md` with the family's channels, names, houses
+and pets, and for an agent in a trip's channel its `USER.md` and limited tools. It also
+routes channels to their agents and schedules the jobs (`Homestream: …`), each reporting to
+the ops channel. It's safe to run again, and `--dry-run` says what it would change. With
+the `command` runner it prints each agent's instructions and a crontab.
+[docs/assistant.md](docs/assistant.md#installing-it-on-the-host) has it.
+
+**New in `hub.agent`:** `jobs` (when each job runs, or `false`), and on a channel
+`briefing` (when to check for a trip's briefing) and `name` (what the channel is called).
+`family-hub assistant instructions` prints what an agent is told, and any job takes
+`--pull` to update the hub repo first; the daily job is scheduled with it.
+`family-hub task list` takes `--json`.
+
+**Fixed:** the jobs read the family's timezone from `family.timezone`. Before, they used
+UTC to name the day's conversation.
+
 ## v2.32.0: the assistant's jobs, for any agent and any chat
 
 **The assistant's scheduled jobs are now `family-hub assistant` commands**: `daily` (the

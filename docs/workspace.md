@@ -86,8 +86,11 @@ hub:
     runner: openclaw                # how its jobs reach the agent: openclaw (default) or command
     chat: slack                     # the chat app (default slack): how ids are checked and posts formatted
     defaultAgent: main              # the host's agent for channels that don't name one
+    jobs: { daily: "0 6 * * *", movies: false }   # when the host runs each job (cron); false turns one off
     channels:
-      C0EXAMPLE01: { trip: "beach-jul-2027", agent: "beach-planner" }   # agent: optional, this channel's own
+      C0EXAMPLE01: { trip: "beach-jul-2027", agent: "beach-planner", briefing: "35 7 * * *", name: "#beach-week" }
+      #   agent: this channel's own agent; briefing: when to check for a trip's briefing (cron);
+      #   name: what the channel is called, for the assistant's instructions. All optional.
       C0EXAMPLE02: { scope: household }
       C0EXAMPLE03: { game: "chess-club", name: "Chess Club" }
       C0EXAMPLE04: { scope: ops }   # needed once a runner is set

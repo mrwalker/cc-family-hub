@@ -42,6 +42,9 @@ export interface Runner {
 }
 
 const PATH = ["/opt/homebrew/bin", "/usr/local/bin", process.env.PATH].filter(Boolean).join(":");
+// Where OpenClaw is: its command, and its home (openclaw.json). Set them to try another.
+const OPENCLAW = () => process.env.OPENCLAW_BIN || "openclaw";
+const OPENCLAW_HOME = () => process.env.OPENCLAW_HOME || join(homedir(), ".openclaw");
 
 function exec(cmd: string, args: string[], timeoutSeconds = 360): string {
   return execFileSync(cmd, args, {
@@ -70,7 +73,7 @@ export function openclawRunner(config: AssistantConfig): Runner {
   const bound = (channel: string) => {
     if (!bindings) {
       try {
-        const c = JSON.parse(readFileSync(join(homedir(), ".openclaw", "openclaw.json"), "utf8"));
+        const c = JSON.parse(readFileSync(join(OPENCLAW_HOME(), "openclaw.json"), "utf8"));
         bindings = Array.isArray(c.bindings) ? c.bindings : [];
       } catch { bindings = []; }
     }
@@ -83,11 +86,11 @@ export function openclawRunner(config: AssistantConfig): Runner {
       const args = ["agent", "--agent", agent, "--session-key", session, "--message-file", tempFile("prompt.md", prompt),
         "--json", "--timeout", String(timeoutSeconds)];
       if (deliver) args.push("--deliver", "--reply-channel", chat, "--reply-to", chatTarget(chat, deliver));
-      const j = jsonIn(exec("openclaw", args, timeoutSeconds + 60));
+      const j = jsonIn(exec(OPENCLAW(), args, timeoutSeconds + 60));
       return String(j?.result?.meta?.finalAssistantVisibleText ?? j?.result?.text ?? "").trim();
     },
     post(channel, text, replyTo = null) {
-      const out = exec("openclaw", ["message", "send", "--channel", chat, "--target", chatTarget(chat, channel),
+      const out = exec(OPENCLAW(), ["message", "send", "--channel", chat, "--target", chatTarget(chat, channel),
         "--message", text, "--json", ...(replyTo ? ["--reply-to", replyTo] : [])], 120);
       const j = jsonIn(out);
       return j ? (j.messageId ?? j.result?.messageId ?? j.payload?.messageId ?? j.ts ?? j.result?.ts ?? null) : null;

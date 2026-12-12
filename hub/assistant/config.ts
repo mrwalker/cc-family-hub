@@ -12,7 +12,14 @@ export interface ChannelConfig {
   scope?: string; trip?: string; place?: string; game?: string; name?: string;
   /** The agent that answers in this channel, if not the default one. */
   agent?: string;
+  /** A trip channel's briefing check, as a cron expression in the family's timezone. */
+  briefing?: string;
 }
+
+/** When the host runs each job (cron expressions in the family's timezone), or off. */
+export interface JobSchedule { daily: string | null; inbox: string | null; doctor: string | null; movies: string | null }
+
+export const DEFAULT_JOBS: JobSchedule = { daily: "0 6 * * *", inbox: "*/2 * * * *", doctor: "17 * * * *", movies: "0 7 1 * *" };
 
 export interface AssistantConfig {
   name: string;
@@ -23,6 +30,9 @@ export interface AssistantConfig {
   commands: { ask?: string[]; post?: string[] } | null;
   channels: Record<string, ChannelConfig>;
   timezone: string;
+  /** The family, by the names the assistant knows them by. */
+  members: { id: string; name: string; role: "adult" | "child" }[];
+  jobs: JobSchedule;
 }
 
 export function loadAssistantConfig(): AssistantConfig {
@@ -41,8 +51,27 @@ export function loadAssistantConfig(): AssistantConfig {
     defaultAgent: typeof a.defaultAgent === "string" ? a.defaultAgent : null,
     commands: a.commands ? { ask: argv(a.commands.ask), post: argv(a.commands.post) } : null,
     channels: a.channels,
-    timezone: typeof family.timezone === "string" ? family.timezone : "UTC",
+    timezone: String(family.family?.timezone ?? family.timezone ?? "UTC"),
+    members: (Array.isArray(family.members) ? family.members : []).map((m: any) => ({
+      id: String(m.id), name: String(m.shortName || m.name || m.id).split(" ")[0], role: m.role === "child" ? "child" : "adult",
+    })),
+    jobs: jobSchedule(a.jobs, a.channels),
   };
+}
+
+/**
+ * hub.agent.jobs: each job's cron expression, `false` to turn it off, or left out for the
+ * default. Movies are on by default only with a movies channel to post them in.
+ */
+function jobSchedule(jobs: Record<string, unknown> | undefined, channels: Record<string, ChannelConfig>): JobSchedule {
+  const pick = (k: keyof JobSchedule) => {
+    const v = jobs?.[k];
+    if (v === false) return null;
+    if (typeof v === "string" && v.trim()) return v.trim();
+    if (k === "movies" && !Object.values(channels).some(c => c.scope === "movies")) return null;
+    return DEFAULT_JOBS[k];
+  };
+  return { daily: pick("daily"), inbox: pick("inbox"), doctor: pick("doctor"), movies: pick("movies") };
 }
 
 /** The first channel with this scope, or null. */
